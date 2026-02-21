@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import {
   Calendar,
   Clock,
@@ -13,19 +13,46 @@ import {
   ArrowUpRight,
   X,
   Loader2,
+  Video as VideoCamera,
 } from "lucide-react";
+import Link from "next/link";
+import { collection, addDoc, onSnapshot, query, where } from "firebase/firestore";
+import { db } from "@/lib/firebase";
 import { usePatientData } from "@/hooks/usePatientData";
+import { useDoctors } from "@/hooks/useDoctors";
+import { useAuth } from "@/context/AuthContext";
 import type { Appointment } from "@/types/medical";
 
 export default function PatientAppointments() {
+  const { user } = useAuth();
   const { patient, loading, error } = usePatientData();
+  const { doctors, loading: doctorsLoading } = useDoctors();
 
-  // Local state for new bookings added in this session (append-only, mirrors what would go to Firestore)
-  const [localUpcoming, setLocalUpcoming] = useState<Appointment[]>([]);
+  // Unified Firestore upcoming appointments
+  const [upcoming, setUpcoming] = useState<Appointment[]>([]);
+
   const [showBookForm, setShowBookForm] = useState(false);
-  const [expandedSummary, setExpandedSummary] = useState<number | null>(null);
+  const [expandedSummary, setExpandedSummary] = useState<number | string | null>(null);
   const [formError, setFormError] = useState("");
-  const [cancelApptId, setCancelApptId] = useState<number | null>(null);
+  const [cancelApptId, setCancelApptId] = useState<number | string | null>(null);
+
+  // Listen to Firestore appointments globally
+  useEffect(() => {
+    if (!user) return;
+    const apptsRef = collection(db, "appointments");
+    const q = query(apptsRef, where("patientId", "==", user.uid));
+
+    const unsubscribe = onSnapshot(q, (snapshot) => {
+      const fetchedAppts: Appointment[] = [];
+      snapshot.forEach((doc) => {
+        fetchedAppts.push({ id: doc.id, ...doc.data() } as Appointment);
+      });
+      // Sort by date/time ideally, but simple reverse for now
+      setUpcoming(fetchedAppts.reverse());
+    });
+
+    return () => unsubscribe();
+  }, [user]);
 
   if (loading) {
     return (
@@ -48,41 +75,50 @@ export default function PatientAppointments() {
     );
   }
 
-  const upcoming = [...(patient.appointments || []), ...localUpcoming];
   const past = patient.pastAppointments || [];
 
-  const handleCancel = (id: number) => {
+  const handleCancel = (id: number | string) => {
     setCancelApptId(id);
   };
 
-  const handleBook = (e: React.FormEvent) => {
+  const handleBook = async (e: React.FormEvent) => {
     e.preventDefault();
     const form = e.target as HTMLFormElement;
-    const doctor = (form.elements.namedItem("doctor") as HTMLInputElement)
-      .value;
+    const doctorId = (form.elements.namedItem("doctor") as HTMLSelectElement).value;
     const date = (form.elements.namedItem("date") as HTMLInputElement).value;
     const time = (form.elements.namedItem("time") as HTMLInputElement).value;
     const reason = (form.elements.namedItem("reason") as HTMLInputElement)
       .value;
-    if (!doctor || !date || !time || !reason) {
+    const type = (form.elements.namedItem("type") as HTMLSelectElement).value as "In-person" | "Telehealth";
+
+    if (!doctorId || !date || !time || !reason || !type) {
       setFormError("Please fill all fields.");
       return;
     }
+
+    const selectedDoctor = doctors.find(d => d.id === doctorId);
+    if (!selectedDoctor || !user || !patient) return;
+
     setFormError("");
-    setLocalUpcoming((prev) => [
-      ...prev,
-      {
-        id: Date.now(),
-        doctor,
-        specialty: "General",
+
+    try {
+      await addDoc(collection(db, "appointments"), {
+        patientId: user.uid,
+        patientName: patient.name,
+        doctorId: selectedDoctor.id,
+        doctor: selectedDoctor.name,
+        specialty: "General Physician", // You can expand this based on the doctor profile later
         date,
         time,
         reason,
-        type: "In-person" as const,
-        status: "Pending" as const,
-      },
-    ]);
-    setShowBookForm(false);
+        type: type,
+        status: "Confirmed", // Set to confirmed to show Join Call button instantly for testing
+      });
+      setShowBookForm(false);
+    } catch (err) {
+      console.error("Failed to book appointment", err);
+      setFormError("Failed to book appointment. Please try again.");
+    }
   };
 
   return (
@@ -128,11 +164,22 @@ export default function PatientAppointments() {
               </div>
             )}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <input
+              <select
                 name="doctor"
-                placeholder="Doctor name"
-                className="px-4 py-3 border border-slate-200 rounded-xl text-sm"
-              />
+                defaultValue=""
+                className="px-4 py-3 border border-slate-200 rounded-xl text-sm focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 outline-none"
+              >
+                <option value="" disabled>Select a doctor</option>
+                {doctorsLoading ? (
+                  <option disabled>Loading doctors...</option>
+                ) : (
+                  doctors.map((doc) => (
+                    <option key={doc.id} value={doc.id}>
+                      {doc.name}
+                    </option>
+                  ))
+                )}
+              </select>
               <input
                 name="date"
                 type="date"
@@ -148,6 +195,14 @@ export default function PatientAppointments() {
                 placeholder="Reason for visit"
                 className="px-4 py-3 border border-slate-200 rounded-xl text-sm"
               />
+              <select
+                name="type"
+                defaultValue="In-person"
+                className="px-4 py-3 border border-slate-200 rounded-xl text-sm focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 outline-none"
+              >
+                <option value="In-person">In-person</option>
+                <option value="Telehealth">Telehealth (Online Video Call)</option>
+              </select>
             </div>
             <button
               type="submit"
@@ -193,11 +248,10 @@ export default function PatientAppointments() {
                             {app.doctor}
                           </h3>
                           <span
-                            className={`text-[10px] font-black px-2 py-0.5 rounded-md uppercase tracking-wider ${
-                              app.status === "Confirmed"
-                                ? "bg-green-100 text-green-700"
-                                : "bg-amber-100 text-amber-700"
-                            }`}
+                            className={`text-[10px] font-black px-2 py-0.5 rounded-md uppercase tracking-wider ${app.status === "Confirmed"
+                              ? "bg-green-100 text-green-700"
+                              : "bg-amber-100 text-amber-700"
+                              }`}
                           >
                             {app.status}
                           </span>
@@ -233,6 +287,14 @@ export default function PatientAppointments() {
                           )}
                           {app.type}
                         </div>
+                        {app.type === "Telehealth" && app.status === "Confirmed" && (
+                          <Link
+                            href={`/telehealth/${app.id}`}
+                            className="text-xs font-bold text-white bg-purple-600 hover:bg-purple-700 px-3 py-1.5 rounded-lg transition-colors uppercase tracking-widest flex items-center justify-center gap-1.5 w-full mt-1"
+                          >
+                            <VideoCamera size={14} /> Join Call
+                          </Link>
+                        )}
                         <button
                           onClick={(e) => {
                             e.stopPropagation();
@@ -327,10 +389,14 @@ export default function PatientAppointments() {
             </p>
             <div className="flex gap-3">
               <button
-                onClick={() => {
-                  setLocalUpcoming((prev) =>
-                    prev.filter((a) => a.id !== cancelApptId),
-                  );
+                onClick={async () => {
+                  try {
+                    const { doc, deleteDoc } = await import("firebase/firestore");
+                    const { db } = await import("@/lib/firebase");
+                    await deleteDoc(doc(db, "appointments", cancelApptId as string));
+                  } catch (e) {
+                    console.error("Failed to cancel", e);
+                  }
                   setCancelApptId(null);
                 }}
                 className="flex-1 py-3 bg-red-600 text-white rounded-xl font-bold hover:bg-red-700 transition-colors"

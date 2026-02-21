@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import {
   Clock,
@@ -13,38 +13,16 @@ import {
   Calendar,
   Plus,
   X,
+  Video as VideoCamera,
 } from "lucide-react";
+import { collection, addDoc, onSnapshot, query, where, doc, updateDoc, deleteDoc } from "firebase/firestore";
+import { db } from "@/lib/firebase";
+import { useAuth } from "@/context/AuthContext";
+import type { Appointment } from "@/types/medical";
 
 export default function DoctorAppointments() {
-  const [appointments, setAppointments] = useState([
-    {
-      id: "501",
-      time: "09:00 AM",
-      patient: "Sakshi Deshmukh",
-      type: "Emergency",
-      priority: "High",
-      waitTime: "15m",
-      status: "Waiting",
-    },
-    {
-      id: "502",
-      time: "10:30 AM",
-      patient: "Pratik Bhopi",
-      type: "Follow-up",
-      priority: "Low",
-      waitTime: "5m",
-      status: "In Progress",
-    },
-    {
-      id: "503",
-      time: "11:15 AM",
-      patient: "Rishabh Rai",
-      type: "Consultation",
-      priority: "Medium",
-      waitTime: "0m",
-      status: "Upcoming",
-    },
-  ]);
+  const { user } = useAuth();
+  const [appointments, setAppointments] = useState<Appointment[]>([]);
   const [openMenuId, setOpenMenuId] = useState<string | null>(null);
   const [rescheduleId, setRescheduleId] = useState<string | null>(null);
   const [rescheduleTime, setRescheduleTime] = useState("");
@@ -52,6 +30,24 @@ export default function DoctorAppointments() {
   const [showNewForm, setShowNewForm] = useState(false);
   const [cancelId, setCancelId] = useState<string | null>(null);
   const [toastMsg, setToastMsg] = useState<string | null>(null);
+
+  // Listen to Firestore appointments assigned to this doctor
+  useEffect(() => {
+    if (!user) return;
+    const apptsRef = collection(db, "appointments");
+    const q = query(apptsRef, where("doctorId", "==", user.uid));
+
+    const unsubscribe = onSnapshot(q, (snapshot) => {
+      const fetchedAppts: Appointment[] = [];
+      snapshot.forEach((docSnap) => {
+        fetchedAppts.push({ id: docSnap.id, ...docSnap.data() } as Appointment);
+      });
+      // Sort: maybe by time/status. For now, just reverse to show newest first.
+      setAppointments(fetchedAppts.reverse());
+    });
+
+    return () => unsubscribe();
+  }, [user]);
 
   const showToast = (msg: string) => {
     setToastMsg(msg);
@@ -71,34 +67,43 @@ export default function DoctorAppointments() {
     return `${String(dh).padStart(2, "0")}:${String(m).padStart(2, "0")} ${p}`;
   };
 
-  const handleCreateAppointment = (e: React.FormEvent) => {
+  const handleCreateAppointment = async (e: React.FormEvent) => {
     e.preventDefault();
-    const form = e.target as HTMLFormElement;
-    const patient = (form.elements.namedItem("patient") as HTMLInputElement).value;
-    const time = (form.elements.namedItem("time") as HTMLInputElement).value;
-    const type = (form.elements.namedItem("type") as HTMLSelectElement).value;
-    const priority = (form.elements.namedItem("priority") as HTMLSelectElement).value;
+    if (!user) return;
 
-    if (!patient || !time) return;
+    const form = e.target as HTMLFormElement;
+    const patientName = (form.elements.namedItem("patient") as HTMLInputElement).value;
+    const date = (form.elements.namedItem("date") as HTMLInputElement).value || new Date().toISOString().split("T")[0];
+    const time = (form.elements.namedItem("time") as HTMLInputElement).value;
+    const type = (form.elements.namedItem("type") as HTMLSelectElement).value as any;
+    const priority = (form.elements.namedItem("priority") as HTMLSelectElement).value as any;
+
+    if (!patientName || !time) return;
 
     const [h, m] = time.split(":").map(Number);
     const period = h >= 12 ? "PM" : "AM";
     const dh = h % 12 || 12;
     const formattedTime = `${String(dh).padStart(2, "0")}:${String(m).padStart(2, "0")} ${period}`;
 
-    const newAppt = {
-      id: String(Date.now()),
-      time: formattedTime,
-      patient,
-      type,
-      priority,
-      waitTime: "0m",
-      status: "Upcoming",
-    };
-
-    setAppointments((prev) => [...prev, newAppt]);
-    setShowNewForm(false);
-    showToast(`Appointment created for ${patient} at ${formattedTime}`);
+    try {
+      await addDoc(collection(db, "appointments"), {
+        doctorId: user.uid,
+        doctor: user.displayName || "Doctor",
+        patientName: patientName,
+        date: date,
+        time: formattedTime,
+        reason: "Offline Walk-in", // Default for doctor-created ones
+        type,
+        priority,
+        specialty: "General",
+        status: "Waiting",
+      });
+      setShowNewForm(false);
+      showToast(`Appointment created for ${patientName} at ${formattedTime}`);
+    } catch (err) {
+      console.error("Failed to add offline appointment", err);
+      showToast("Error creating appointment.");
+    }
   };
 
   const getPriorityBadge = (priority: string) => {
@@ -289,12 +294,12 @@ export default function DoctorAppointments() {
                 <div className="flex-1 text-center md:text-left">
                   <div className="flex flex-col md:flex-row md:items-center gap-3">
                     <h3 className="text-lg font-bold text-slate-800 tracking-tight">
-                      {app.patient}
+                      {app.patientName || app.doctor} {/* fallback for old data */}
                     </h3>
                     <span
-                      className={`text-[10px] font-black px-2 py-0.5 rounded-full uppercase tracking-wider ring-1 ${getPriorityBadge(app.priority)}`}
+                      className={`text-[10px] font-black px-2 py-0.5 rounded-full uppercase tracking-wider ring-1 ${getPriorityBadge(app.priority || "Medium")}`}
                     >
-                      {app.priority} Priority
+                      {app.priority || "Medium"} Priority
                     </span>
                   </div>
                   <div className="flex items-center justify-center md:justify-start gap-4 mt-2">
@@ -304,9 +309,8 @@ export default function DoctorAppointments() {
                     </div>
                     <div className="flex items-center gap-1.5 text-xs font-medium text-slate-500">
                       <div className="w-1.5 h-1.5 rounded-full bg-slate-200"></div>
-                      Wait:{" "}
                       <span className="text-slate-900 font-bold">
-                        {app.waitTime}
+                        {app.status}
                       </span>
                     </div>
                   </div>
@@ -314,22 +318,32 @@ export default function DoctorAppointments() {
 
                 {/* Actions */}
                 <div className="flex items-center gap-4 mt-6 md:mt-0 w-full md:w-auto">
-                  <Link
-                    href={`/doctor/consultation/${app.id}`}
-                    className="flex-1 md:flex-none flex items-center justify-center gap-3 bg-slate-900 text-white px-8 py-3 rounded-2xl font-bold hover:bg-slate-800 transition-all shadow-xl shadow-slate-200 group/btn"
-                  >
-                    {app.status === "In Progress"
-                      ? "Resume"
-                      : "Start Consultation"}
-                    <ChevronRight
-                      size={18}
-                      className="group-hover/btn:translate-x-1 transition-transform"
-                    />
-                  </Link>
+                  {app.type === "Telehealth" && app.status !== "Waiting" ? (
+                    <Link
+                      href={`/telehealth/${app.id}?role=doctor`}
+                      className="flex-1 md:flex-none flex items-center justify-center gap-2 bg-purple-600 text-white px-6 py-3 rounded-2xl font-bold hover:bg-purple-700 transition-all shadow-lg shadow-purple-200"
+                    >
+                      <VideoCamera size={18} />
+                      Start Virtual Call
+                    </Link>
+                  ) : (
+                    <Link
+                      href={`/doctor/consultation/${app.id}`}
+                      className="flex-1 md:flex-none flex items-center justify-center gap-3 bg-slate-900 text-white px-8 py-3 rounded-2xl font-bold hover:bg-slate-800 transition-all shadow-xl shadow-slate-200 group/btn"
+                    >
+                      {app.status === "In Progress"
+                        ? "Resume"
+                        : "Start Consultation"}
+                      <ChevronRight
+                        size={18}
+                        className="group-hover/btn:translate-x-1 transition-transform"
+                      />
+                    </Link>
+                  )}
                   <div className="relative">
                     <button
                       onClick={() =>
-                        setOpenMenuId(openMenuId === app.id ? null : app.id)
+                        setOpenMenuId(openMenuId === String(app.id) ? null : String(app.id))
                       }
                       className="p-3 text-slate-400 hover:text-slate-600 transition-colors bg-slate-50 rounded-xl"
                     >
@@ -339,7 +353,7 @@ export default function DoctorAppointments() {
                       <div className="absolute right-0 top-full mt-2 w-52 bg-white rounded-xl border border-slate-200 shadow-xl z-50">
                         <button
                           onClick={() => {
-                            setRescheduleId(app.id);
+                            setRescheduleId(String(app.id));
                             setOpenMenuId(null);
                           }}
                           className="w-full text-left px-4 py-3 text-sm font-medium text-slate-700 hover:bg-slate-50 rounded-t-xl"
@@ -347,14 +361,12 @@ export default function DoctorAppointments() {
                           Reschedule
                         </button>
                         <button
-                          onClick={() => {
-                            setAppointments((prev) =>
-                              prev.map((a) =>
-                                a.id === app.id
-                                  ? { ...a, time: adjustTime(a.time, 30) }
-                                  : a,
-                              ),
-                            );
+                          onClick={async () => {
+                            if (!app.id) return;
+                            try {
+                              const newTime = adjustTime(app.time, 30);
+                              await updateDoc(doc(db, "appointments", String(app.id)), { time: newTime });
+                            } catch (e) { console.error(e); }
                             setOpenMenuId(null);
                           }}
                           className="w-full text-left px-4 py-3 text-sm font-medium text-slate-700 hover:bg-slate-50"
@@ -362,14 +374,12 @@ export default function DoctorAppointments() {
                           Postpone 30 min
                         </button>
                         <button
-                          onClick={() => {
-                            setAppointments((prev) =>
-                              prev.map((a) =>
-                                a.id === app.id
-                                  ? { ...a, time: adjustTime(a.time, -30) }
-                                  : a,
-                              ),
-                            );
+                          onClick={async () => {
+                            if (!app.id) return;
+                            try {
+                              const newTime = adjustTime(app.time, -30);
+                              await updateDoc(doc(db, "appointments", String(app.id)), { time: newTime });
+                            } catch (e) { console.error(e); }
                             setOpenMenuId(null);
                           }}
                           className="w-full text-left px-4 py-3 text-sm font-medium text-slate-700 hover:bg-slate-50"
@@ -377,14 +387,11 @@ export default function DoctorAppointments() {
                           Prepone 30 min
                         </button>
                         <button
-                          onClick={() => {
-                            setAppointments((prev) =>
-                              prev.map((a) =>
-                                a.id === app.id
-                                  ? { ...a, priority: "High" }
-                                  : a,
-                              ),
-                            );
+                          onClick={async () => {
+                            if (!app.id) return;
+                            try {
+                              await updateDoc(doc(db, "appointments", String(app.id)), { priority: "High" });
+                            } catch (e) { console.error(e); }
                             setOpenMenuId(null);
                           }}
                           className="w-full text-left px-4 py-3 text-sm font-medium text-amber-600 hover:bg-amber-50"
@@ -393,7 +400,7 @@ export default function DoctorAppointments() {
                         </button>
                         <button
                           onClick={() => {
-                            setCancelId(app.id);
+                            setCancelId(String(app.id));
                             setOpenMenuId(null);
                           }}
                           className="w-full text-left px-4 py-3 text-sm font-medium text-red-600 hover:bg-red-50 rounded-b-xl"
@@ -442,17 +449,20 @@ export default function DoctorAppointments() {
             <p className="text-sm text-slate-500 mb-6">
               Are you sure you want to cancel{" "}
               <span className="font-bold text-slate-700">
-                {appointments.find((a) => a.id === cancelId)?.patient}
+                {appointments.find((a) => String(a.id) === cancelId)?.patientName}
               </span>
               &apos;s appointment?
             </p>
             <div className="flex gap-3">
               <button
-                onClick={() => {
-                  setAppointments((prev) =>
-                    prev.filter((a) => a.id !== cancelId),
-                  );
-                  showToast("Appointment cancelled.");
+                onClick={async () => {
+                  try {
+                    await deleteDoc(doc(db, "appointments", cancelId as string));
+                    showToast("Appointment cancelled.");
+                  } catch (e) {
+                    console.error(e);
+                    showToast("Failed to cancel.");
+                  }
                   setCancelId(null);
                 }}
                 className="flex-1 py-3 bg-red-600 text-white rounded-xl font-bold hover:bg-red-700 transition-colors"
@@ -485,7 +495,7 @@ export default function DoctorAppointments() {
             </h3>
             <p className="text-sm text-slate-500 mb-6">
               Patient:{" "}
-              {appointments.find((a) => a.id === rescheduleId)?.patient}
+              {appointments.find((a) => String(a.id) === rescheduleId)?.patientName}
             </p>
             <div className="space-y-4">
               <div>
@@ -513,17 +523,23 @@ export default function DoctorAppointments() {
             </div>
             <div className="flex gap-3 mt-6">
               <button
-                onClick={() => {
-                  if (rescheduleTime) {
+                onClick={async () => {
+                  if (rescheduleTime && rescheduleId) {
                     const [h, m] = rescheduleTime.split(":").map(Number);
                     const period = h >= 12 ? "PM" : "AM";
                     const dh = h % 12 || 12;
                     const newTime = `${String(dh).padStart(2, "0")}:${String(m).padStart(2, "0")} ${period}`;
-                    setAppointments((prev) =>
-                      prev.map((a) =>
-                        a.id === rescheduleId ? { ...a, time: newTime } : a,
-                      ),
-                    );
+
+                    try {
+                      await updateDoc(doc(db, "appointments", rescheduleId), {
+                        time: newTime,
+                        date: rescheduleDate || undefined
+                      });
+                      showToast("Appointment rescheduled");
+                    } catch (e) {
+                      console.error(e);
+                      showToast("Failed to reschedule");
+                    }
                   }
                   setRescheduleId(null);
                   setRescheduleDate("");

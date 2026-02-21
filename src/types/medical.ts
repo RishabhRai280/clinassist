@@ -25,14 +25,18 @@ export interface AIInsight {
 }
 
 export interface Appointment {
-    id: number;
+    id: number | string;
+    patientId?: string;
+    patientName?: string;
+    doctorId?: string;
     doctor: string;
     specialty: string;
     date: string;
     time: string;
     reason: string;
     type: 'In-person' | 'Telehealth';
-    status: 'Confirmed' | 'Pending' | 'Completed' | 'Cancelled';
+    status: 'Confirmed' | 'Pending' | 'Completed' | 'Cancelled' | 'In Progress' | 'Waiting';
+    priority?: 'High' | 'Medium' | 'Low';
     summary?: string;
 }
 
