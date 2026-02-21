@@ -72,5 +72,4 @@ Open [http://localhost:3000](http://localhost:3000) in your browser. From the cu
 - Language: Python 3.8+
 
 ---
-
 **Built with ❤️ for Cavista Hackathon**

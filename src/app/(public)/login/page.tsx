@@ -5,6 +5,8 @@ import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { motion } from 'framer-motion';
 import { Loader2, Mail, Lock, ArrowRight, Shield } from 'lucide-react';
+import { useAuth } from '@/context/AuthContext';
+import Image from 'next/image';
 
 export default function Login() {
     const router = useRouter();
@@ -12,6 +14,21 @@ export default function Login() {
     const [password, setPassword] = useState('');
     const [error, setError] = useState('');
     const [loading, setLoading] = useState(false);
+    const { signInWithGoogle } = useAuth();
+
+    const handleGoogleLogin = async () => {
+        try {
+            setError('');
+            setLoading(true);
+            await signInWithGoogle();
+            // In a real app, you might check roles. Defaulting to patient dashboard.
+            router.push('/patient');
+        } catch (err: any) {
+            console.error(err);
+            setError(err.message || 'Failed to sign in with Google');
+            setLoading(false);
+        }
+    };
 
     const handleSubmit = (e: React.FormEvent) => {
         e.preventDefault();
@@ -108,6 +125,21 @@ export default function Login() {
                             {error}
                         </div>
                     )}
+
+                    <button
+                        onClick={handleGoogleLogin}
+                        disabled={loading}
+                        className="w-full mb-6 flex justify-center items-center gap-3 bg-white border border-slate-300 text-slate-700 py-3 rounded-xl font-semibold hover:bg-slate-50 active:scale-[0.99] transition-all disabled:opacity-70 disabled:cursor-not-allowed shadow-sm"
+                    >
+                        <Image src="https://www.svgrepo.com/show/475656/google-color.svg" alt="Google logo" width={20} height={20} />
+                        Continue with Google
+                    </button>
+
+                    <div className="flex items-center gap-4 mb-6">
+                        <div className="h-px bg-slate-200 flex-1"></div>
+                        <span className="text-sm font-medium text-slate-400">OR</span>
+                        <div className="h-px bg-slate-200 flex-1"></div>
+                    </div>
 
                     <form onSubmit={handleSubmit} className="space-y-5">
                         <div className="space-y-1.5">
