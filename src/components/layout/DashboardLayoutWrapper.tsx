@@ -4,7 +4,7 @@ import React, { useState } from 'react';
 import Sidebar, { SidebarItem } from './Sidebar';
 import { Menu } from 'lucide-react';
 
-export default function DashboardLayoutWrapper({ children, sidebarItems, roleLabel }: { children: React.ReactNode; sidebarItems: SidebarItem[]; roleLabel: string }) {
+export default function DashboardLayoutWrapper({ children, sidebarItems, roleLabel, userName }: { children: React.ReactNode; sidebarItems: SidebarItem[]; roleLabel: string; userName?: string }) {
     const [isSidebarOpen, setIsSidebarOpen] = useState(false);
     const [isCollapsed, setIsCollapsed] = useState(false);
 
@@ -38,6 +38,7 @@ export default function DashboardLayoutWrapper({ children, sidebarItems, roleLab
                     isMobile={false}
                     onClose={() => setIsSidebarOpen(false)}
                     roleLabel={roleLabel}
+                    userName={userName}
                 />
             </aside>
 

@@ -11,9 +11,9 @@ export default function PatientProfile() {
     const [avatarPreview, setAvatarPreview] = useState<string | null>(null);
     const fileInputRef = useRef<HTMLInputElement>(null);
 
-    const [fullName, setFullName] = useState('John Doe');
-    const [email, setEmail] = useState('john.doe@example.com');
-    const [phone, setPhone] = useState('+1 (555) 000-1234');
+    const [fullName, setFullName] = useState('Ranjeet Choudhary');
+    const [email, setEmail] = useState('ranjeet.choudhary@example.com');
+    const [phone, setPhone] = useState('+91 98765 43210');
     const [bloodGroup, setBloodGroup] = useState('O Positive (O+)');
 
     const handleSave = () => {
@@ -68,7 +68,7 @@ export default function PatientProfile() {
 
                     <div className="text-center md:text-left space-y-2 flex-1">
                         <div className="flex flex-col md:flex-row md:items-center gap-3">
-                            <h1 className="text-3xl font-black text-slate-900 tracking-tight">John Doe</h1>
+                            <h1 className="text-3xl font-black text-slate-900 tracking-tight">Ranjeet Choudhary</h1>
                             <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold bg-blue-100 text-blue-800 uppercase tracking-wider">
                                 Patient ID: #8291
                             </span>
@@ -93,8 +93,8 @@ export default function PatientProfile() {
                                 key={idx}
                                 onClick={() => setActiveTab(idx)}
                                 className={`w-full flex items-center gap-4 px-5 py-4 rounded-2xl font-bold text-sm transition-all ${activeTab === idx
-                                        ? 'bg-blue-600 text-white shadow-lg shadow-blue-100 translate-x-1'
-                                        : 'bg-white text-slate-500 border border-slate-100 hover:bg-slate-50'
+                                    ? 'bg-blue-600 text-white shadow-lg shadow-blue-100 translate-x-1'
+                                    : 'bg-white text-slate-500 border border-slate-100 hover:bg-slate-50'
                                     }`}
                             >
                                 <item.icon size={20} />
@@ -159,8 +159,8 @@ export default function PatientProfile() {
                                         key={lang.name}
                                         onClick={() => setLanguage(lang.name)}
                                         className={`flex flex-col items-center gap-2 p-4 rounded-2xl border transition-all ${language === lang.name
-                                                ? 'bg-blue-50 border-blue-200 ring-2 ring-blue-500/10'
-                                                : 'border-slate-100 hover:border-slate-200'
+                                            ? 'bg-blue-50 border-blue-200 ring-2 ring-blue-500/10'
+                                            : 'border-slate-100 hover:border-slate-200'
                                             }`}
                                     >
                                         <span className="text-2xl">{lang.flag}</span>
@@ -187,7 +187,7 @@ export default function PatientProfile() {
                                 Save Profile Changes
                             </button>
                             <button
-                                onClick={() => { setFullName('John Doe'); setEmail('john.doe@example.com'); setPhone('+1 (555) 000-1234'); setBloodGroup('O Positive (O+)'); setLanguage('English'); }}
+                                onClick={() => { setFullName('Ranjeet Choudhary'); setEmail('ranjeet.choudhary@example.com'); setPhone('+91 98765 43210'); setBloodGroup('O Positive (O+)'); setLanguage('English'); }}
                                 className="px-8 py-4 bg-white border border-slate-200 text-slate-500 rounded-2xl font-bold hover:bg-slate-50 transition-all"
                             >
                                 Cancel

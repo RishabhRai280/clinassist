@@ -162,7 +162,7 @@ export default function Register() {
                                 <input
                                     type="text"
                                     name="name"
-                                    placeholder={role === 'doctor' ? 'Dr. John Smith' : 'John Smith'}
+                                    placeholder={role === 'doctor' ? 'Dr. Sakshi Deshmukh' : 'Ranjeet Choudhary'}
                                     value={formData.name}
                                     onChange={handleChange}
                                     required

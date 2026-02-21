@@ -17,10 +17,11 @@ export default function DoctorDashboard() {
     const [searchQuery, setSearchQuery] = useState('');
 
     const MOCK_NOTIFICATIONS = [
-        { id: 1, text: 'Triage alert: David Miller — Chest Pain', time: '2 min ago', urgent: true },
-        { id: 2, text: 'Lab results ready for Alice Walker', time: '15 min ago', urgent: false },
-        { id: 3, text: 'New appointment request from Bruce Wayne', time: '1 hour ago', urgent: false },
+        { id: 1, text: 'Triage alert: Ranjeet Choudhary — Chest Pain', time: '2 min ago', urgent: true },
+        { id: 2, text: 'Lab results ready for Sakshi Deshmukh', time: '15 min ago', urgent: false },
+        { id: 3, text: 'New appointment request from Rishabh Rai', time: '1 hour ago', urgent: false },
     ];
+
     return (
         <div className="p-4 sm:p-6 lg:p-8 bg-slate-50 min-h-screen relative overflow-hidden">
             {/* Ambient background decoration */}
