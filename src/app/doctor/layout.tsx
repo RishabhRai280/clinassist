@@ -6,6 +6,7 @@ import {
   Stethoscope,
   UserCircle,
   History,
+  Pill,
 } from "lucide-react";
 import DashboardLayoutWrapper from "@/components/layout/DashboardLayoutWrapper";
 
@@ -37,8 +38,13 @@ const doctorSidebarItems = [
       },
       {
         label: "Consultation",
-        href: "/doctor/consultation/101",
+        href: "/doctor/directory",
         icon: <Stethoscope className="w-4 h-4" />,
+      },
+      {
+        label: "Prescription Tracker",
+        href: "/doctor/records/prescriptions",
+        icon: <Pill className="w-4 h-4" />,
       },
     ],
   },
@@ -58,7 +64,7 @@ export default function DoctorLayout({
     <DashboardLayoutWrapper
       sidebarItems={doctorSidebarItems}
       roleLabel="Doctor"
-      userName="Dr. Sakshi Deshmukh"
+      userName="Doctor"
     >
       {children}
     </DashboardLayoutWrapper>

@@ -12,44 +12,21 @@ import {
   Calendar,
 } from "lucide-react";
 import { useRouter } from "next/navigation";
+import { PATIENT_MAP } from "@/types/consultation";
+
+const ALL_PATIENTS = Object.values(PATIENT_MAP)
+  .filter((p, i, arr) => arr.findIndex((x) => x.name === p.name) === i) // dedupe by name
+  .map((p) => ({
+    id: p.id,
+    name: p.name,
+    age: p.age,
+    lastVisit: p.lastVisit,
+    condition: p.condition,
+    status: p.status,
+  }));
 
 export default function PatientDirectory() {
   const router = useRouter();
-  const ALL_PATIENTS = [
-    {
-      id: "101",
-      name: "Sakshi Deshmukh",
-      age: 45,
-      lastVisit: "2023-10-12",
-      condition: "Hypertension",
-      status: "Stable",
-    },
-    {
-      id: "102",
-      name: "Pratik Bhopi",
-      age: 34,
-      lastVisit: "2023-11-05",
-      condition: "Asthma",
-      status: "Follow-up",
-    },
-    {
-      id: "103",
-      name: "Rishabh Rai",
-      age: 29,
-      lastVisit: "2023-11-20",
-      condition: "Anxiety",
-      status: "Critical",
-    },
-    {
-      id: "104",
-      name: "Ranjeet Choudhary",
-      age: 52,
-      lastVisit: "2023-12-01",
-      condition: "Type 2 Diabetes",
-      status: "Stable",
-    },
-
-  ];
 
   const [searchQuery, setSearchQuery] = useState("");
   const [filterStatus, setFilterStatus] = useState<string | null>(null);

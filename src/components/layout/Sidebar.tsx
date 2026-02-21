@@ -11,6 +11,7 @@ import {
   LogOut,
   UserCircle,
 } from "lucide-react";
+import { useAuth } from "@/context/AuthContext";
 
 export interface SidebarItem {
   label: string;
@@ -40,8 +41,17 @@ export default function Sidebar({
 }: SidebarProps) {
   const pathname = usePathname();
   const router = useRouter();
+  const { logOut } = useAuth();
 
-  const handleLogout = () => router.push("/");
+  const handleLogout = async () => {
+    try {
+      await logOut();
+      router.push("/");
+    } catch (error) {
+      console.error("Logout error:", error);
+      router.push("/");
+    }
+  };
 
   const [expandedItems, setExpandedItems] = useState<string[]>([]);
 
