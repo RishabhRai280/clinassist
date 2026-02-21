@@ -1,32 +1,14 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
-
-// Mock Data
-const MOCK_VITALS = [
-    { label: 'Blood Pressure', value: '120/80 mmHg' },
-    { label: 'Heart Rate', value: '72 bpm' },
-    { label: 'Temperature', value: '98.6 °F' },
-];
-
-const MOCK_SYMPTOMS = ['Mild headache', 'Occasional dry cough'];
-
-const MOCK_ICD_CODES = [
-    { code: 'R51.9', description: 'Headache, unspecified' },
-    { code: 'R05.1', description: 'Acute cough' },
-];
-
-const MOCK_TREATMENTS = [
-    'Acetaminophen 500mg as needed for headache',
-    'Increase fluid intake',
-    'Rest for 24-48 hours',
-];
+import { Loader2 } from 'lucide-react';
 
 export default function ConsultationRoom({ params }: { params: Promise<{ id: string }> }) {
     const [isRecording, setIsRecording] = useState(false);
     const [transcript, setTranscript] = useState('');
-
     const [soapSaved, setSoapSaved] = useState(false);
+    const [isExtracting, setIsExtracting] = useState(false);
+    const [emrData, setEmrData] = useState<any>(null);
 
     // Unwrap params using React.use(). In Next.js 15, params is a Promise.
     const { id } = React.use(params);
@@ -82,6 +64,38 @@ export default function ConsultationRoom({ params }: { params: Promise<{ id: str
                         <div className="flex-1 bg-slate-50 border rounded-md p-4 overflow-y-auto whitespace-pre-wrap font-mono text-sm text-slate-700">
                             {transcript || <span className="text-slate-400">Waiting for dictation...</span>}
                         </div>
+                        <div className="mt-4 flex justify-end">
+                            <button
+                                onClick={async () => {
+                                    if (!transcript) return;
+                                    setIsExtracting(true);
+                                    try {
+                                        const res = await fetch('http://localhost:8000/api/v1/extract-emr', {
+                                            method: 'POST',
+                                            headers: { 'Content-Type': 'application/json' },
+                                            body: JSON.stringify({ transcript }),
+                                        });
+                                        const json = await res.json();
+                                        if (json.success && json.data) {
+                                            setEmrData(json.data);
+                                        }
+                                    } catch (err) {
+                                        console.error('Failed to extract EMR:', err);
+                                    } finally {
+                                        setIsExtracting(false);
+                                    }
+                                }}
+                                disabled={isExtracting || !transcript}
+                                className={`px-4 py-2 flex items-center gap-2 rounded-md font-medium text-white transition-all shadow-sm ${isExtracting || !transcript ? 'bg-slate-400 cursor-not-allowed' : 'bg-emerald-600 hover:bg-emerald-700 active:scale-95'
+                                    }`}
+                            >
+                                {isExtracting ? (
+                                    <><Loader2 className="w-4 h-4 animate-spin" /> Structuring via Gemini API...</>
+                                ) : (
+                                    'Extract Structured EMR'
+                                )}
+                            </button>
+                        </div>
                     </div>
                 </div>
 
@@ -89,55 +103,81 @@ export default function ConsultationRoom({ params }: { params: Promise<{ id: str
                 <div className="col-span-1 flex flex-col gap-6 overflow-y-auto">
                     {/* Area 2: Extraction Panel */}
                     <div className="bg-white rounded-lg shadow-sm p-6">
-                        <h2 className="text-lg font-semibold text-slate-800 mb-4 border-b pb-2">AI Extraction (GPT-4o)</h2>
+                        <h2 className="text-lg font-semibold text-slate-800 mb-4 border-b pb-2 flex justify-between items-center">
+                            AI Extraction (Gemini)
+                            {isExtracting && <span className="flex h-3 w-3"><span className="animate-ping absolute inline-flex h-3 w-3 rounded-full bg-emerald-400 opacity-75"></span><span className="relative inline-flex rounded-full h-3 w-3 bg-emerald-500"></span></span>}
+                        </h2>
                         <div className="space-y-4">
-                            <div>
-                                <h3 className="text-sm font-medium text-slate-500 uppercase tracking-wider mb-2">Vitals</h3>
-                                <ul className="space-y-2">
-                                    {MOCK_VITALS.map((v, i) => (
-                                        <li key={i} className="flex justify-between text-sm bg-slate-50 p-2 rounded">
-                                            <span className="text-slate-600">{v.label}</span>
-                                            <span className="font-semibold text-slate-800">{v.value}</span>
-                                        </li>
-                                    ))}
-                                </ul>
-                            </div>
-                            <div>
-                                <h3 className="text-sm font-medium text-slate-500 uppercase tracking-wider mb-2">Symptoms</h3>
-                                <div className="flex flex-wrap gap-2">
-                                    {MOCK_SYMPTOMS.map((s, i) => (
-                                        <span key={i} className="px-2 py-1 bg-amber-100 text-amber-800 text-xs rounded-full font-medium">
-                                            {s}
-                                        </span>
-                                    ))}
-                                </div>
-                            </div>
+                            {!emrData ? (
+                                <div className="text-slate-400 text-sm text-center py-6">Extract EMR to view insights</div>
+                            ) : (
+                                <>
+                                    <div>
+                                        <h3 className="text-sm font-medium text-slate-500 uppercase tracking-wider mb-2">Vitals</h3>
+                                        <ul className="space-y-2">
+                                            {emrData.vitals && Object.entries(emrData.vitals).map(([key, vital]: [string, any]) => {
+                                                if (!vital || !vital.value) return null;
+                                                return (
+                                                    <li key={key} className="flex justify-between text-sm bg-slate-50 p-2 rounded">
+                                                        <span className="text-slate-600 capitalize">{key.replace('_', ' ')}</span>
+                                                        <span className="font-semibold text-slate-800">{vital.value} {vital.unit}</span>
+                                                    </li>
+                                                );
+                                            })}
+                                        </ul>
+                                    </div>
+                                    <div>
+                                        <h3 className="text-sm font-medium text-slate-500 uppercase tracking-wider mb-2">Symptoms</h3>
+                                        <div className="flex flex-wrap gap-2">
+                                            {emrData.symptoms?.map((s: any, i: number) => (
+                                                <span key={i} className="px-2 py-1 bg-amber-100 text-amber-800 text-xs rounded-full font-medium shadow-sm">
+                                                    {s.name} {s.severity && `(${s.severity})`}
+                                                </span>
+                                            ))}
+                                            {emrData.negative_symptoms?.map((s: string, i: number) => (
+                                                <span key={`neg-${i}`} className="px-2 py-1 bg-red-50 text-red-600 text-xs rounded-full font-medium line-through">
+                                                    {s}
+                                                </span>
+                                            ))}
+                                        </div>
+                                    </div>
+                                </>
+                            )}
                         </div>
                     </div>
 
                     {/* Area 3: ICD & Treatments */}
                     <div className="bg-white rounded-lg shadow-sm p-6">
-                        <h2 className="text-lg font-semibold text-slate-800 mb-4 border-b pb-2">Coding & Plan (Suki AI)</h2>
+                        <h2 className="text-lg font-semibold text-slate-800 mb-4 border-b pb-2">Diagnosis & Plan</h2>
                         <div className="space-y-4">
-                            <div>
-                                <h3 className="text-sm font-medium text-slate-500 uppercase tracking-wider mb-2">Suggested ICD-10</h3>
-                                <div className="space-y-2">
-                                    {MOCK_ICD_CODES.map((c, i) => (
-                                        <div key={i} className="flex items-start gap-2 bg-indigo-50 p-2 rounded text-sm">
-                                            <span className="font-bold text-indigo-700">{c.code}</span>
-                                            <span className="text-indigo-900">{c.description}</span>
+                            {!emrData ? (
+                                <div className="text-slate-400 text-sm py-4 text-center">Awaiting structured data...</div>
+                            ) : (
+                                <>
+                                    <div>
+                                        <h3 className="text-sm font-medium text-slate-500 uppercase tracking-wider mb-2">Prescribed Diagnosis</h3>
+                                        <div className="space-y-2">
+                                            {emrData.diagnosis?.length > 0 ? emrData.diagnosis.map((c: any, i: number) => (
+                                                <div key={i} className="flex flex-col gap-1 bg-indigo-50 p-2 rounded text-sm">
+                                                    <span className="font-bold text-indigo-700">{c.condition}</span>
+                                                    <span className="text-indigo-900 text-xs">Status: {c.status}</span>
+                                                </div>
+                                            )) : <div className="text-slate-400 text-xs">None explicitly detected.</div>}
                                         </div>
-                                    ))}
-                                </div>
-                            </div>
-                            <div>
-                                <h3 className="text-sm font-medium text-slate-500 uppercase tracking-wider mb-2">Treatment Plan</h3>
-                                <ul className="list-disc list-inside space-y-1 text-sm text-slate-700">
-                                    {MOCK_TREATMENTS.map((t, i) => (
-                                        <li key={i}>{t}</li>
-                                    ))}
-                                </ul>
-                            </div>
+                                    </div>
+                                    <div>
+                                        <h3 className="text-sm font-medium text-slate-500 uppercase tracking-wider mb-2">Medications</h3>
+                                        <ul className="list-disc list-inside space-y-1 text-sm text-slate-700">
+                                            {emrData.medications?.length > 0 ? emrData.medications.map((t: any, i: number) => (
+                                                <li key={i}>
+                                                    <strong className="text-slate-900">{t.name}</strong>
+                                                    {t.dosage && ` - ${t.dosage}`} {t.frequency && `(${t.frequency})`}
+                                                </li>
+                                            )) : <span className="text-slate-400 text-xs">No medications extracted.</span>}
+                                        </ul>
+                                    </div>
+                                </>
+                            )}
                         </div>
                         <button
                             onClick={() => { setSoapSaved(true); setTimeout(() => setSoapSaved(false), 3000); }}
