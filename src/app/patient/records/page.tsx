@@ -22,6 +22,7 @@ import { VitalCard } from "@/components/patient/VitalCard";
 import { storage } from "@/lib/firebase";
 import { ref, uploadBytes, getDownloadURL } from "firebase/storage";
 import { useAuth } from "@/context/AuthContext";
+import { logRecordAccess, logDocumentUpload } from "@/lib/audit";
 
 export default function PatientRecords() {
   const { patient, loading, error } = usePatientData();
@@ -121,6 +122,7 @@ export default function PatientRecords() {
       };
 
       setUploadedRecords((prev) => [newRecord, ...prev]);
+      if (user) logDocumentUpload(user.uid, patient?.name || "Patient", file.name);
       showToast(`"${file.name}" uploaded to Firebase Storage successfully.`);
     } catch (err) {
       console.error("Upload failed:", err);

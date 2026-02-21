@@ -13,6 +13,7 @@ import {
 } from "firebase/auth";
 import { doc, getDoc } from "firebase/firestore";
 import { auth, db } from "@/lib/firebase";
+import { logLogin } from "@/lib/audit";
 
 export default function Login() {
   const router = useRouter();
@@ -33,6 +34,7 @@ export default function Login() {
       const userDoc = await getDoc(doc(db, "users", result.user.uid));
       if (userDoc.exists()) {
         const userData = userDoc.data();
+        logLogin(result.user.uid, userData.name || result.user.displayName || "User", userData.role || "patient", "Google OAuth");
         if (userData.role === "doctor") {
           router.push("/doctor");
         } else if (userData.role === "admin") {
@@ -41,7 +43,7 @@ export default function Login() {
           router.push("/patient");
         }
       } else {
-        // Fallback — new Google users default to patient
+        logLogin(result.user.uid, result.user.displayName || "New User", "patient", "Google OAuth");
         router.push("/patient");
       }
     } catch (err: any) {
@@ -76,6 +78,7 @@ export default function Login() {
 
       if (userDoc.exists()) {
         const userData = userDoc.data();
+        logLogin(user.uid, userData.name || email, userData.role || "patient", "Email/Password");
         if (userData.role === "doctor") {
           router.push("/doctor");
         } else if (userData.role === "admin") {
@@ -84,7 +87,7 @@ export default function Login() {
           router.push("/patient");
         }
       } else {
-        // Default fallback if document missing
+        logLogin(user.uid, email, "patient", "Email/Password");
         router.push("/patient");
       }
     } catch (err: any) {

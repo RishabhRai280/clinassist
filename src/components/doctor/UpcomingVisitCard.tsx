@@ -68,11 +68,17 @@ export const UpcomingVisitCard: React.FC<{
           {showMenu && (
             <div className="absolute right-0 top-8 w-44 bg-white rounded-xl border border-slate-200 shadow-xl z-50">
               <Link
-                href={`/doctor/consultation/${appointment.id}`}
+                href={
+                  appointment.room === "Telehealth"
+                    ? `/telehealth/${appointment.id}?role=doctor`
+                    : `/doctor/consultation/${appointment.id}`
+                }
                 onClick={() => setShowMenu(false)}
                 className="block w-full text-left px-4 py-3 text-sm font-medium text-slate-700 hover:bg-slate-50 rounded-t-xl"
               >
-                Start Consultation
+                {appointment.room === "Telehealth"
+                  ? "Start Virtual Call"
+                  : "Start Consultation"}
               </Link>
               <button
                 onClick={() => {
@@ -118,10 +124,14 @@ export const UpcomingVisitCard: React.FC<{
         </div>
 
         <Link
-          href={`/doctor/consultation/${appointment.id}`}
+          href={
+            appointment.room === "Telehealth"
+              ? `/telehealth/${appointment.id}?role=doctor`
+              : `/doctor/consultation/${appointment.id}`
+          }
           className="flex items-center gap-1 text-[11px] font-black text-slate-900 uppercase tracking-widest hover:text-blue-600 transition-colors"
         >
-          Review Chart
+          {appointment.room === "Telehealth" ? "Join Call" : "Review Chart"}
           <ChevronRight size={14} />
         </Link>
       </div>
