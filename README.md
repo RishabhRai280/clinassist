@@ -6,6 +6,7 @@ Welcome to the **CAVISTA - Voice-First AI EMR & Diagnostic Assistant**. This app
 
 - **Zero-Hallucination System:** Board-certified medical scribe logic converting messy transcripts into clean, audit-ready EMR entries.
 - **Ambient Dictation UI:** Capturing natural doctor-patient conversations with real-time extraction of vitals, symptoms, and ICD-10 suggestions.
+- **Health Companion AI:** Intelligent chatbot that explains medical terms, provides daily health tips, and supports patients' wellness journey.
 - **Unified Access Portals:** Offering role-specific, secure, glassmorphic UI layouts for Patient, Doctor, and Admin experiences.
 - **FastAPI Backend Structure:** Production-ready REST API utilizing Google Gemini 1.5 Flash.
 

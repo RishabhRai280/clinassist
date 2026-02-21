@@ -6,14 +6,21 @@ import {
   TrendingUp,
   FileText,
   Pill,
+  Sparkles,
 } from "lucide-react";
 import DashboardLayoutWrapper from "@/components/layout/DashboardLayoutWrapper";
+import { HealthCompanionWidget } from "@/components/patient/HealthCompanionWidget";
 
 const patientSidebarItems = [
   {
     label: "Dashboard",
     href: "/patient",
     icon: <LayoutDashboard className="w-5 h-5" />,
+  },
+  {
+    label: "Health Companion",
+    href: "/patient/health-companion",
+    icon: <Sparkles className="w-5 h-5" />,
   },
   {
     label: "Appointments",
@@ -55,12 +62,15 @@ export default function PatientLayout({
   children: React.ReactNode;
 }) {
   return (
-    <DashboardLayoutWrapper
-      sidebarItems={patientSidebarItems}
-      roleLabel="Patient"
-      userName="Ranjeet Choudhary"
-    >
-      {children}
-    </DashboardLayoutWrapper>
+    <>
+      <DashboardLayoutWrapper
+        sidebarItems={patientSidebarItems}
+        roleLabel="Patient"
+        userName="Ranjeet Choudhary"
+      >
+        {children}
+      </DashboardLayoutWrapper>
+      <HealthCompanionWidget />
+    </>
   );
 }

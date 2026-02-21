@@ -164,16 +164,16 @@ export default function PatientDashboard() {
                                 <div className="bg-white/10 w-12 h-12 rounded-2xl border border-white/10 flex items-center justify-center mb-6 group-hover:scale-110 transition-transform">
                                     <MessageSquare className="text-emerald-400" />
                                 </div>
-                                <h3 className="text-lg font-bold mb-2">Need Assistance?</h3>
+                                <h3 className="text-lg font-bold mb-2">Health Companion</h3>
                                 <p className="text-emerald-100/70 text-sm mb-6 leading-relaxed font-medium">
-                                    Have questions about your care plan or medications? Reach out to your health coordinator.
+                                    Get instant answers to health questions, understand medical terms, and receive daily wellness tips from your AI health assistant.
                                 </p>
-                                <button
-                                    onClick={() => alert('Secure chat feature coming soon. Your messages will be end-to-end encrypted.')}
-                                    className="w-full py-3 bg-white text-slate-900 rounded-xl text-sm font-bold hover:bg-slate-50 transition-colors shadow-sm"
+                                <Link
+                                    href="/patient/health-companion"
+                                    className="w-full py-3 bg-white text-slate-900 rounded-xl text-sm font-bold hover:bg-slate-50 transition-colors shadow-sm flex items-center justify-center"
                                 >
-                                    Start Secure Chat
-                                </button>
+                                    Chat with Companion
+                                </Link>
                             </div>
                         </div>
                     </div>
