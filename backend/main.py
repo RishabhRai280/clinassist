@@ -1,10 +1,12 @@
 from fastapi import FastAPI
 
-app = FastAPI()
+app = FastAPI(
+    title="Cavista Hackathon API",
+)
 
 @app.get("/")
 def read_root():
-    return {"message": "Hello World"}
+    return {"message": "Welcome to Cavista Hackathon API"}
 
 @app.get("/health")
 def health_check():
