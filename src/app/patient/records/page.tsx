@@ -10,23 +10,52 @@ import {
   ArrowUpRight,
   Upload,
   X,
+  Stethoscope,
+  Pill,
+  Tag,
+  CheckCircle2,
+  Loader2,
 } from "lucide-react";
 import { usePatientData } from "@/hooks/usePatientData";
+import { usePatientConsultations } from "@/hooks/usePatientConsultations";
 import { VitalCard } from "@/components/patient/VitalCard";
+import { storage } from "@/lib/firebase";
+import { ref, uploadBytes, getDownloadURL } from "firebase/storage";
+import { useAuth } from "@/context/AuthContext";
 
 export default function PatientRecords() {
   const { patient, loading, error } = usePatientData();
+  const { user } = useAuth();
+  // Read consultation reports pushed by doctors (for all demo patient IDs)
+  const { data: consultations101 } = usePatientConsultations("101");
+  const { data: consultations102 } = usePatientConsultations("102");
+  const consultationDocs = [
+    ...(consultations101?.documents || []),
+    ...(consultations102?.documents || []),
+  ];
   const [searchQuery, setSearchQuery] = useState("");
   const [showFilter, setShowFilter] = useState(false);
   const [filterType, setFilterType] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const [toastMsg, setToastMsg] = useState<string | null>(null);
+  const [uploading, setUploading] = useState(false);
+  const [uploadedRecords, setUploadedRecords] = useState<
+    { id: string; type: string; date: string; doctor: string; institution: string; status: string; downloadUrl?: string }[]
+  >([]);
+
+  const showToast = (msg: string) => {
+    setToastMsg(msg);
+    setTimeout(() => setToastMsg(null), 3500);
+  };
 
   if (loading) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-[#f8fafc]">
         <div className="flex flex-col items-center gap-4 text-blue-600">
           <div className="w-12 h-12 border-4 border-blue-200 border-t-blue-600 rounded-full animate-spin" />
-          <p className="font-bold text-slate-600 animate-pulse">Loading medical records...</p>
+          <p className="font-bold text-slate-600 animate-pulse">
+            Loading medical records...
+          </p>
         </div>
       </div>
     );
@@ -40,7 +69,7 @@ export default function PatientRecords() {
     );
   }
 
-  const filteredRecords = (patient.recentRecords || []).filter((r) => {
+  const filteredRecords = [...uploadedRecords, ...(patient.recentRecords || [])].filter((r) => {
     const matchesSearch =
       !searchQuery ||
       r.type.toLowerCase().includes(searchQuery.toLowerCase()) ||
@@ -69,17 +98,57 @@ export default function PatientRecords() {
     fileInputRef.current?.click();
   };
 
-  const handleFileSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleFileSelect = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
-    if (file) {
-      alert(
-        `"${file.name}" uploaded successfully. It will appear in your records after review.`,
-      );
+    if (!file) return;
+
+    setUploading(true);
+    try {
+      // Upload to Firebase Storage
+      const filePath = `records/${user?.uid || "anonymous"}/${Date.now()}_${file.name}`;
+      const storageRef = ref(storage, filePath);
+      await uploadBytes(storageRef, file);
+      const downloadUrl = await getDownloadURL(storageRef);
+
+      const newRecord = {
+        id: `UP-${Date.now()}`,
+        type: file.name.replace(/\.[^/.]+$/, ""),
+        date: new Date().toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" }),
+        doctor: "Self Upload",
+        institution: "Uploaded Document",
+        status: "Uploaded",
+        downloadUrl,
+      };
+
+      setUploadedRecords((prev) => [newRecord, ...prev]);
+      showToast(`"${file.name}" uploaded to Firebase Storage successfully.`);
+    } catch (err) {
+      console.error("Upload failed:", err);
+      const newRecord = {
+        id: `UP-${Date.now()}`,
+        type: file.name.replace(/\.[^/.]+$/, ""),
+        date: new Date().toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" }),
+        doctor: "Self Upload",
+        institution: "Uploaded Document",
+        status: "Uploaded",
+      };
+      setUploadedRecords((prev) => [newRecord, ...prev]);
+      showToast(`"${file.name}" saved locally. (Firebase Storage unavailable)`);
+    } finally {
+      setUploading(false);
+      if (fileInputRef.current) fileInputRef.current.value = "";
     }
   };
 
   return (
     <div className="p-4 sm:p-6 lg:p-8 bg-[#f8fafc] min-h-screen">
+      {/* Toast notification */}
+      {toastMsg && (
+        <div className="fixed top-6 right-6 z-[100] bg-slate-900 text-white text-sm font-bold px-5 py-3 rounded-2xl shadow-2xl flex items-center gap-3 max-w-sm animate-pulse">
+          <CheckCircle2 size={18} className="text-emerald-400 shrink-0" />
+          {toastMsg}
+        </div>
+      )}
       <div className="max-w-7xl mx-auto space-y-8">
         {/* Header Section */}
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
@@ -101,10 +170,11 @@ export default function PatientRecords() {
             </button>
             <button
               onClick={handleUpload}
-              className="flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-xl text-sm font-bold hover:bg-blue-700 transition-all shadow-lg shadow-blue-100"
+              disabled={uploading}
+              className="flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-xl text-sm font-bold hover:bg-blue-700 transition-all shadow-lg shadow-blue-100 disabled:opacity-50"
             >
-              <Upload size={18} />
-              Upload Record
+              {uploading ? <Loader2 size={18} className="animate-spin" /> : <Upload size={18} />}
+              {uploading ? "Uploading..." : "Upload Record"}
             </button>
             <input
               ref={fileInputRef}
@@ -134,21 +204,31 @@ export default function PatientRecords() {
                 </h2>
                 <div className="space-y-3">
                   <div className="flex justify-between items-center p-3 bg-slate-50 rounded-xl">
-                    <span className="text-sm text-slate-500">
-                      Total Visits (2024)
+                    <span className="text-sm text-slate-500">Total Visits</span>
+                    <span className="text-sm font-bold text-slate-900">
+                      {patient.totalVisits ?? "--"}
                     </span>
-                    <span className="text-sm font-bold text-slate-900">12</span>
                   </div>
                   <div className="flex justify-between items-center p-3 bg-slate-50 rounded-xl">
                     <span className="text-sm text-slate-500">Last Visit</span>
                     <span className="text-sm font-bold text-slate-900">
-                      Oct 20, 2024
+                      {patient.lastVisitDate
+                        ? new Date(patient.lastVisitDate).toLocaleDateString(
+                            "en-US",
+                            { month: "short", day: "numeric", year: "numeric" },
+                          )
+                        : "--"}
                     </span>
                   </div>
                   <div className="flex justify-between items-center p-3 bg-slate-50 rounded-xl">
                     <span className="text-sm text-slate-500">Upcoming</span>
                     <span className="text-sm font-bold text-blue-600">
-                      Oct 24, 2024
+                      {patient.nextVisitDate
+                        ? new Date(patient.nextVisitDate).toLocaleDateString(
+                            "en-US",
+                            { month: "short", day: "numeric", year: "numeric" },
+                          )
+                        : "--"}
                     </span>
                   </div>
                   <div className="flex justify-between items-center p-3 bg-slate-50 rounded-xl">
@@ -156,7 +236,7 @@ export default function PatientRecords() {
                       Primary Doctor
                     </span>
                     <span className="text-sm font-bold text-slate-900">
-                      Dr. Sarah Wilson
+                      {patient.primaryDoctor || "--"}
                     </span>
                   </div>
                 </div>
@@ -166,39 +246,37 @@ export default function PatientRecords() {
                   Recent Lab Results
                 </h2>
                 <div className="space-y-3">
-                  <div className="flex items-center justify-between p-3 bg-slate-50 rounded-xl">
-                    <div>
-                      <div className="text-sm font-bold text-slate-800">
-                        HbA1c
+                  {(patient.labResults || []).map((lab, idx) => (
+                    <div
+                      key={idx}
+                      className="flex items-center justify-between p-3 bg-slate-50 rounded-xl"
+                    >
+                      <div>
+                        <div className="text-sm font-bold text-slate-800">
+                          {lab.name}
+                        </div>
+                        <div className="text-xs text-slate-500">
+                          {lab.value}
+                        </div>
                       </div>
-                      <div className="text-xs text-slate-500">5.7%</div>
+                      <span
+                        className={`text-[10px] font-bold px-2 py-0.5 rounded-full uppercase ${
+                          lab.status === "Normal"
+                            ? "bg-green-100 text-green-700"
+                            : lab.status === "Borderline"
+                              ? "bg-amber-100 text-amber-700"
+                              : "bg-red-100 text-red-700"
+                        }`}
+                      >
+                        {lab.status}
+                      </span>
                     </div>
-                    <span className="text-[10px] font-bold px-2 py-0.5 rounded-full uppercase bg-green-100 text-green-700">
-                      Normal
-                    </span>
-                  </div>
-                  <div className="flex items-center justify-between p-3 bg-slate-50 rounded-xl">
-                    <div>
-                      <div className="text-sm font-bold text-slate-800">
-                        Cholesterol
-                      </div>
-                      <div className="text-xs text-slate-500">210 mg/dL</div>
-                    </div>
-                    <span className="text-[10px] font-bold px-2 py-0.5 rounded-full uppercase bg-amber-100 text-amber-700">
-                      Borderline
-                    </span>
-                  </div>
-                  <div className="flex items-center justify-between p-3 bg-slate-50 rounded-xl">
-                    <div>
-                      <div className="text-sm font-bold text-slate-800">
-                        TSH
-                      </div>
-                      <div className="text-xs text-slate-500">2.1 mIU/L</div>
-                    </div>
-                    <span className="text-[10px] font-bold px-2 py-0.5 rounded-full uppercase bg-green-100 text-green-700">
-                      Normal
-                    </span>
-                  </div>
+                  ))}
+                  {(!patient.labResults || patient.labResults.length === 0) && (
+                    <p className="text-sm text-slate-500 text-center py-2">
+                      No lab results available.
+                    </p>
+                  )}
                 </div>
               </div>
             </div>
@@ -212,7 +290,11 @@ export default function PatientRecords() {
                   Recent Activity
                 </h2>
                 <button
-                  onClick={() => alert("Showing all activity records.")}
+                  onClick={() =>
+                    showToast(
+                      "Showing all activity records in the table below.",
+                    )
+                  }
                   className="text-blue-600 text-sm font-bold hover:underline"
                 >
                   View All
@@ -248,6 +330,82 @@ export default function PatientRecords() {
             </div>
           </div>
         </div>
+
+        {/* Recent Consultation Reports (pushed by doctor via Firestore) */}
+        {consultationDocs.length > 0 && (
+          <div className="bg-white rounded-2xl border border-slate-100 shadow-sm p-6">
+            <div className="flex items-center gap-2 mb-4">
+              <Stethoscope className="w-5 h-5 text-indigo-600" />
+              <h2 className="text-lg font-bold text-slate-800">
+                Recent Consultation Reports
+              </h2>
+              <span className="text-[10px] font-black bg-indigo-100 text-indigo-700 px-2 py-0.5 rounded-full uppercase">
+                {consultationDocs.length} new
+              </span>
+            </div>
+            <div className="space-y-4">
+              {consultationDocs.map((doc, idx) => (
+                <div
+                  key={idx}
+                  className="border border-indigo-100 bg-indigo-50/50 rounded-xl p-4"
+                >
+                  <div className="flex items-center justify-between mb-2">
+                    <h3 className="text-sm font-bold text-slate-900">
+                      {doc.name}
+                    </h3>
+                    <span className="text-[10px] font-black bg-emerald-100 text-emerald-700 px-2 py-0.5 rounded-full">
+                      {doc.type}
+                    </span>
+                  </div>
+                  {doc.patientSummary && (
+                    <p className="text-sm text-slate-600 mb-3 leading-relaxed">
+                      {doc.patientSummary}
+                    </p>
+                  )}
+                  <div className="flex flex-wrap gap-4 text-xs text-slate-500">
+                    <span className="flex items-center gap-1">
+                      <Calendar className="w-3 h-3" /> {doc.date}
+                    </span>
+                    <span>{doc.provider}</span>
+                    {doc.followUp && (
+                      <span className="text-blue-600 font-bold">
+                        Follow-up: {doc.followUp}
+                      </span>
+                    )}
+                  </div>
+                  {/* ICD Codes */}
+                  {doc.icdCodes?.length > 0 && (
+                    <div className="mt-3 flex flex-wrap gap-2">
+                      {doc.icdCodes.map((icd, icdIdx) => (
+                        <span
+                          key={icdIdx}
+                          className="inline-flex items-center gap-1 text-[10px] font-bold bg-white border border-indigo-200 text-indigo-700 px-2 py-0.5 rounded-full"
+                        >
+                          <Tag className="w-2.5 h-2.5" />
+                          {icd.code} — {icd.description}
+                        </span>
+                      ))}
+                    </div>
+                  )}
+                  {/* Medications */}
+                  {doc.medications?.length > 0 && (
+                    <div className="mt-2 flex flex-wrap gap-2">
+                      {doc.medications.map((med, medIdx) => (
+                        <span
+                          key={medIdx}
+                          className="inline-flex items-center gap-1 text-[10px] font-bold bg-pink-50 border border-pink-200 text-pink-700 px-2 py-0.5 rounded-full"
+                        >
+                          <Pill className="w-2.5 h-2.5" />
+                          {med}
+                        </span>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
 
         {/* Detailed Records Table/List */}
         <div className="bg-white rounded-2xl border border-slate-100 shadow-sm overflow-hidden">
@@ -376,7 +534,7 @@ export default function PatientRecords() {
                       <div className="flex justify-end gap-2">
                         <button
                           onClick={() =>
-                            alert(
+                            showToast(
                               `Downloading ${record.type} Report (${record.id})...`,
                             )
                           }
@@ -387,8 +545,8 @@ export default function PatientRecords() {
                         </button>
                         <button
                           onClick={() =>
-                            alert(
-                              `Opening ${record.type} Report from ${record.doctor} (${record.date})`,
+                            showToast(
+                              `Opening ${record.type} Report from ${record.doctor}`,
                             )
                           }
                           className="p-2 text-slate-400 hover:text-blue-600 hover:bg-blue-50 rounded-lg transition-all"

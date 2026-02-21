@@ -14,11 +14,22 @@ import {
   Pill,
   ClipboardList,
   Download,
+  CheckCircle2,
+  Search,
 } from "lucide-react";
 import { getPatient } from "@/types/consultation";
 import type { DoctorReport, PatientReport } from "@/types/consultation";
 import DoctorReportView from "@/components/doctor/DoctorReportView";
 import PatientReportView from "@/components/doctor/PatientReportView";
+import { db } from "@/lib/firebase";
+import {
+  collection,
+  addDoc,
+  doc,
+  updateDoc,
+  arrayUnion,
+  serverTimestamp,
+} from "firebase/firestore";
 
 /* ──────────────────────────────────────────────────────────────
    Web Speech API type shim (browser-only, no npm package needed)
@@ -86,6 +97,20 @@ export default function ConsultationRoom({
   const [symptoms, setSymptoms] = useState("");
   const [clinicalNotes, setClinicalNotes] = useState("");
   const [soapSaved, setSoapSaved] = useState(false);
+  const [saveError, setSaveError] = useState<string | null>(null);
+  const [isSaving, setIsSaving] = useState(false);
+
+  // ── ICD search state ──
+  const [icdQuery, setIcdQuery] = useState("");
+  const [icdResults, setIcdResults] = useState<
+    Array<{
+      code: string;
+      description: string;
+      category: string;
+      suggestedTreatments: string[];
+    }>
+  >([]);
+  const [isSearchingICD, setIsSearchingICD] = useState(false);
 
   /* ── Web Speech API: toggle listening ── */
   const toggleListening = useCallback(() => {
@@ -197,6 +222,136 @@ export default function ConsultationRoom({
       setExtractionError("Network error — could not reach AI service.");
     } finally {
       setIsExtracting(false);
+    }
+  };
+
+  /* ── ICD-10 Code Search ── */
+  const handleICDSearch = async () => {
+    if (!icdQuery.trim() || icdQuery.trim().length < 2) return;
+    setIsSearchingICD(true);
+    try {
+      const res = await fetch(
+        `/api/icd-lookup?q=${encodeURIComponent(icdQuery.trim())}&limit=5`,
+      );
+      const json = await res.json();
+      if (json.success) {
+        setIcdResults(json.data);
+      }
+    } catch (err) {
+      console.error("[ICD Search Error]", err);
+    } finally {
+      setIsSearchingICD(false);
+    }
+  };
+
+  /* ── Save reports to Firestore ── */
+  const handleSaveToFirestore = async () => {
+    if (!doctorReport || !patientReport) return;
+    setIsSaving(true);
+    setSaveError(null);
+
+    try {
+      const today = new Date().toISOString().split("T")[0];
+
+      // 1. Save the full consultation record to the consultations collection
+      const consultationData = {
+        patientId: id,
+        patientName: patient.name,
+        patientAge: patient.age,
+        patientCondition: patient.condition,
+        doctorReport: JSON.parse(JSON.stringify(doctorReport)),
+        patientReport: JSON.parse(JSON.stringify(patientReport)),
+        transcript,
+        manualVitals: vitals,
+        manualSymptoms: symptoms,
+        clinicalNotes,
+        createdAt: serverTimestamp(),
+        dateOfVisit: today,
+        status: "completed",
+      };
+
+      const consultRef = await addDoc(
+        collection(db, "consultations"),
+        consultationData,
+      );
+      console.log(`[CAVISTA] Consultation saved: ${consultRef.id}`);
+
+      // 2. Try to push a summary document to the patient's user record
+      //    This uses the demo patient email mapping to find the Firestore user doc
+      const PATIENT_EMAIL_MAP: Record<string, string> = {
+        "101": "patient@cavista.com",
+        "501": "patient@cavista.com",
+        "102": "patient@cavista.com",
+        "502": "patient@cavista.com",
+        "103": "patient@cavista.com",
+        "503": "patient@cavista.com",
+        "104": "patient@cavista.com",
+      };
+
+      // Build a clinical document entry for the patient's records
+      const icdCodes =
+        doctorReport.diagnoses?.map((d) => ({
+          code: d.icdCode.code,
+          description: d.icdCode.description,
+          isValidated: d.icdCode.isValidated || false,
+        })) || [];
+
+      const newDocument = {
+        name: `Consultation Report — ${today}`,
+        date: today,
+        type: "AI Clinical Report",
+        provider: "Dr. Sakshi Deshmukh",
+        size: `${Math.round(JSON.stringify(doctorReport).length / 1024)}KB`,
+        consultationId: consultRef.id,
+        diagnoses: doctorReport.diagnoses?.map((d) => d.condition) || [],
+        icdCodes,
+        medications:
+          doctorReport.medications?.map((m) => `${m.name} ${m.dosage}`) || [],
+        followUp: doctorReport.followUpRecommendation || "",
+        patientSummary: patientReport.whatWeFound || "",
+      };
+
+      // If we have a mapping, update the patient's Firestore documents array
+      const patientEmail = PATIENT_EMAIL_MAP[id];
+      if (patientEmail) {
+        // Look up user doc by iterating known UIDs — for demo, use the
+        // patient@cavista.com user. In real prod, you'd query by email.
+        try {
+          // Attempt to update the first known patient user doc
+          // The seed script creates users by their Firebase Auth UID,
+          // so we use a generic approach: save to the consultations collection
+          // and let the patient read from it.
+
+          // Also save a reference in a shared "patient-consultations" doc
+          const patientConsultRef = doc(db, "patient-consultations", id);
+          await updateDoc(patientConsultRef, {
+            documents: arrayUnion(newDocument),
+            lastUpdated: serverTimestamp(),
+          }).catch(async () => {
+            // If the document doesn't exist yet, create it
+            const { setDoc } = await import("firebase/firestore");
+            await setDoc(patientConsultRef, {
+              patientId: id,
+              patientName: patient.name,
+              documents: [newDocument],
+              lastUpdated: serverTimestamp(),
+            });
+          });
+
+          console.log("[CAVISTA] Patient consultation record updated");
+        } catch (innerErr) {
+          console.warn("[CAVISTA] Could not update patient record:", innerErr);
+          // Not a fatal error — consultation was still saved
+        }
+      }
+
+      setSoapSaved(true);
+      setTimeout(() => setSoapSaved(false), 5000);
+    } catch (err) {
+      console.error("[CAVISTA] Firestore save error:", err);
+      setSaveError("Failed to save — check console for details.");
+    } finally {
+      setIsSaving(false);
     }
   };
 
@@ -445,6 +600,73 @@ export default function ConsultationRoom({
                 </div>
               </div>
             </div>
+
+            {/* ICD-10 Quick Lookup */}
+            <div className="bg-white rounded-2xl shadow-sm border border-slate-100 p-5">
+              <h3 className="text-sm font-black text-slate-800 uppercase tracking-wider mb-3 flex items-center gap-2">
+                <Search className="w-4 h-4" /> ICD-10 Lookup
+              </h3>
+              <div className="flex gap-2 mb-3">
+                <input
+                  type="text"
+                  placeholder="e.g. hypertension, I10, asthma..."
+                  value={icdQuery}
+                  onChange={(e) => setIcdQuery(e.target.value)}
+                  onKeyDown={(e) => e.key === "Enter" && handleICDSearch()}
+                  className="flex-1 px-3 py-2 bg-slate-50 border border-slate-200 rounded-lg text-sm focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 outline-none"
+                />
+                <button
+                  onClick={handleICDSearch}
+                  disabled={isSearchingICD || !icdQuery.trim()}
+                  className="px-3 py-2 bg-indigo-600 text-white rounded-lg text-xs font-bold hover:bg-indigo-700 disabled:bg-slate-300 transition-colors shrink-0"
+                >
+                  {isSearchingICD ? (
+                    <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                  ) : (
+                    <Search className="w-3.5 h-3.5" />
+                  )}
+                </button>
+              </div>
+              {icdResults.length > 0 && (
+                <div className="space-y-2 max-h-[240px] overflow-y-auto">
+                  {icdResults.map((r, i) => (
+                    <div
+                      key={i}
+                      className="bg-indigo-50 rounded-lg p-2.5 border border-indigo-100"
+                    >
+                      <div className="flex items-center gap-2 mb-1">
+                        <code className="text-[10px] font-mono bg-white px-1.5 py-0.5 rounded border text-indigo-700 font-bold">
+                          {r.code}
+                        </code>
+                        <span className="text-xs font-bold text-slate-800 line-clamp-1">
+                          {r.description}
+                        </span>
+                      </div>
+                      {r.suggestedTreatments?.length > 0 && (
+                        <div className="mt-1.5">
+                          <p className="text-[9px] font-black text-indigo-500 uppercase tracking-widest mb-0.5">
+                            Treatments
+                          </p>
+                          {r.suggestedTreatments.slice(0, 3).map((t, ti) => (
+                            <p
+                              key={ti}
+                              className="text-[10px] text-slate-600 leading-snug"
+                            >
+                              • {t}
+                            </p>
+                          ))}
+                          {r.suggestedTreatments.length > 3 && (
+                            <p className="text-[10px] text-slate-400 italic">
+                              +{r.suggestedTreatments.length - 3} more...
+                            </p>
+                          )}
+                        </div>
+                      )}
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
           </div>
         </div>
       )}
@@ -478,25 +700,35 @@ export default function ConsultationRoom({
                 Back to Dictation
               </button>
               <button
-                onClick={() => {
-                  setSoapSaved(true);
-                  setTimeout(() => setSoapSaved(false), 3000);
-                }}
-                disabled={soapSaved}
+                onClick={handleSaveToFirestore}
+                disabled={soapSaved || isSaving}
                 className={`flex items-center gap-2 px-4 py-2 text-xs font-bold rounded-xl transition-colors ${
                   soapSaved
                     ? "bg-green-700 text-white cursor-default"
-                    : "bg-green-600 text-white hover:bg-green-700"
+                    : isSaving
+                      ? "bg-slate-300 text-white cursor-wait"
+                      : "bg-green-600 text-white hover:bg-green-700"
                 }`}
               >
                 {soapSaved ? (
-                  "Saved to EMR"
+                  <>
+                    <CheckCircle2 className="w-3.5 h-3.5" /> Saved to Firestore
+                  </>
+                ) : isSaving ? (
+                  <>
+                    <Loader2 className="w-3.5 h-3.5 animate-spin" /> Saving…
+                  </>
                 ) : (
                   <>
                     <Download className="w-3.5 h-3.5" /> Approve & Save
                   </>
                 )}
               </button>
+              {saveError && (
+                <span className="text-xs text-red-600 font-medium ml-2">
+                  {saveError}
+                </span>
+              )}
             </div>
           </div>
 

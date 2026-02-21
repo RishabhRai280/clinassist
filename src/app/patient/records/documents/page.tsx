@@ -8,46 +8,13 @@ import {
   Search,
   Calendar,
   Tag,
+  CheckCircle2,
+  Loader2,
 } from "lucide-react";
-
-const MOCK_DOCUMENTS = [
-  {
-    id: "DOC-001",
-    name: "Annual Physical Report",
-    icdCodes: ["Z00.00"],
-    date: "Oct 15, 2024",
-    doctor: "Dr. Sarah Wilson",
-    type: "Clinical Report",
-    size: "2.4 MB",
-  },
-  {
-    id: "DOC-002",
-    name: "Cardiology Clearance",
-    icdCodes: ["I10", "R00.0"],
-    date: "Sep 28, 2024",
-    doctor: "Dr. James Liu",
-    type: "Specialist Report",
-    size: "1.8 MB",
-  },
-  {
-    id: "DOC-003",
-    name: "Blood Work Results",
-    icdCodes: ["R79.89"],
-    date: "Sep 10, 2024",
-    doctor: "Dr. Sarah Wilson",
-    type: "Lab Report",
-    size: "456 KB",
-  },
-  {
-    id: "DOC-004",
-    name: "X-Ray Chest PA",
-    icdCodes: ["R05.9"],
-    date: "Aug 22, 2024",
-    doctor: "Dr. Michael Chen",
-    type: "Imaging",
-    size: "5.1 MB",
-  },
-];
+import { usePatientData } from "@/hooks/usePatientData";
+import { storage } from "@/lib/firebase";
+import { ref, uploadBytes, getDownloadURL } from "firebase/storage";
+import { useAuth } from "@/context/AuthContext";
 
 const ICD_REFERENCE = [
   {
@@ -63,11 +30,110 @@ const ICD_REFERENCE = [
   { code: "R05.9", desc: "Cough, unspecified" },
 ];
 
+interface UploadedDoc {
+  id: string;
+  name: string;
+  type: string;
+  size: string;
+  date: string;
+  doctor: string;
+  icdCodes: string[];
+  downloadUrl?: string;
+}
+
 export default function DocumentsPage() {
+  const { patient, loading, error } = usePatientData();
+  const { user } = useAuth();
   const [searchQuery, setSearchQuery] = useState("");
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const [toastMsg, setToastMsg] = useState<string | null>(null);
+  const [uploadedDocs, setUploadedDocs] = useState<UploadedDoc[]>([]);
+  const [uploading, setUploading] = useState(false);
 
-  const filtered = MOCK_DOCUMENTS.filter(
+  const showToast = (msg: string) => {
+    setToastMsg(msg);
+    setTimeout(() => setToastMsg(null), 3500);
+  };
+
+  const handleUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    setUploading(true);
+    try {
+      // Upload to Firebase Storage
+      const filePath = `documents/${user?.uid || "anonymous"}/${Date.now()}_${file.name}`;
+      const storageRef = ref(storage, filePath);
+      await uploadBytes(storageRef, file);
+      const downloadUrl = await getDownloadURL(storageRef);
+
+      // Format file size
+      const sizeKb = Math.round(file.size / 1024);
+      const sizeStr = sizeKb > 1024 ? `${(sizeKb / 1024).toFixed(1)} MB` : `${sizeKb} KB`;
+
+      // Add to local state for immediate display
+      const newDoc: UploadedDoc = {
+        id: `UP-${Date.now()}`,
+        name: file.name,
+        type: file.type.includes("pdf") ? "PDF" : file.type.includes("image") ? "Image" : "Document",
+        size: sizeStr,
+        date: new Date().toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" }),
+        doctor: "Self Upload",
+        icdCodes: [],
+        downloadUrl,
+      };
+
+      setUploadedDocs((prev) => [newDoc, ...prev]);
+      showToast(`"${file.name}" uploaded to Firebase Storage successfully.`);
+    } catch (err) {
+      console.error("Upload failed:", err);
+      // Still add to UI as local record even if Storage fails
+      const sizeKb = Math.round(file.size / 1024);
+      const sizeStr = sizeKb > 1024 ? `${(sizeKb / 1024).toFixed(1)} MB` : `${sizeKb} KB`;
+
+      const newDoc: UploadedDoc = {
+        id: `UP-${Date.now()}`,
+        name: file.name,
+        type: file.type.includes("pdf") ? "PDF" : file.type.includes("image") ? "Image" : "Document",
+        size: sizeStr,
+        date: new Date().toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" }),
+        doctor: "Self Upload",
+        icdCodes: [],
+      };
+
+      setUploadedDocs((prev) => [newDoc, ...prev]);
+      showToast(`"${file.name}" saved locally. (Firebase Storage unavailable)`);
+    } finally {
+      setUploading(false);
+      // Reset file input so same file can be re-uploaded
+      if (fileInputRef.current) fileInputRef.current.value = "";
+    }
+  };
+
+  if (loading) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-[#f8fafc]">
+        <div className="flex flex-col items-center gap-4 text-blue-600">
+          <div className="w-12 h-12 border-4 border-blue-200 border-t-blue-600 rounded-full animate-spin" />
+          <p className="font-bold text-slate-600 animate-pulse">
+            Loading documents...
+          </p>
+        </div>
+      </div>
+    );
+  }
+
+  if (error || !patient) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-[#f8fafc] p-6 text-center text-slate-500">
+        <p>Failed to load documents. Please try again later.</p>
+      </div>
+    );
+  }
+
+  const documents = [...uploadedDocs, ...(patient.documents || [])];
+
+  const filtered = documents.filter(
     (d) =>
       !searchQuery ||
       d.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
@@ -79,6 +145,13 @@ export default function DocumentsPage() {
 
   return (
     <div className="p-4 sm:p-6 lg:p-8 bg-[#f8fafc] min-h-screen">
+      {/* Toast notification */}
+      {toastMsg && (
+        <div className="fixed top-6 right-6 z-[100] bg-slate-900 text-white text-sm font-bold px-5 py-3 rounded-2xl shadow-2xl flex items-center gap-3 max-w-sm animate-pulse">
+          <CheckCircle2 size={18} className="text-emerald-400 shrink-0" />
+          {toastMsg}
+        </div>
+      )}
       <div className="max-w-7xl mx-auto space-y-8">
         {/* Header */}
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
@@ -92,20 +165,18 @@ export default function DocumentsPage() {
           </div>
           <button
             onClick={() => fileInputRef.current?.click()}
-            className="flex items-center gap-2 px-5 py-3 bg-blue-600 text-white rounded-2xl text-sm font-bold hover:bg-blue-700 transition-all shadow-lg shadow-blue-100"
+            disabled={uploading}
+            className="flex items-center gap-2 px-5 py-3 bg-blue-600 text-white rounded-2xl text-sm font-bold hover:bg-blue-700 transition-all shadow-lg shadow-blue-100 disabled:opacity-50"
           >
-            <Upload size={18} />
-            Upload Document
+            {uploading ? <Loader2 size={18} className="animate-spin" /> : <Upload size={18} />}
+            {uploading ? "Uploading..." : "Upload Document"}
           </button>
           <input
             ref={fileInputRef}
             type="file"
             className="hidden"
             accept=".pdf,.doc,.docx,.jpg,.png"
-            onChange={(e) => {
-              if (e.target.files?.[0])
-                alert(`"${e.target.files[0].name}" uploaded successfully.`);
-            }}
+            onChange={handleUpload}
           />
         </div>
 
@@ -161,7 +232,13 @@ export default function DocumentsPage() {
                       </div>
                     </div>
                     <button
-                      onClick={() => alert(`Downloading ${doc.name}...`)}
+                      onClick={() => {
+                        if ((doc as UploadedDoc).downloadUrl) {
+                          window.open((doc as UploadedDoc).downloadUrl, "_blank");
+                        } else {
+                          showToast(`Downloading ${doc.name}...`);
+                        }
+                      }}
                       className="p-2 text-slate-400 hover:text-blue-600 hover:bg-blue-50 rounded-lg transition-all shrink-0"
                     >
                       <Download size={18} />

@@ -10,6 +10,7 @@ import {
   Hash,
   Activity,
   Calendar,
+  CheckCircle2,
 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { PATIENT_MAP } from "@/types/consultation";
@@ -32,6 +33,7 @@ export default function PatientDirectory() {
   const [filterStatus, setFilterStatus] = useState<string | null>(null);
   const [showFilter, setShowFilter] = useState(false);
   const [openMenuId, setOpenMenuId] = useState<string | null>(null);
+  const [toastMsg, setToastMsg] = useState<string | null>(null);
   const [page, setPage] = useState(1);
   const perPage = 3;
 
@@ -63,6 +65,13 @@ export default function PatientDirectory() {
 
   return (
     <div className="p-4 sm:p-6 lg:p-8 bg-[#f8fafc] min-h-screen">
+      {/* Toast notification */}
+      {toastMsg && (
+        <div className="fixed top-6 right-6 z-[100] bg-slate-900 text-white text-sm font-bold px-5 py-3 rounded-2xl shadow-2xl flex items-center gap-3 max-w-sm animate-pulse">
+          <CheckCircle2 size={18} className="text-emerald-400 shrink-0" />
+          {toastMsg}
+        </div>
+      )}
       <div className="max-w-7xl mx-auto space-y-8">
         {/* Header */}
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
@@ -250,9 +259,10 @@ export default function PatientDirectory() {
                             </button>
                             <button
                               onClick={() => {
-                                alert(
+                                setToastMsg(
                                   `Patient ${p.name} (ID: ${p.id}) details exported.`,
                                 );
+                                setTimeout(() => setToastMsg(null), 3500);
                                 setOpenMenuId(null);
                               }}
                               className="w-full text-left px-4 py-3 text-sm font-medium text-slate-700 hover:bg-slate-50 rounded-b-xl"

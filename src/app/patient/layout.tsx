@@ -1,3 +1,5 @@
+"use client";
+
 import {
   LayoutDashboard,
   Calendar,
@@ -7,9 +9,9 @@ import {
   FileText,
   Pill,
   Sparkles,
+  UserCircle,
 } from "lucide-react";
 import DashboardLayoutWrapper from "@/components/layout/DashboardLayoutWrapper";
-import { HealthCompanionWidget } from "@/components/patient/HealthCompanionWidget";
 
 const patientSidebarItems = [
   {
@@ -54,6 +56,11 @@ const patientSidebarItems = [
     href: "/patient/care-plan",
     icon: <HeartPulse className="w-5 h-5" />,
   },
+  {
+    label: "Profile Settings",
+    href: "/patient/profile",
+    icon: <UserCircle className="w-5 h-5" />,
+  },
 ];
 
 export default function PatientLayout({
@@ -61,16 +68,15 @@ export default function PatientLayout({
 }: {
   children: React.ReactNode;
 }) {
+  const { userProfile } = useAuth();
+
   return (
-    <>
-      <DashboardLayoutWrapper
-        sidebarItems={patientSidebarItems}
-        roleLabel="Patient"
-        userName="Ranjeet Choudhary"
-      >
-        {children}
-      </DashboardLayoutWrapper>
-      <HealthCompanionWidget />
-    </>
+    <DashboardLayoutWrapper
+      sidebarItems={patientSidebarItems}
+      roleLabel="Patient"
+      userName="Ranjeet Choudhary"
+    >
+      {children}
+    </DashboardLayoutWrapper>
   );
 }

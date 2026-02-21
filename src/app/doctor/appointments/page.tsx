@@ -11,6 +11,8 @@ import {
   MoreVertical,
   Play,
   Calendar,
+  Plus,
+  X,
 } from "lucide-react";
 
 export default function DoctorAppointments() {
@@ -42,12 +44,19 @@ export default function DoctorAppointments() {
       waitTime: "0m",
       status: "Upcoming",
     },
-
   ]);
   const [openMenuId, setOpenMenuId] = useState<string | null>(null);
   const [rescheduleId, setRescheduleId] = useState<string | null>(null);
   const [rescheduleTime, setRescheduleTime] = useState("");
   const [rescheduleDate, setRescheduleDate] = useState("");
+  const [showNewForm, setShowNewForm] = useState(false);
+  const [cancelId, setCancelId] = useState<string | null>(null);
+  const [toastMsg, setToastMsg] = useState<string | null>(null);
+
+  const showToast = (msg: string) => {
+    setToastMsg(msg);
+    setTimeout(() => setToastMsg(null), 3500);
+  };
 
   const adjustTime = (timeStr: string, minutes: number): string => {
     const [time, period] = timeStr.split(" ");
@@ -60,6 +69,36 @@ export default function DoctorAppointments() {
     const p = h >= 12 ? "PM" : "AM";
     const dh = h % 12 || 12;
     return `${String(dh).padStart(2, "0")}:${String(m).padStart(2, "0")} ${p}`;
+  };
+
+  const handleCreateAppointment = (e: React.FormEvent) => {
+    e.preventDefault();
+    const form = e.target as HTMLFormElement;
+    const patient = (form.elements.namedItem("patient") as HTMLInputElement).value;
+    const time = (form.elements.namedItem("time") as HTMLInputElement).value;
+    const type = (form.elements.namedItem("type") as HTMLSelectElement).value;
+    const priority = (form.elements.namedItem("priority") as HTMLSelectElement).value;
+
+    if (!patient || !time) return;
+
+    const [h, m] = time.split(":").map(Number);
+    const period = h >= 12 ? "PM" : "AM";
+    const dh = h % 12 || 12;
+    const formattedTime = `${String(dh).padStart(2, "0")}:${String(m).padStart(2, "0")} ${period}`;
+
+    const newAppt = {
+      id: String(Date.now()),
+      time: formattedTime,
+      patient,
+      type,
+      priority,
+      waitTime: "0m",
+      status: "Upcoming",
+    };
+
+    setAppointments((prev) => [...prev, newAppt]);
+    setShowNewForm(false);
+    showToast(`Appointment created for ${patient} at ${formattedTime}`);
   };
 
   const getPriorityBadge = (priority: string) => {
@@ -90,6 +129,14 @@ export default function DoctorAppointments() {
 
   return (
     <div className="p-4 sm:p-6 lg:p-8 bg-[#f8fafc] min-h-screen">
+      {/* Toast notification */}
+      {toastMsg && (
+        <div className="fixed top-6 right-6 z-[100] bg-slate-900 text-white text-sm font-bold px-5 py-3 rounded-2xl shadow-2xl flex items-center gap-3 max-w-sm animate-pulse">
+          <CheckCircle2 size={18} className="text-emerald-400 shrink-0" />
+          {toastMsg}
+        </div>
+      )}
+
       <div className="max-w-5xl mx-auto space-y-8">
         {/* Header */}
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
@@ -101,15 +148,82 @@ export default function DoctorAppointments() {
               Manage your daily consultation queue and emergency triage.
             </p>
           </div>
-          <div className="bg-white p-2 rounded-2xl border border-slate-100 shadow-sm flex items-center gap-2">
-            <span className="text-[10px] font-black text-slate-400 uppercase tracking-widest pl-3 pr-2">
-              Total Queue
-            </span>
-            <span className="bg-blue-600 text-white w-8 h-8 rounded-xl flex items-center justify-center font-bold text-sm shadow-lg shadow-blue-100">
-              {appointments.length}
-            </span>
+          <div className="flex items-center gap-3">
+            <button
+              onClick={() => setShowNewForm(!showNewForm)}
+              className="flex items-center gap-2 px-5 py-3 bg-blue-600 text-white rounded-2xl text-sm font-bold hover:bg-blue-700 transition-all shadow-lg shadow-blue-100 group"
+            >
+              {showNewForm ? <X size={18} /> : <Plus size={18} className="group-hover:rotate-90 transition-transform" />}
+              {showNewForm ? "Close" : "New Appointment"}
+            </button>
+            <div className="bg-white p-2 rounded-2xl border border-slate-100 shadow-sm flex items-center gap-2">
+              <span className="text-[10px] font-black text-slate-400 uppercase tracking-widest pl-3 pr-2">
+                Total Queue
+              </span>
+              <span className="bg-blue-600 text-white w-8 h-8 rounded-xl flex items-center justify-center font-bold text-sm shadow-lg shadow-blue-100">
+                {appointments.length}
+              </span>
+            </div>
           </div>
         </div>
+
+        {/* New Appointment Form */}
+        {showNewForm && (
+          <form
+            onSubmit={handleCreateAppointment}
+            className="bg-white p-6 rounded-2xl border border-blue-100 shadow-md space-y-4"
+          >
+            <h3 className="text-lg font-bold text-slate-900">Create Appointment</h3>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <input
+                name="patient"
+                required
+                placeholder="Patient name"
+                className="px-4 py-3 border border-slate-200 rounded-xl text-sm focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 outline-none"
+              />
+              <input
+                name="time"
+                type="time"
+                required
+                className="px-4 py-3 border border-slate-200 rounded-xl text-sm focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 outline-none"
+              />
+              <select
+                name="type"
+                defaultValue="Consultation"
+                className="px-4 py-3 border border-slate-200 rounded-xl text-sm focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 outline-none"
+              >
+                <option value="Consultation">Consultation</option>
+                <option value="Follow-up">Follow-up</option>
+                <option value="Emergency">Emergency</option>
+                <option value="Telehealth">Telehealth</option>
+              </select>
+              <select
+                name="priority"
+                defaultValue="Medium"
+                className="px-4 py-3 border border-slate-200 rounded-xl text-sm focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 outline-none"
+              >
+                <option value="High">High Priority</option>
+                <option value="Medium">Medium Priority</option>
+                <option value="Low">Low Priority</option>
+              </select>
+            </div>
+            <div className="flex gap-3">
+              <button
+                type="submit"
+                className="px-6 py-3 bg-blue-600 text-white rounded-xl font-bold hover:bg-blue-700 transition-colors"
+              >
+                Create Appointment
+              </button>
+              <button
+                type="button"
+                onClick={() => setShowNewForm(false)}
+                className="px-6 py-3 bg-slate-100 text-slate-600 rounded-xl font-bold hover:bg-slate-200 transition-colors"
+              >
+                Cancel
+              </button>
+            </div>
+          </form>
+        )}
 
         {/* Queue Summary Stats */}
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-6">
@@ -279,11 +393,7 @@ export default function DoctorAppointments() {
                         </button>
                         <button
                           onClick={() => {
-                            if (confirm(`Cancel ${app.patient}?`)) {
-                              setAppointments((prev) =>
-                                prev.filter((a) => a.id !== app.id),
-                              );
-                            }
+                            setCancelId(app.id);
                             setOpenMenuId(null);
                           }}
                           className="w-full text-left px-4 py-3 text-sm font-medium text-red-600 hover:bg-red-50 rounded-b-xl"
@@ -315,6 +425,50 @@ export default function DoctorAppointments() {
           </div>
         </div>
       </div>
+
+      {/* Cancel Confirmation Modal */}
+      {cancelId && (
+        <div
+          className="fixed inset-0 bg-black/40 backdrop-blur-sm z-50 flex items-center justify-center"
+          onClick={() => setCancelId(null)}
+        >
+          <div
+            className="bg-white rounded-2xl p-8 w-full max-w-sm shadow-2xl"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <h3 className="text-xl font-bold text-slate-900 mb-2">
+              Cancel Appointment
+            </h3>
+            <p className="text-sm text-slate-500 mb-6">
+              Are you sure you want to cancel{" "}
+              <span className="font-bold text-slate-700">
+                {appointments.find((a) => a.id === cancelId)?.patient}
+              </span>
+              &apos;s appointment?
+            </p>
+            <div className="flex gap-3">
+              <button
+                onClick={() => {
+                  setAppointments((prev) =>
+                    prev.filter((a) => a.id !== cancelId),
+                  );
+                  showToast("Appointment cancelled.");
+                  setCancelId(null);
+                }}
+                className="flex-1 py-3 bg-red-600 text-white rounded-xl font-bold hover:bg-red-700 transition-colors"
+              >
+                Yes, Cancel
+              </button>
+              <button
+                onClick={() => setCancelId(null)}
+                className="px-6 py-3 bg-slate-100 text-slate-600 rounded-xl font-bold hover:bg-slate-200 transition-colors"
+              >
+                Go Back
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* Reschedule Modal */}
       {rescheduleId && (

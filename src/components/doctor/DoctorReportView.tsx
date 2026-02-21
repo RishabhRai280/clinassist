@@ -12,6 +12,10 @@ import {
   FlaskConical,
   CalendarCheck,
   Tag,
+  BadgeCheck,
+  BadgeAlert,
+  HeartPulse,
+  Beaker,
 } from "lucide-react";
 import type { DoctorReport } from "@/types/consultation";
 
@@ -116,16 +120,20 @@ export default function DoctorReportView({ report }: { report: DoctorReport }) {
         </Section>
       )}
 
-      {/* Diagnoses with ICD Codes */}
+      {/* Diagnoses with ICD Codes + Treatment Suggestions */}
       {report.diagnoses?.length > 0 && (
-        <Section icon={<Tag className="w-4 h-4" />} title="Diagnoses & ICD-10">
-          <div className="space-y-3">
+        <Section
+          icon={<Tag className="w-4 h-4" />}
+          title="Diagnoses, ICD-10 & Suggested Treatments"
+        >
+          <div className="space-y-4">
             {report.diagnoses.map((d, i) => (
               <div
                 key={i}
-                className="flex items-start gap-3 bg-indigo-50 rounded-xl p-4 border border-indigo-100"
+                className="bg-indigo-50 rounded-xl border border-indigo-100 overflow-hidden"
               >
-                <div className="flex-1">
+                {/* Diagnosis header */}
+                <div className="p-4">
                   <div className="flex items-center gap-2 flex-wrap">
                     <span className="font-bold text-sm text-slate-900">
                       {d.condition}
@@ -149,8 +157,83 @@ export default function DoctorReportView({ report }: { report: DoctorReport }) {
                     <span className="text-xs text-slate-500">
                       {d.icdCode.description}
                     </span>
+                    {d.icdCode.isValidated ? (
+                      <span className="inline-flex items-center gap-1 text-[10px] font-black px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700">
+                        <BadgeCheck className="w-3 h-3" /> Verified
+                      </span>
+                    ) : (
+                      <span className="inline-flex items-center gap-1 text-[10px] font-black px-2 py-0.5 rounded-full bg-slate-100 text-slate-500">
+                        <BadgeAlert className="w-3 h-3" /> Unverified
+                      </span>
+                    )}
                   </div>
                 </div>
+
+                {/* Treatment suggestions panel */}
+                {d.suggestedTreatments?.length ||
+                d.supportiveCare?.length ||
+                d.recommendedLabOrders?.length ? (
+                  <div className="border-t border-indigo-100 bg-white/60 p-4 space-y-3">
+                    {d.suggestedTreatments &&
+                      d.suggestedTreatments.length > 0 && (
+                        <div>
+                          <h5 className="text-[10px] font-black text-indigo-600 uppercase tracking-widest mb-1.5 flex items-center gap-1">
+                            <HeartPulse className="w-3 h-3" /> Suggested
+                            Treatments
+                          </h5>
+                          <ul className="space-y-1">
+                            {d.suggestedTreatments.map((t, ti) => (
+                              <li
+                                key={ti}
+                                className="text-xs text-slate-700 flex items-start gap-2"
+                              >
+                                <span className="text-indigo-400 mt-0.5">
+                                  •
+                                </span>
+                                {t}
+                              </li>
+                            ))}
+                          </ul>
+                        </div>
+                      )}
+                    {d.supportiveCare && d.supportiveCare.length > 0 && (
+                      <div>
+                        <h5 className="text-[10px] font-black text-teal-600 uppercase tracking-widest mb-1.5 flex items-center gap-1">
+                          <ShieldCheck className="w-3 h-3" /> Supportive Care
+                        </h5>
+                        <ul className="space-y-1">
+                          {d.supportiveCare.map((s, si) => (
+                            <li
+                              key={si}
+                              className="text-xs text-slate-600 flex items-start gap-2"
+                            >
+                              <span className="text-teal-400 mt-0.5">•</span>
+                              {s}
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+                    )}
+                    {d.recommendedLabOrders &&
+                      d.recommendedLabOrders.length > 0 && (
+                        <div>
+                          <h5 className="text-[10px] font-black text-purple-600 uppercase tracking-widest mb-1.5 flex items-center gap-1">
+                            <Beaker className="w-3 h-3" /> Recommended Labs
+                          </h5>
+                          <div className="flex flex-wrap gap-1.5">
+                            {d.recommendedLabOrders.map((lab, li) => (
+                              <span
+                                key={li}
+                                className="px-2 py-0.5 bg-purple-50 text-purple-700 text-[10px] font-bold rounded-full border border-purple-100"
+                              >
+                                {lab}
+                              </span>
+                            ))}
+                          </div>
+                        </div>
+                      )}
+                  </div>
+                ) : null}
               </div>
             ))}
           </div>

@@ -159,7 +159,10 @@ export interface DoctorReport {
   diagnoses: Array<{
     condition: string;
     confidence: "High" | "Medium" | "Low";
-    icdCode: ICDCode;
+    icdCode: ICDCode & { isValidated?: boolean };
+    suggestedTreatments?: string[];
+    supportiveCare?: string[];
+    recommendedLabOrders?: string[];
   }>;
   medications: Medication[];
   labOrdersSuggested: string[];

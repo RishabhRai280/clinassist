@@ -38,7 +38,7 @@ const doctorSidebarItems = [
       },
       {
         label: "Consultation",
-        href: "/doctor/directory",
+        href: "/doctor/consultation/101",
         icon: <Stethoscope className="w-4 h-4" />,
       },
       {
