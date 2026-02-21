@@ -53,15 +53,12 @@ export default function DashboardLayoutWrapper({ children, sidebarItems, roleLab
             {/* 5. Main Content Area */}
             <main
                 className={`
-          flex-1 flex flex-col min-w-0 transition-all duration-300 ease-in-out relative z-10
+          flex-1 flex flex-col min-w-0 transition-all duration-300 ease-in-out relative z-10 h-screen
           ${isCollapsed ? 'lg:ml-20' : 'lg:ml-64'}
         `}
             >
-                {/* Header (Optional based on design, but we keep it clean) */}
-                <header className="h-16 border-b border-border/50 bg-background/50 backdrop-blur-md sticky top-0 z-30 flex items-center px-6 shadow-sm">
-                    <div className="text-sm font-bold text-primary uppercase tracking-wider">{roleLabel} Portal</div>
-                </header>
-                <div className="p-6 md:p-8 flex-1 animate-fade-in-up">
+                {/* Content container fills the remaining main height */}
+                <div className="flex-1 flex flex-col overflow-hidden h-full">
                     {children}
                 </div>
             </main>

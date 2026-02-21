@@ -27,8 +27,8 @@ export default function PatientCarePlan() {
   if (loading) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-[#f8fafc]">
-        <div className="flex flex-col items-center gap-4 text-blue-600">
-          <div className="w-12 h-12 border-4 border-blue-200 border-t-blue-600 rounded-full animate-spin" />
+        <div className="flex flex-col items-center gap-4 text-teal-600">
+          <div className="w-12 h-12 border-4 border-teal-200 border-t-blue-600 rounded-full animate-spin" />
           <p className="font-bold text-slate-600 animate-pulse">
             Loading care plan...
           </p>
@@ -55,22 +55,22 @@ export default function PatientCarePlan() {
 
   // Static Tailwind class map — dynamic interpolation (e.g. `text-${color}-600`) is not JIT-safe
   const colorTextMap: Record<string, string> = {
-    blue: "text-blue-600",
+    blue: "text-teal-600",
     green: "text-green-600",
     amber: "text-amber-600",
     red: "text-red-600",
-    indigo: "text-indigo-600",
+    indigo: "text-emerald-600",
     emerald: "text-emerald-600",
-    purple: "text-purple-600",
+    purple: "text-teal-600",
   };
   const colorBgMap: Record<string, string> = {
-    blue: "bg-blue-500",
+    blue: "bg-teal-500",
     green: "bg-green-500",
     amber: "bg-amber-500",
     red: "bg-red-500",
-    indigo: "bg-indigo-500",
+    indigo: "bg-emerald-500",
     emerald: "bg-emerald-500",
-    purple: "bg-purple-500",
+    purple: "bg-teal-500",
   };
 
   return (
@@ -80,7 +80,7 @@ export default function PatientCarePlan() {
         <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
           <div>
             <div className="flex items-center gap-2 mb-1">
-              <span className="bg-blue-600 text-white text-[10px] font-black px-2 py-0.5 rounded uppercase tracking-wider">
+              <span className="bg-teal-600 text-white text-[10px] font-black px-2 py-0.5 rounded uppercase tracking-wider">
                 Active Plan
               </span>
               <span className="text-slate-400 text-xs font-bold uppercase tracking-widest">
@@ -116,7 +116,7 @@ export default function PatientCarePlan() {
           {/* Left Column: Summary & Medications */}
           <div className="lg:col-span-2 space-y-8">
             {/* AI Summary Card */}
-            <div className="bg-gradient-to-br from-blue-600 to-indigo-700 p-8 rounded-3xl text-white shadow-xl shadow-blue-100 relative overflow-hidden group">
+            <div className="bg-gradient-to-br from-teal-600 to-emerald-700 p-8 rounded-3xl text-white shadow-xl shadow-teal-100 relative overflow-hidden group">
               <div className="absolute top-0 right-0 p-8 opacity-10 group-hover:scale-110 transition-transform">
                 <Activity size={120} />
               </div>
@@ -130,7 +130,7 @@ export default function PatientCarePlan() {
                 <h2 className="text-2xl font-bold mb-4 tracking-tight">
                   Recovery Forecast
                 </h2>
-                <p className="text-blue-50 leading-relaxed font-medium">
+                <p className="text-teal-50 leading-relaxed font-medium">
                   {carePlan?.physicianSummary ||
                     "No physician summary available yet. Your care plan will be updated after your next visit."}
                 </p>
@@ -155,7 +155,7 @@ export default function PatientCarePlan() {
                     className={`p-6 rounded-2xl border transition-all cursor-pointer group ${
                       checkedMeds.includes(med.id)
                         ? "bg-green-50 border-green-200 shadow-inner"
-                        : "bg-white border-slate-100 shadow-sm hover:border-blue-200 hover:shadow-md"
+                        : "bg-white border-slate-100 shadow-sm hover:border-teal-200 hover:shadow-md"
                     }`}
                   >
                     <div className="flex justify-between items-center">
@@ -164,7 +164,7 @@ export default function PatientCarePlan() {
                           className={`p-3 rounded-xl transition-colors ${
                             checkedMeds.includes(med.id)
                               ? "bg-green-100 text-green-600"
-                              : "bg-blue-50 text-blue-600 group-hover:bg-blue-100"
+                              : "bg-teal-50 text-teal-600 group-hover:bg-teal-100"
                           }`}
                         >
                           <Pill size={24} />
@@ -185,7 +185,7 @@ export default function PatientCarePlan() {
                           className={`w-8 h-8 rounded-full border-2 flex items-center justify-center transition-all ${
                             checkedMeds.includes(med.id)
                               ? "bg-green-500 border-green-500"
-                              : "border-slate-200 group-hover:border-blue-500"
+                              : "border-slate-200 group-hover:border-teal-500"
                           }`}
                         >
                           {checkedMeds.includes(med.id) && (
@@ -218,14 +218,14 @@ export default function PatientCarePlan() {
                     <div className="flex justify-between text-xs font-bold uppercase tracking-widest text-slate-400 mb-2">
                       <span>{item.label}</span>
                       <span
-                        className={`${colorTextMap[item.color] || "text-blue-600"}`}
+                        className={`${colorTextMap[item.color] || "text-teal-600"}`}
                       >
                         {item.value}%
                       </span>
                     </div>
                     <div className="h-2 w-full bg-slate-100 rounded-full overflow-hidden">
                       <div
-                        className={`h-full ${colorBgMap[item.color] || "bg-blue-500"} rounded-full`}
+                        className={`h-full ${colorBgMap[item.color] || "bg-teal-500"} rounded-full`}
                         style={{ width: `${item.value}%` }}
                       />
                     </div>
@@ -254,7 +254,7 @@ export default function PatientCarePlan() {
                   <div key={idx} className="flex gap-3 group cursor-default">
                     <ArrowRight
                       size={16}
-                      className="text-blue-500 mt-0.5 group-hover:translate-x-1 transition-transform"
+                      className="text-teal-500 mt-0.5 group-hover:translate-x-1 transition-transform"
                     />
                     <p className="text-sm font-medium text-slate-600">{step}</p>
                   </div>

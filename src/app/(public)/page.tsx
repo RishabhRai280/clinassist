@@ -327,7 +327,7 @@ export default function CavistaLandingPage() {
                     </div>
 
                     <div className="pt-8 border-t border-emerald-900 flex flex-col md:flex-row justify-between items-center gap-4 text-emerald-600 text-sm font-medium">
-                        <p>&copy; {new Date().getFullYear()} CAVISTA Smart Systems. All rights reserved.</p>
+                        <p suppressHydrationWarning>&copy; {new Date().getFullYear()} CAVISTA Smart Systems. All rights reserved.</p>
                         <div className="flex items-center gap-2">
                             <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
                             All systems operational

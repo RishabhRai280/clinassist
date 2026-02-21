@@ -57,7 +57,7 @@ export default function PatientAppointments() {
   if (loading) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-[#f8fafc]">
-        <div className="flex flex-col items-center gap-4 text-blue-600">
+        <div className="flex flex-col items-center gap-4 text-teal-600">
           <Loader2 className="w-10 h-10 animate-spin" />
           <p className="font-bold text-slate-600 animate-pulse">
             Loading appointments...
@@ -136,7 +136,7 @@ export default function PatientAppointments() {
           </div>
           <button
             onClick={() => setShowBookForm(!showBookForm)}
-            className="flex items-center gap-2 px-6 py-3 bg-blue-600 text-white rounded-2xl text-sm font-bold hover:bg-blue-700 transition-all shadow-lg shadow-blue-200 group"
+            className="flex items-center gap-2 px-6 py-3 bg-teal-600 text-white rounded-2xl text-sm font-bold hover:bg-teal-700 transition-all shadow-lg shadow-teal-200 group"
           >
             {showBookForm ? (
               <X size={20} />
@@ -153,7 +153,7 @@ export default function PatientAppointments() {
         {showBookForm && (
           <form
             onSubmit={handleBook}
-            className="bg-white p-6 rounded-2xl border border-blue-100 shadow-md space-y-4"
+            className="bg-white p-6 rounded-2xl border border-teal-100 shadow-md space-y-4"
           >
             <h3 className="text-lg font-bold text-slate-900">
               New Appointment
@@ -206,7 +206,7 @@ export default function PatientAppointments() {
             </div>
             <button
               type="submit"
-              className="px-6 py-3 bg-blue-600 text-white rounded-xl text-sm font-bold hover:bg-blue-700"
+              className="px-6 py-3 bg-teal-600 text-white rounded-xl text-sm font-bold hover:bg-teal-700"
             >
               Confirm Booking
             </button>
@@ -218,11 +218,11 @@ export default function PatientAppointments() {
           {/* Upcoming Section */}
           <section>
             <div className="flex items-center gap-3 mb-6">
-              <div className="w-1.5 h-6 bg-blue-500 rounded-full" />
+              <div className="w-1.5 h-6 bg-teal-500 rounded-full" />
               <h2 className="text-xl font-bold text-slate-800">
                 Upcoming Visits
               </h2>
-              <span className="bg-blue-100 text-blue-600 text-xs font-black px-2.5 py-1 rounded-full uppercase ml-1">
+              <span className="bg-teal-100 text-teal-600 text-xs font-black px-2.5 py-1 rounded-full uppercase ml-1">
                 {upcoming.length} Active
               </span>
             </div>
@@ -239,7 +239,7 @@ export default function PatientAppointments() {
 
                   <div className="flex flex-col lg:flex-row justify-between gap-6">
                     <div className="flex gap-5">
-                      <div className="w-16 h-16 rounded-2xl bg-slate-100 flex items-center justify-center text-slate-400 group-hover:bg-blue-50 group-hover:text-blue-500 transition-colors">
+                      <div className="w-16 h-16 rounded-2xl bg-slate-100 flex items-center justify-center text-slate-400 group-hover:bg-teal-50 group-hover:text-teal-500 transition-colors">
                         <User size={32} />
                       </div>
                       <div>
@@ -256,7 +256,7 @@ export default function PatientAppointments() {
                             {app.status}
                           </span>
                         </div>
-                        <p className="text-blue-600 text-xs font-bold uppercase tracking-widest mb-2">
+                        <p className="text-teal-600 text-xs font-bold uppercase tracking-widest mb-2">
                           {app.specialty}
                         </p>
                         <p className="text-slate-500 text-sm font-medium">
@@ -278,7 +278,7 @@ export default function PatientAppointments() {
                       </div>
                       <div className="space-y-2">
                         <div
-                          className={`flex items-center gap-2 text-sm font-bold ${app.type === "Telehealth" ? "text-purple-600" : "text-slate-700"}`}
+                          className={`flex items-center gap-2 text-sm font-bold ${app.type === "Telehealth" ? "text-teal-600" : "text-slate-700"}`}
                         >
                           {app.type === "Telehealth" ? (
                             <Video size={16} />
@@ -307,7 +307,7 @@ export default function PatientAppointments() {
                       </div>
                       <ChevronRight
                         size={24}
-                        className="text-slate-200 group-hover:text-blue-500 group-hover:translate-x-1 transition-all hidden sm:block"
+                        className="text-slate-200 group-hover:text-teal-500 group-hover:translate-x-1 transition-all hidden sm:block"
                       />
                     </div>
                   </div>
@@ -332,7 +332,7 @@ export default function PatientAppointments() {
                       <FileText size={20} />
                     </div>
                     <div>
-                      <h3 className="font-bold text-slate-800 group-hover:text-blue-600 transition-colors">
+                      <h3 className="font-bold text-slate-800 group-hover:text-teal-600 transition-colors">
                         {app.doctor}
                       </h3>
                       <p className="text-xs text-slate-500 font-medium">
@@ -351,7 +351,7 @@ export default function PatientAppointments() {
                             expandedSummary === app.id ? null : app.id,
                           )
                         }
-                        className="flex items-center gap-1.5 text-sm font-bold text-blue-600 hover:text-blue-700"
+                        className="flex items-center gap-1.5 text-sm font-bold text-teal-600 hover:text-teal-700"
                       >
                         Summary
                         <ArrowUpRight size={14} />
@@ -359,7 +359,7 @@ export default function PatientAppointments() {
                     )}
                   </div>
                   {expandedSummary === app.id && app.summary && (
-                    <div className="mt-3 p-4 bg-blue-50 rounded-xl text-sm text-slate-700 font-medium leading-relaxed border border-blue-100">
+                    <div className="mt-3 p-4 bg-teal-50 rounded-xl text-sm text-slate-700 font-medium leading-relaxed border border-teal-100">
                       {app.summary}
                     </div>
                   )}

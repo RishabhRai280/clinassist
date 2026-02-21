@@ -51,8 +51,8 @@ export default function PatientRecords() {
   if (loading) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-[#f8fafc]">
-        <div className="flex flex-col items-center gap-4 text-blue-600">
-          <div className="w-12 h-12 border-4 border-blue-200 border-t-blue-600 rounded-full animate-spin" />
+        <div className="flex flex-col items-center gap-4 text-teal-600">
+          <div className="w-12 h-12 border-4 border-teal-200 border-t-blue-600 rounded-full animate-spin" />
           <p className="font-bold text-slate-600 animate-pulse">
             Loading medical records...
           </p>
@@ -171,7 +171,7 @@ export default function PatientRecords() {
             <button
               onClick={handleUpload}
               disabled={uploading}
-              className="flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-xl text-sm font-bold hover:bg-blue-700 transition-all shadow-lg shadow-blue-100 disabled:opacity-50"
+              className="flex items-center gap-2 px-4 py-2 bg-teal-600 text-white rounded-xl text-sm font-bold hover:bg-teal-700 transition-all shadow-lg shadow-teal-100 disabled:opacity-50"
             >
               {uploading ? <Loader2 size={18} className="animate-spin" /> : <Upload size={18} />}
               {uploading ? "Uploading..." : "Upload Record"}
@@ -222,7 +222,7 @@ export default function PatientRecords() {
                   </div>
                   <div className="flex justify-between items-center p-3 bg-slate-50 rounded-xl">
                     <span className="text-sm text-slate-500">Upcoming</span>
-                    <span className="text-sm font-bold text-blue-600">
+                    <span className="text-sm font-bold text-teal-600">
                       {patient.nextVisitDate
                         ? new Date(patient.nextVisitDate).toLocaleDateString(
                             "en-US",
@@ -295,7 +295,7 @@ export default function PatientRecords() {
                       "Showing all activity records in the table below.",
                     )
                   }
-                  className="text-blue-600 text-sm font-bold hover:underline"
+                  className="text-teal-600 text-sm font-bold hover:underline"
                 >
                   View All
                 </button>
@@ -304,13 +304,13 @@ export default function PatientRecords() {
               <div className="space-y-6 relative before:absolute before:inset-0 before:left-4 before:my-2 before:w-0.5 before:bg-slate-100">
                 {(patient.recentRecords || []).map((record, idx) => (
                   <div key={record.id} className="relative pl-10 group">
-                    <div className="absolute left-2.5 -top-0.5 w-3.5 h-3.5 rounded-full border-2 border-white bg-blue-500 z-10 group-hover:scale-125 transition-transform" />
-                    <div className="p-4 rounded-xl border border-slate-50 bg-slate-50/50 group-hover:bg-white group-hover:border-blue-100 group-hover:shadow-md transition-all cursor-pointer">
+                    <div className="absolute left-2.5 -top-0.5 w-3.5 h-3.5 rounded-full border-2 border-white bg-teal-500 z-10 group-hover:scale-125 transition-transform" />
+                    <div className="p-4 rounded-xl border border-slate-50 bg-slate-50/50 group-hover:bg-white group-hover:border-teal-100 group-hover:shadow-md transition-all cursor-pointer">
                       <div className="flex justify-between items-start mb-2">
                         <h3 className="font-bold text-slate-900 text-sm">
                           {record.type}
                         </h3>
-                        <span className="text-[10px] font-bold text-blue-600 bg-blue-50 px-2 py-0.5 rounded-full uppercase">
+                        <span className="text-[10px] font-bold text-teal-600 bg-teal-50 px-2 py-0.5 rounded-full uppercase">
                           {record.status}
                         </span>
                       </div>
@@ -335,11 +335,11 @@ export default function PatientRecords() {
         {consultationDocs.length > 0 && (
           <div className="bg-white rounded-2xl border border-slate-100 shadow-sm p-6">
             <div className="flex items-center gap-2 mb-4">
-              <Stethoscope className="w-5 h-5 text-indigo-600" />
+              <Stethoscope className="w-5 h-5 text-emerald-600" />
               <h2 className="text-lg font-bold text-slate-800">
                 Recent Consultation Reports
               </h2>
-              <span className="text-[10px] font-black bg-indigo-100 text-indigo-700 px-2 py-0.5 rounded-full uppercase">
+              <span className="text-[10px] font-black bg-emerald-100 text-emerald-700 px-2 py-0.5 rounded-full uppercase">
                 {consultationDocs.length} new
               </span>
             </div>
@@ -347,7 +347,7 @@ export default function PatientRecords() {
               {consultationDocs.map((doc, idx) => (
                 <div
                   key={idx}
-                  className="border border-indigo-100 bg-indigo-50/50 rounded-xl p-4"
+                  className="border border-emerald-100 bg-emerald-50/50 rounded-xl p-4"
                 >
                   <div className="flex items-center justify-between mb-2">
                     <h3 className="text-sm font-bold text-slate-900">
@@ -368,7 +368,7 @@ export default function PatientRecords() {
                     </span>
                     <span>{doc.provider}</span>
                     {doc.followUp && (
-                      <span className="text-blue-600 font-bold">
+                      <span className="text-teal-600 font-bold">
                         Follow-up: {doc.followUp}
                       </span>
                     )}
@@ -379,7 +379,7 @@ export default function PatientRecords() {
                       {doc.icdCodes.map((icd, icdIdx) => (
                         <span
                           key={icdIdx}
-                          className="inline-flex items-center gap-1 text-[10px] font-bold bg-white border border-indigo-200 text-indigo-700 px-2 py-0.5 rounded-full"
+                          className="inline-flex items-center gap-1 text-[10px] font-bold bg-white border border-emerald-200 text-emerald-700 px-2 py-0.5 rounded-full"
                         >
                           <Tag className="w-2.5 h-2.5" />
                           {icd.code} — {icd.description}
@@ -423,13 +423,13 @@ export default function PatientRecords() {
                   placeholder="Search records..."
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  className="pl-10 pr-4 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all w-full sm:w-64"
+                  className="pl-10 pr-4 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-teal-500/20 focus:border-teal-500 transition-all w-full sm:w-64"
                 />
               </div>
               <div className="relative">
                 <button
                   onClick={() => setShowFilter(!showFilter)}
-                  className={`p-2 border border-slate-200 rounded-xl hover:bg-slate-50 transition-colors text-slate-600 ${filterType ? "ring-2 ring-blue-500" : ""}`}
+                  className={`p-2 border border-slate-200 rounded-xl hover:bg-slate-50 transition-colors text-slate-600 ${filterType ? "ring-2 ring-teal-500" : ""}`}
                 >
                   <Filter size={20} />
                 </button>
@@ -506,7 +506,7 @@ export default function PatientRecords() {
                   >
                     <td className="px-6 py-4">
                       <div className="flex items-center gap-3">
-                        <div className="bg-blue-100/50 p-2 rounded-lg text-blue-600">
+                        <div className="bg-teal-100/50 p-2 rounded-lg text-teal-600">
                           <FileText size={18} />
                         </div>
                         <div>
@@ -538,7 +538,7 @@ export default function PatientRecords() {
                               `Downloading ${record.type} Report (${record.id})...`,
                             )
                           }
-                          className="p-2 text-slate-400 hover:text-blue-600 hover:bg-blue-50 rounded-lg transition-all"
+                          className="p-2 text-slate-400 hover:text-teal-600 hover:bg-teal-50 rounded-lg transition-all"
                           title="Download"
                         >
                           <Download size={18} />
@@ -549,7 +549,7 @@ export default function PatientRecords() {
                               `Opening ${record.type} Report from ${record.doctor}`,
                             )
                           }
-                          className="p-2 text-slate-400 hover:text-blue-600 hover:bg-blue-50 rounded-lg transition-all"
+                          className="p-2 text-slate-400 hover:text-teal-600 hover:bg-teal-50 rounded-lg transition-all"
                           title="Open"
                         >
                           <ArrowUpRight size={18} />

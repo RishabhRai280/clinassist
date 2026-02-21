@@ -16,6 +16,17 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import { motion } from "framer-motion";
+import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts';
+
+const healthData = [
+  { name: 'Mon', score: 82 },
+  { name: 'Tue', score: 85 },
+  { name: 'Wed', score: 84 },
+  { name: 'Thu', score: 88 },
+  { name: 'Fri', score: 91 },
+  { name: 'Sat', score: 94 },
+  { name: 'Sun', score: 93 },
+];
 
 export default function PatientDashboard() {
   const { patient, loading, error } = usePatientData();
@@ -68,8 +79,8 @@ export default function PatientDashboard() {
           {toastMsg}
         </div>
       )}
-      <div className="absolute top-[-10%] right-[-5%] w-[500px] h-[500px] bg-emerald-500/10 rounded-full blur-[120px] pointer-events-none" />
-      <div className="absolute top-[20%] left-[-10%] w-[400px] h-[400px] bg-blue-500/10 rounded-full blur-[120px] pointer-events-none" />
+      <div className="absolute top-[-10%] right-[-5%] w-[500px] h-[500px] bg-emerald-500/15 rounded-full blur-[120px] pointer-events-none" />
+      <div className="absolute top-[20%] left-[-10%] w-[400px] h-[400px] bg-teal-500/10 rounded-full blur-[120px] pointer-events-none" />
 
       <div className="space-y-8 max-w-7xl mx-auto relative z-10 pb-12">
         {/* 1. Welcome Header */}
@@ -117,7 +128,33 @@ export default function PatientDashboard() {
               <AIInsights insights={patient.insights || []} />
             </div>
 
-            <div className="bg-gradient-to-br from-white to-slate-50 p-8 rounded-3xl border border-slate-100 shadow-sm shadow-slate-200/50 relative overflow-hidden group flex flex-col md:flex-row justify-between items-center gap-8">
+            {/* Health Trends Graph */}
+            <div className="bg-white p-8 rounded-3xl border border-slate-100 shadow-sm">
+              <h2 className="text-xl font-bold text-slate-900 mb-6 flex items-center gap-3">
+                <div className="bg-emerald-50 p-2 rounded-xl">
+                  <svg className="w-5 h-5 text-emerald-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6" />
+                  </svg>
+                </div>
+                Health Trends
+              </h2>
+              <div className="h-72 w-full mt-4">
+                <ResponsiveContainer width="100%" height="100%">
+                  <LineChart data={healthData} margin={{ top: 5, right: 20, bottom: 5, left: -20 }}>
+                    <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#f1f5f9" />
+                    <XAxis dataKey="name" axisLine={false} tickLine={false} tick={{ fill: '#94a3b8', fontSize: 12 }} dy={10} />
+                    <YAxis axisLine={false} tickLine={false} tick={{ fill: '#94a3b8', fontSize: 12 }} />
+                    <Tooltip
+                      contentStyle={{ borderRadius: '12px', border: 'none', boxShadow: '0 4px 6px -1px rgb(0 0 0 / 0.1)' }}
+                      cursor={{ stroke: '#f1f5f9', strokeWidth: 2 }}
+                    />
+                    <Line type="monotone" dataKey="score" stroke="#059669" strokeWidth={3} dot={{ r: 4, fill: '#059669', strokeWidth: 2, stroke: '#fff' }} activeDot={{ r: 6 }} />
+                  </LineChart>
+                </ResponsiveContainer>
+              </div>
+            </div>
+
+            <div className="bg-gradient-to-br from-emerald-50/50 to-white p-8 rounded-3xl border border-emerald-100/50 shadow-sm shadow-slate-200/50 relative overflow-hidden group flex flex-col md:flex-row justify-between items-center gap-8">
               <div className="absolute top-0 right-0 p-8 opacity-5 group-hover:scale-110 group-hover:opacity-10 transition-all duration-500">
                 <Star size={80} className="text-emerald-600" />
               </div>
@@ -157,14 +194,16 @@ export default function PatientDashboard() {
                       </p>
                     </div>
                   )}
-                  <div className="flex-1 min-w-[200px] p-4 bg-white rounded-2xl border border-blue-100 shadow-sm">
-                    <div className="text-xs font-bold text-blue-600 uppercase tracking-widest mb-2 flex items-center gap-2">
-                      <div className="w-1.5 h-1.5 rounded-full bg-blue-500" />{" "}
-                      Activity Rest
+                  <div className="flex-1 min-w-[200px] p-4 bg-white rounded-2xl border border-teal-100 shadow-sm flex flex-col justify-between">
+                    <div>
+                      <div className="text-xs font-bold text-teal-600 uppercase tracking-widest mb-2 flex items-center gap-2">
+                        <div className="w-1.5 h-1.5 rounded-full bg-teal-500" />{" "}
+                        Activity Rest
+                      </div>
+                      <p className="font-bold text-slate-800 text-sm mb-1">
+                        Resting State Hub
+                      </p>
                     </div>
-                    <p className="font-bold text-slate-800 text-sm mb-1">
-                      Resting State Hub
-                    </p>
                     <p className="text-xs text-slate-500 font-medium">
                       Status: Stable • Goal: 48h
                     </p>
@@ -212,7 +251,8 @@ export default function PatientDashboard() {
                 const nextAppt = patient.appointments?.[0];
                 if (!nextAppt) {
                   return (
-                    <div className="p-4 bg-slate-50 rounded-2xl border border-slate-100 mb-6 text-center">
+                    <div className="p-6 bg-slate-50 rounded-2xl border border-slate-100 mb-6 flex flex-col items-center justify-center text-center space-y-3">
+                      <img src="/waiting.svg" alt="Waiting" className="w-20 h-20 opacity-80" />
                       <p className="text-sm text-slate-500 font-medium">
                         No upcoming appointments
                       </p>

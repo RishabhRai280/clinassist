@@ -127,7 +127,7 @@ function CountdownTimer({ minutes }: { minutes: number }) {
 
   return (
     <div className="flex items-center gap-2">
-      <Clock size={14} className="text-blue-500" />
+      <Clock size={14} className="text-teal-500" />
       <span className="font-mono text-sm font-bold text-slate-800">
         {String(hrs).padStart(2, "0")}:{String(mins).padStart(2, "0")}:
         {String(secs).padStart(2, "0")}
@@ -211,8 +211,8 @@ export default function PrescriptionPage() {
             {/* Stats */}
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
               <div className="bg-white p-5 rounded-2xl border border-slate-100 shadow-sm flex items-center gap-4">
-                <div className="bg-blue-50 p-3 rounded-xl">
-                  <Pill className="text-blue-600" size={20} />
+                <div className="bg-teal-50 p-3 rounded-xl">
+                  <Pill className="text-teal-600" size={20} />
                 </div>
                 <div>
                   <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest">
@@ -268,7 +268,7 @@ export default function PrescriptionPage() {
                   <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
                     <div className="flex items-start gap-4">
                       <div
-                        className={`p-3 rounded-xl shrink-0 ${rx.status === "Active" ? "bg-blue-50 text-blue-600" : "bg-slate-100 text-slate-400"}`}
+                        className={`p-3 rounded-xl shrink-0 ${rx.status === "Active" ? "bg-teal-50 text-teal-600" : "bg-slate-100 text-slate-400"}`}
                       >
                         <Pill size={22} />
                       </div>

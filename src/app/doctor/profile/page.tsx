@@ -134,7 +134,7 @@ export default function DoctorProfile() {
             type="button"
             onClick={handleTestAndSave}
             disabled={testing}
-            className="bg-blue-600 hover:bg-blue-700 text-white font-medium py-2 px-4 rounded-md transition-colors disabled:opacity-50"
+            className="bg-teal-600 hover:bg-teal-700 text-white font-medium py-2 px-4 rounded-md transition-colors disabled:opacity-50"
           >
             {testing ? "Testing Connection..." : "Test Connection & Save"}
           </button>

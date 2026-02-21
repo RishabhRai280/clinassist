@@ -113,8 +113,8 @@ export default function DocumentsPage() {
   if (loading) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-[#f8fafc]">
-        <div className="flex flex-col items-center gap-4 text-blue-600">
-          <div className="w-12 h-12 border-4 border-blue-200 border-t-blue-600 rounded-full animate-spin" />
+        <div className="flex flex-col items-center gap-4 text-teal-600">
+          <div className="w-12 h-12 border-4 border-teal-200 border-t-blue-600 rounded-full animate-spin" />
           <p className="font-bold text-slate-600 animate-pulse">
             Loading documents...
           </p>
@@ -166,7 +166,7 @@ export default function DocumentsPage() {
           <button
             onClick={() => fileInputRef.current?.click()}
             disabled={uploading}
-            className="flex items-center gap-2 px-5 py-3 bg-blue-600 text-white rounded-2xl text-sm font-bold hover:bg-blue-700 transition-all shadow-lg shadow-blue-100 disabled:opacity-50"
+            className="flex items-center gap-2 px-5 py-3 bg-teal-600 text-white rounded-2xl text-sm font-bold hover:bg-teal-700 transition-all shadow-lg shadow-teal-100 disabled:opacity-50"
           >
             {uploading ? <Loader2 size={18} className="animate-spin" /> : <Upload size={18} />}
             {uploading ? "Uploading..." : "Upload Document"}
@@ -190,7 +190,7 @@ export default function DocumentsPage() {
                 placeholder="Search documents, ICD codes, or doctors..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="w-full pl-12 pr-4 py-3.5 bg-white border border-slate-200 rounded-2xl text-sm focus:ring-2 focus:ring-blue-500/10 focus:border-blue-500 outline-none shadow-sm"
+                className="w-full pl-12 pr-4 py-3.5 bg-white border border-slate-200 rounded-2xl text-sm focus:ring-2 focus:ring-teal-500/10 focus:border-teal-500 outline-none shadow-sm"
               />
             </div>
 
@@ -202,7 +202,7 @@ export default function DocumentsPage() {
                 >
                   <div className="flex items-start justify-between gap-4">
                     <div className="flex items-start gap-4">
-                      <div className="bg-blue-50 p-3 rounded-xl text-blue-600 shrink-0">
+                      <div className="bg-teal-50 p-3 rounded-xl text-teal-600 shrink-0">
                         <FileText size={22} />
                       </div>
                       <div>
@@ -222,7 +222,7 @@ export default function DocumentsPage() {
                           {doc.icdCodes.map((code) => (
                             <span
                               key={code}
-                              className="flex items-center gap-1 px-2 py-0.5 bg-indigo-50 text-indigo-700 rounded-md text-[10px] font-bold"
+                              className="flex items-center gap-1 px-2 py-0.5 bg-emerald-50 text-emerald-700 rounded-md text-[10px] font-bold"
                             >
                               <Tag size={10} />
                               {code}
@@ -239,7 +239,7 @@ export default function DocumentsPage() {
                           showToast(`Downloading ${doc.name}...`);
                         }
                       }}
-                      className="p-2 text-slate-400 hover:text-blue-600 hover:bg-blue-50 rounded-lg transition-all shrink-0"
+                      className="p-2 text-slate-400 hover:text-teal-600 hover:bg-teal-50 rounded-lg transition-all shrink-0"
                     >
                       <Download size={18} />
                     </button>
@@ -262,9 +262,9 @@ export default function DocumentsPage() {
                 {ICD_REFERENCE.map((icd) => (
                   <div
                     key={icd.code}
-                    className="p-3 bg-indigo-50/50 rounded-xl border border-indigo-100"
+                    className="p-3 bg-emerald-50/50 rounded-xl border border-emerald-100"
                   >
-                    <div className="text-xs font-black text-indigo-700">
+                    <div className="text-xs font-black text-emerald-700">
                       {icd.code}
                     </div>
                     <div className="text-xs text-slate-600 mt-1 leading-relaxed">
