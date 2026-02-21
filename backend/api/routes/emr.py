@@ -1,5 +1,5 @@
 from fastapi import APIRouter, HTTPException
-from models import TranscriptRequest, EMRResponse, StructuredEMR
+from schemas.emr_schemas import TranscriptRequest, EMRResponse, StructuredEMR
 from services.gemini_service import GeminiService
 from config import settings
 

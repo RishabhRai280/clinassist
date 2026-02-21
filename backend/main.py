@@ -1,3 +1,4 @@
+from api.api_router import api_router
 from dotenv import load_dotenv
 from db.database import engine, Base
 
