@@ -14,13 +14,18 @@ import {
   Pill,
   ClipboardList,
   Download,
-  CheckCircle2,
   Search,
+  Video,
+  Phone,
+  Volume2,
+  CheckCircle2,
+  BrainCircuit,
 } from "lucide-react";
 import { getPatient } from "@/types/consultation";
 import type { DoctorReport, PatientReport } from "@/types/consultation";
 import DoctorReportView from "@/components/doctor/DoctorReportView";
 import PatientReportView from "@/components/doctor/PatientReportView";
+import { AIAgentAvatar } from "@/components/shared/AIAgentAvatar";
 import { db } from "@/lib/firebase";
 import {
   collection,
@@ -29,6 +34,7 @@ import {
   updateDoc,
   arrayUnion,
   serverTimestamp,
+  onSnapshot,
 } from "firebase/firestore";
 
 /* ──────────────────────────────────────────────────────────────
@@ -99,6 +105,11 @@ export default function ConsultationRoom({
   const [soapSaved, setSoapSaved] = useState(false);
   const [saveError, setSaveError] = useState<string | null>(null);
   const [isSaving, setIsSaving] = useState(false);
+  const [isMeetingActive, setIsMeetingActive] = useState(false);
+  const [liveTranscript, setLiveTranscript] = useState<Array<{ role: string, text: string }>>([]);
+  const [isWatchingLive, setIsWatchingLive] = useState(false);
+  const [isEmailSending, setIsEmailSending] = useState(false);
+  const meetingUrl = `https://meet.jit.si/Cavista-Consult-${id}-${patient.name.replace(/\s+/g, '-')}`;
 
   // ── ICD search state ──
   const [icdQuery, setIcdQuery] = useState("");
@@ -183,6 +194,62 @@ export default function ConsultationRoom({
       setSpeechError("Could not start speech recognition.");
     }
   }, [isListening]);
+
+  /* ── Web Speech API: Text-to-Speech (TTS) ── */
+  // Real-time listener for AI Intake
+  useEffect(() => {
+    if (!id) return;
+    const unsub = onSnapshot(doc(db, "active-ai-consultations", id), (docSnap) => {
+      if (docSnap.exists()) {
+        const data = docSnap.data();
+        if (data.transcript) {
+          setLiveTranscript(data.transcript);
+          // Auto-copy the transcript to the main text area if desired
+          // setTranscript(data.transcript.map(t => `${t.role}: ${t.text}`).join('\n'));
+        }
+      }
+    });
+    return () => unsub();
+  }, [id]);
+
+  const speak = useCallback((text: string) => {
+    if (typeof window === "undefined") return;
+    const synth = window.speechSynthesis;
+    const utterance = new SpeechSynthesisUtterance(text);
+    const voices = synth.getVoices();
+    // Try to find a more natural voice
+    const naturalVoice = voices.find(v => v.name.includes('Google') || v.name.includes('Premium')) || voices[0];
+    utterance.voice = naturalVoice;
+    utterance.rate = 0.9;
+    utterance.pitch = 1.0;
+    synth.speak(utterance);
+  }, []);
+
+  /* ── Teleconsultation: Start Meeting & Send Email ── */
+  const handleStartMeeting = async () => {
+    setIsEmailSending(true);
+    try {
+      // Mock API call to send email
+      const response = await fetch('/api/send-consultation-link', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          email: patient.email,
+          patientName: patient.name,
+          meetingUrl: meetingUrl,
+          id: id
+        })
+      });
+      setIsMeetingActive(true);
+      speak(`Initializing video consultation with ${patient.name}. The invite link has been sent to their email.`);
+    } catch (error) {
+      console.error("Failed to send meeting link", error);
+      // Still start meeting even if email fails in this demo
+      setIsMeetingActive(true);
+    } finally {
+      setIsEmailSending(false);
+    }
+  };
 
   // Cleanup on unmount
   useEffect(() => {
@@ -361,7 +428,7 @@ export default function ConsultationRoom({
      RENDER
      ────────────────────────────────────────────────────────── */
   return (
-    <div className="h-full flex flex-col gap-5">
+    <div className="h-full flex flex-col gap-5 pt-12 md:pt-16">
       {/* ─── Header ─── */}
       <div className="bg-white rounded-2xl shadow-sm border border-slate-100 p-5 flex flex-wrap items-center justify-between gap-4">
         <div>
@@ -385,16 +452,19 @@ export default function ConsultationRoom({
           </div>
           {/* Status badge */}
           <span
-            className={`text-xs px-3 py-1 rounded-full font-bold ${
-              patient.status === "Critical"
-                ? "bg-red-100 text-red-700"
-                : patient.status === "Follow-up"
-                  ? "bg-amber-100 text-amber-700"
-                  : "bg-green-100 text-green-700"
-            }`}
+            className={`text-xs px-3 py-1 rounded-full font-bold ${patient.status === "Critical"
+              ? "bg-red-100 text-red-700"
+              : patient.status === "Follow-up"
+                ? "bg-amber-100 text-amber-700"
+                : "bg-green-100 text-green-700"
+              }`}
           >
             {patient.status}
           </span>
+
+          <div className="ml-4 pl-4 border-l border-slate-100 hidden sm:block">
+            <AIAgentAvatar state={isExtracting ? 'speaking' : 'idle'} size="sm" />
+          </div>
         </div>
       </div>
 
@@ -407,34 +477,66 @@ export default function ConsultationRoom({
               <div className="flex justify-between items-center mb-4">
                 <h2 className="text-base font-black text-slate-800 flex items-center gap-2">
                   <span
-                    className={`w-3 h-3 rounded-full ${
-                      isListening ? "bg-red-500 animate-pulse" : "bg-slate-300"
-                    }`}
+                    className={`w-3 h-3 rounded-full ${isListening ? "bg-red-500 animate-pulse" : "bg-slate-300"
+                      }`}
                   />
                   Live Dictation
                   <span className="text-xs font-medium text-slate-400 ml-1">
                     (Web Speech API)
                   </span>
                 </h2>
-                <button
-                  onClick={toggleListening}
-                  className={`flex items-center gap-2 px-5 py-2.5 rounded-xl font-bold text-sm text-white transition-all shadow-sm ${
-                    isListening
+                <div className="flex gap-2">
+                  <button
+                    onClick={handleStartMeeting}
+                    className={`flex items-center gap-2 px-4 py-2.5 rounded-xl font-bold text-sm text-white transition-all shadow-sm ${isMeetingActive
+                      ? "bg-slate-700 hover:bg-slate-800"
+                      : "bg-indigo-600 hover:bg-indigo-700 shadow-indigo-200"
+                      }`}
+                  >
+                    {isEmailSending ? (
+                      <Loader2 className="w-4 h-4 animate-spin" />
+                    ) : (
+                      <Video className="w-4 h-4" />
+                    )}
+                    {isMeetingActive ? "Meeting Active" : "Start Video Call"}
+                  </button>
+                  <button
+                    onClick={toggleListening}
+                    className={`flex items-center gap-2 px-5 py-2.5 rounded-xl font-bold text-sm text-white transition-all shadow-sm ${isListening
                       ? "bg-red-600 hover:bg-red-700 shadow-red-200"
                       : "bg-teal-600 hover:bg-teal-700 shadow-teal-200"
-                  }`}
-                >
-                  {isListening ? (
-                    <>
-                      <MicOff className="w-4 h-4" /> Stop Recording
-                    </>
-                  ) : (
-                    <>
-                      <Mic className="w-4 h-4" /> Start Dictation
-                    </>
-                  )}
-                </button>
+                      }`}
+                  >
+                    {isListening ? (
+                      <>
+                        <MicOff className="w-4 h-4" /> Stop Recording
+                      </>
+                    ) : (
+                      <>
+                        <Mic className="w-4 h-4" /> Start Dictation
+                      </>
+                    )}
+                  </button>
+                </div>
               </div>
+
+              {isMeetingActive && (
+                <div className="mb-4 aspect-video w-full bg-slate-100 rounded-2xl border border-slate-200 overflow-hidden relative group">
+                  <iframe
+                    src={`${meetingUrl}#config.prejoinPageEnabled=false&interfaceConfig.TOOLBAR_BUTTONS=["microphone","camera","closedcaptions","desktop","fullscreen","fodeviceselection","hangup","profile","chat","recording","livestreaming","etherpad","sharedvideo","settings","raisehand","videoquality","filmstrip","invite","feedback","stats","shortcuts","tileview","videobackgroundblur","download","help","mute-everyone","e2ee"]`}
+                    className="w-full h-full border-0"
+                    allow="camera; microphone; display-capture; fullscreen; clipboard-read; clipboard-write; ghy"
+                  />
+                  <div className="absolute top-4 right-4 opacity-0 group-hover:opacity-100 transition-opacity">
+                    <button
+                      onClick={() => setIsMeetingActive(false)}
+                      className="bg-red-600 text-white p-2 rounded-lg shadow-lg hover:bg-red-700"
+                    >
+                      End Meeting
+                    </button>
+                  </div>
+                </div>
+              )}
 
               {speechError && (
                 <div className="mb-3 px-4 py-2 bg-red-50 border border-red-200 rounded-xl text-sm text-red-700 flex items-center gap-2">
@@ -472,11 +574,10 @@ export default function ConsultationRoom({
                 <button
                   onClick={handleExtractEMR}
                   disabled={isExtracting || !transcript.trim()}
-                  className={`flex items-center gap-2 px-5 py-2.5 rounded-xl font-bold text-sm text-white transition-all shadow-sm ${
-                    isExtracting || !transcript.trim()
-                      ? "bg-slate-300 cursor-not-allowed"
-                      : "bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 shadow-emerald-200"
-                  }`}
+                  className={`flex items-center gap-2 px-5 py-2.5 rounded-xl font-bold text-sm text-white transition-all shadow-sm ${isExtracting || !transcript.trim()
+                    ? "bg-slate-300 cursor-not-allowed"
+                    : "bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 shadow-emerald-200"
+                    }`}
                 >
                   {isExtracting ? (
                     <>
@@ -502,6 +603,55 @@ export default function ConsultationRoom({
 
           {/* Right 1/3 — Clinical Observations + Patient Context */}
           <div className="col-span-1 flex flex-col gap-5 overflow-y-auto">
+            {/* NEW: Live AI Feed Card */}
+            <div className="bg-slate-900 rounded-2xl shadow-xl border border-white/5 p-5 text-white overflow-hidden relative group">
+              <div className="absolute top-0 right-0 p-4 opacity-10 group-hover:rotate-12 transition-transform duration-700">
+                <BrainCircuit size={80} />
+              </div>
+
+              <h3 className="text-sm font-black uppercase tracking-wider mb-4 flex items-center justify-between">
+                <div className="flex items-center gap-2">
+                  <Sparkles className="text-emerald-400" size={16} />
+                  Live AI Intake Feed
+                </div>
+                {liveTranscript.length > 0 && (
+                  <span className="flex items-center gap-1 bg-red-500/20 text-red-500 px-2 py-0.5 rounded-full text-[8px] animate-pulse">
+                    <Activity size={8} /> LIVE
+                  </span>
+                )}
+              </h3>
+
+              <div className="space-y-3 h-64 overflow-y-auto pr-2 custom-scrollbar-dark mb-4">
+                {liveTranscript.length === 0 ? (
+                  <div className="h-full flex flex-col items-center justify-center text-center opacity-40 py-10">
+                    <Activity size={32} className="mb-2" />
+                    <p className="text-[10px] font-bold">Awaiting autonomous session start...</p>
+                  </div>
+                ) : (
+                  liveTranscript.slice(-5).map((msg, i) => (
+                    <div key={i} className={`p-2 rounded-lg text-[11px] ${msg.role === 'user' ? 'bg-white/5 border border-white/5' : 'bg-emerald-500/10 border border-emerald-500/10'}`}>
+                      <span className={`font-black uppercase text-[8px] mr-2 ${msg.role === 'user' ? 'text-slate-400' : 'text-emerald-400'}`}>
+                        {msg.role === 'user' ? 'Patient' : 'Aria'}
+                      </span>
+                      <span className="text-slate-200">{msg.text}</span>
+                    </div>
+                  ))
+                )}
+              </div>
+
+              {liveTranscript.length > 0 && (
+                <button
+                  onClick={() => {
+                    const fullText = liveTranscript.map(m => `${m.role.toUpperCase()}: ${m.text}`).join('\n\n');
+                    setTranscript(fullText);
+                  }}
+                  className="w-full py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-black transition-all flex items-center justify-center gap-2 shadow-lg shadow-emerald-900/40"
+                >
+                  Import All to Dictation
+                </button>
+              )}
+            </div>
+
             {/* Patient Context Card */}
             <div className="bg-white rounded-2xl shadow-sm border border-slate-100 p-5">
               <h3 className="text-sm font-black text-slate-800 uppercase tracking-wider mb-3 flex items-center gap-2">
@@ -689,6 +839,14 @@ export default function ConsultationRoom({
               onClick={() => setActiveReportTab("patient")}
             />
 
+            <button
+              onClick={() => speak(patientReport?.whatWeFound || '')}
+              className="flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-bold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 transition-all border border-emerald-200"
+            >
+              <Volume2 className="w-4 h-4" />
+              Listen to Summary
+            </button>
+
             <div className="ml-auto flex items-center gap-2">
               <button
                 onClick={() => {
@@ -702,13 +860,12 @@ export default function ConsultationRoom({
               <button
                 onClick={handleSaveToFirestore}
                 disabled={soapSaved || isSaving}
-                className={`flex items-center gap-2 px-4 py-2 text-xs font-bold rounded-xl transition-colors ${
-                  soapSaved
-                    ? "bg-green-700 text-white cursor-default"
-                    : isSaving
-                      ? "bg-slate-300 text-white cursor-wait"
-                      : "bg-green-600 text-white hover:bg-green-700"
-                }`}
+                className={`flex items-center gap-2 px-4 py-2 text-xs font-bold rounded-xl transition-colors ${soapSaved
+                  ? "bg-green-700 text-white cursor-default"
+                  : isSaving
+                    ? "bg-slate-300 text-white cursor-wait"
+                    : "bg-green-600 text-white hover:bg-green-700"
+                  }`}
               >
                 {soapSaved ? (
                   <>
@@ -775,11 +932,10 @@ function TabButton({
   return (
     <button
       onClick={onClick}
-      className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-bold transition-all ${
-        active
-          ? "bg-slate-900 text-white shadow-sm"
-          : "text-slate-500 hover:bg-slate-100"
-      }`}
+      className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-bold transition-all ${active
+        ? "bg-slate-900 text-white shadow-sm"
+        : "text-slate-500 hover:bg-slate-100"
+        }`}
     >
       {icon}
       {label}

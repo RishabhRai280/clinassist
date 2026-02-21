@@ -60,7 +60,7 @@ export default function DoctorDashboard() {
   ];
 
   return (
-    <div className="p-4 sm:p-6 lg:p-8 bg-slate-50 min-h-screen relative overflow-hidden">
+    <div className="p-4 sm:p-6 lg:p-8 bg-slate-50 min-h-screen relative">
       {/* Ambient background decoration */}
       <div className="absolute top-[-10%] right-[-5%] w-[500px] h-[500px] bg-emerald-500/10 rounded-full blur-[120px] pointer-events-none" />
       <div className="absolute bottom-[-10%] left-[-5%] w-[500px] h-[500px] bg-teal-500/5 rounded-full blur-[120px] pointer-events-none" />

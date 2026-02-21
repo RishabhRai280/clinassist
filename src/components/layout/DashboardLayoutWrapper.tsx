@@ -58,7 +58,7 @@ export default function DashboardLayoutWrapper({ children, sidebarItems, roleLab
         `}
             >
                 {/* Content container fills the remaining main height */}
-                <div className="flex-1 flex flex-col overflow-hidden h-full">
+                <div className="flex-1 flex flex-col h-full overflow-y-auto overflow-x-hidden custom-scrollbar">
                     {children}
                 </div>
             </main>

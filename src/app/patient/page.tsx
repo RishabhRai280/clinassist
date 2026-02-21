@@ -13,6 +13,7 @@ import {
   Clock,
   Star,
   CheckCircle2,
+  Video,
 } from "lucide-react";
 import Link from "next/link";
 import { motion } from "framer-motion";
@@ -71,7 +72,7 @@ export default function PatientDashboard() {
   }
 
   return (
-    <div className="relative min-h-screen">
+    <div className="relative min-h-screen pt-8 md:pt-12">
       {/* Toast notification */}
       {toastMsg && (
         <div className="fixed top-6 right-6 z-[100] bg-slate-900 text-white text-sm font-bold px-5 py-3 rounded-2xl shadow-2xl flex items-center gap-3 animate-pulse max-w-sm">
@@ -112,6 +113,8 @@ export default function PatientDashboard() {
             </button>
           </div>
         </div>
+
+        {/* Teleconsultation Alert (Mocking an active state) */}
 
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
           {(patient.vitals || []).slice(0, 4).map((vital, idx) => (

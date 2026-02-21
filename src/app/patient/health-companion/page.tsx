@@ -1,8 +1,10 @@
 'use client';
 
 import React, { useState, useRef, useEffect } from 'react';
-import { Send, Sparkles, Heart, Lightbulb, BookOpen, Loader2 } from 'lucide-react';
+import { Send, Sparkles, Heart, Lightbulb, BookOpen, Loader2, Video, ArrowUpRight } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
+import Link from 'next/link';
+import { usePatientData } from '@/hooks/usePatientData';
 
 interface Message {
   id: string;
@@ -12,6 +14,7 @@ interface Message {
 }
 
 export default function HealthCompanionPage() {
+  const { patient, loading: patientLoading } = usePatientData();
   const [messages, setMessages] = useState<Message[]>([
     {
       id: '1',
@@ -69,7 +72,7 @@ export default function HealthCompanionPage() {
       timestamp: new Date()
     };
 
-    setMessages(prev => [...prev, userMessage]);
+    setMessages((prev: Message[]) => [...prev, userMessage]);
     setInput('');
     setIsLoading(true);
 
@@ -78,7 +81,7 @@ export default function HealthCompanionPage() {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          patient_id: 'patient_123',
+          patient_id: patient?.id || 'patient_123',
           message: input
         })
       }).catch(() => null);
@@ -96,7 +99,7 @@ export default function HealthCompanionPage() {
           content: data.message,
           timestamp: new Date()
         };
-        setMessages(prev => [...prev, assistantMessage]);
+        setMessages((prev: Message[]) => [...prev, assistantMessage]);
       } else {
         throw new Error(data.error || 'Failed to get response');
       }
@@ -107,7 +110,7 @@ export default function HealthCompanionPage() {
         content: "I'm having trouble connecting to my medical database right now. Please make sure the backend services are running and try again.",
         timestamp: new Date()
       };
-      setMessages(prev => [...prev, errorMessage]);
+      setMessages((prev: Message[]) => [...prev, errorMessage]);
     } finally {
       setIsLoading(false);
     }
@@ -121,43 +124,55 @@ export default function HealthCompanionPage() {
 
   return (
     <div className="h-full bg-gradient-to-br from-emerald-50 via-white to-teal-50 relative overflow-hidden flex flex-col">
+      {/* Abstract Backgrounds */}
       <div className="absolute top-[-10%] right-[-5%] w-[500px] h-[500px] bg-emerald-500/10 rounded-full blur-[120px] pointer-events-none" />
       <div className="absolute bottom-[-10%] left-[-5%] w-[400px] h-[400px] bg-teal-500/10 rounded-full blur-[120px] pointer-events-none" />
 
-      <div className="w-full relative z-10 flex-1 flex flex-col min-h-0 overflow-hidden">
-        {/* Header */}
-        <div className="p-6 lg:px-10 bg-white/80 backdrop-blur-sm border-b border-slate-200 shrink-0">
+      {/* Sidebar Spacing / Header Padding Adjustment */}
+      <div className="flex-1 flex flex-col min-h-0 relative z-10 overflow-hidden">
+
+        {/* Header Section */}
+        <div className="pt-16 md:pt-20 p-6 lg:px-10 bg-white/80 backdrop-blur-sm border-b border-slate-200 shrink-0">
           <div className="flex items-center gap-3 mb-2">
             <div className="w-12 h-12 bg-gradient-to-br from-emerald-500 to-emerald-600 rounded-2xl flex items-center justify-center shadow-lg shadow-emerald-500/30">
               <Sparkles className="text-white" size={24} />
             </div>
             <div>
               <h1 className="text-2xl font-black text-slate-900">Health Companion</h1>
-              <p className="text-sm text-slate-500 font-medium">Your personal health assistant</p>
+              <p className="text-sm text-slate-500 font-medium tracking-tight">Your personal clinical assistant</p>
             </div>
           </div>
 
-          {/* Daily Tip */}
-          {dailyTip && (
-            <motion.div
-              initial={{ opacity: 0, y: -10 }}
-              animate={{ opacity: 1, y: 0 }}
-              className="mt-4 p-4 lg:w-fit bg-gradient-to-r from-emerald-50 to-teal-50 rounded-2xl border border-emerald-100"
-            >
-              <div className="flex items-start gap-3">
-                <div className="w-8 h-8 bg-emerald-500 rounded-lg flex items-center justify-center shrink-0">
-                  <Lightbulb className="text-white" size={16} />
+          {/* AI VIDEO CALL ENTRY POINT */}
+          <motion.div
+            initial={{ opacity: 0, scale: 0.95 }}
+            animate={{ opacity: 1, scale: 1 }}
+            className="mt-6 mb-2 bg-gradient-to-r from-emerald-600 to-teal-700 p-6 rounded-3xl text-white shadow-xl shadow-emerald-500/20 relative overflow-hidden group border border-emerald-400/20"
+          >
+            <div className="absolute top-0 right-0 p-4 opacity-10 group-hover:rotate-12 transition-transform duration-700">
+              <Video size={80} />
+            </div>
+            <div className="relative z-10 flex flex-col sm:flex-row items-center justify-between gap-4">
+              <div className="flex items-center gap-4">
+                <div className="w-12 h-12 bg-white/20 rounded-xl flex items-center justify-center backdrop-blur-md border border-white/20">
+                  <Video size={24} className="text-white" />
                 </div>
                 <div>
-                  <h3 className="text-xs font-bold text-emerald-700 uppercase tracking-wider mb-1">Daily Health Tip</h3>
-                  <p className="text-sm text-slate-700 font-medium">{dailyTip}</p>
+                  <h2 className="text-lg font-black tracking-tight uppercase">AI Video Call</h2>
+                  <p className="text-emerald-50/80 text-xs font-bold leading-tight uppercase tracking-wider">Start autonomous medical intake</p>
                 </div>
               </div>
-            </motion.div>
-          )}
+              <Link
+                href={`/patient/teleconsultation/${patient?.id || 'qa8nYqfXbUdWfteq7qJxiljP4u72'}`}
+                className="px-6 py-3 bg-white text-emerald-800 rounded-xl font-black hover:bg-emerald-50 transition-all shadow-lg shadow-black/10 active:scale-95 flex items-center gap-2 whitespace-nowrap text-sm"
+              >
+                Start Now <ArrowUpRight size={16} />
+              </Link>
+            </div>
+          </motion.div>
         </div>
 
-        {/* Messages */}
+        {/* Messages Scrolling Area */}
         <div className="flex-1 overflow-y-auto p-6 space-y-4">
           <AnimatePresence>
             {messages.map((message) => (
@@ -192,7 +207,7 @@ export default function HealthCompanionPage() {
               <div className="bg-white border border-slate-200 p-4 rounded-2xl shadow-sm">
                 <div className="flex items-center gap-2 text-slate-500">
                   <Loader2 className="animate-spin" size={16} />
-                  <span className="text-sm font-medium">Thinking about your health...</span>
+                  <span className="text-sm font-medium">Analyzing health data...</span>
                 </div>
               </div>
             </motion.div>
@@ -201,40 +216,43 @@ export default function HealthCompanionPage() {
           <div ref={messagesEndRef} />
         </div>
 
-        {/* Quick Actions & Input (Sticky Bottom) */}
-        <div className="px-6 lg:px-10 py-4 bg-white/95 backdrop-blur-md border-t border-slate-200 shrink-0">
-          <div className="flex gap-2 mb-4 overflow-x-auto pb-2 scrollbar-hide max-w-5xl mx-auto">
-            {quickActions.map((action, idx) => (
-              <button
-                key={idx}
-                onClick={() => setInput(action.prompt)}
-                className="flex items-center gap-2 px-4 py-2.5 bg-slate-50 hover:bg-emerald-50 hover:text-emerald-700 hover:border-emerald-200 border border-slate-200 rounded-xl text-xs font-bold font-sans text-slate-600 transition-all whitespace-nowrap shadow-sm"
-              >
-                {action.icon}
-                {action.label}
-              </button>
-            ))}
-          </div>
+        {/* Input & Quick Actions (STICKY BOTTOM) */}
+        <div className="p-6 lg:px-10 py-4 bg-white/95 backdrop-blur-md border-t border-slate-200 shrink-0">
+          <div className="max-w-5xl mx-auto">
+            {/* Quick Actions */}
+            <div className="flex gap-2 mb-4 overflow-x-auto pb-2 scrollbar-hide">
+              {quickActions.map((action, idx) => (
+                <button
+                  key={idx}
+                  onClick={() => setInput(action.prompt)}
+                  className="flex items-center gap-2 px-4 py-2.5 bg-slate-50 hover:bg-emerald-50 hover:text-emerald-700 hover:border-emerald-200 border border-slate-200 rounded-xl text-xs font-bold font-sans text-slate-600 transition-all whitespace-nowrap shadow-sm"
+                >
+                  {action.icon}
+                  {action.label}
+                </button>
+              ))}
+            </div>
 
-          {/* Input */}
-          <div className="flex gap-3 max-w-5xl mx-auto">
-            <input
-              type="text"
-              value={input}
-              onChange={(e) => setInput(e.target.value)}
-              onKeyPress={(e) => e.key === 'Enter' && handleSend()}
-              placeholder="Ask me anything about your health or symptoms..."
-              className="flex-1 px-5 py-4 bg-slate-50 hover:bg-white focus:bg-white border border-slate-200 rounded-2xl focus:outline-none focus:ring-2 focus:ring-emerald-500/50 focus:border-emerald-500 text-sm font-medium transition-all shadow-inner"
-              disabled={isLoading}
-            />
-            <button
-              onClick={handleSend}
-              disabled={!input.trim() || isLoading}
-              className="px-6 py-4 bg-emerald-600 text-white rounded-2xl font-bold hover:bg-emerald-700 transition-all disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2 shadow-lg shadow-emerald-600/20 active:scale-95"
-            >
-              <Send size={18} />
-              <span className="hidden sm:inline">Send</span>
-            </button>
+            {/* Input Bar */}
+            <div className="flex gap-3">
+              <input
+                type="text"
+                value={input}
+                onChange={(e) => setInput(e.target.value)}
+                onKeyPress={(e) => e.key === 'Enter' && handleSend()}
+                placeholder="Ask me anything about your health or symptoms..."
+                className="flex-1 px-5 py-4 bg-slate-50 hover:bg-white focus:bg-white border border-slate-200 rounded-2xl focus:outline-none focus:ring-2 focus:ring-emerald-500/50 focus:border-emerald-500 text-sm font-medium transition-all shadow-inner"
+                disabled={isLoading}
+              />
+              <button
+                onClick={handleSend}
+                disabled={!input.trim() || isLoading}
+                className="px-6 py-4 bg-emerald-600 text-white rounded-2xl font-bold hover:bg-emerald-700 transition-all disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2 shadow-lg shadow-emerald-600/20 active:scale-95"
+              >
+                <Send size={18} />
+                <span className="hidden sm:inline font-sans">Send</span>
+              </button>
+            </div>
           </div>
         </div>
       </div>

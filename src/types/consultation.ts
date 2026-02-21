@@ -10,6 +10,7 @@ export interface ConsultationPatient {
   bloodGroup?: string;
   allergies?: string[];
   currentMedications?: string[];
+  email: string;
 }
 
 /** Centralized patient map — single source of truth for all doctor pages */
@@ -24,6 +25,7 @@ export const PATIENT_MAP: Record<string, ConsultationPatient> = {
     bloodGroup: "B+",
     allergies: ["Penicillin"],
     currentMedications: ["Lisinopril 10mg", "Aspirin 81mg"],
+    email: "sakshi@example.com",
   },
   "102": {
     id: "102",
@@ -35,6 +37,7 @@ export const PATIENT_MAP: Record<string, ConsultationPatient> = {
     bloodGroup: "A+",
     allergies: ["Dust", "Pollen"],
     currentMedications: ["Albuterol inhaler", "Montelukast 10mg"],
+    email: "[EMAIL_ADDRESS]",
   },
   "103": {
     id: "103",
@@ -46,6 +49,7 @@ export const PATIENT_MAP: Record<string, ConsultationPatient> = {
     bloodGroup: "O+",
     allergies: [],
     currentMedications: ["Sertraline 50mg"],
+    email: "rairishabh281@gmail.com",
   },
   "104": {
     id: "104",
@@ -57,6 +61,7 @@ export const PATIENT_MAP: Record<string, ConsultationPatient> = {
     bloodGroup: "AB+",
     allergies: ["Sulfa drugs"],
     currentMedications: ["Metformin 500mg", "Glipizide 5mg"],
+    email: "[EMAIL_ADDRESS]",
   },
   // Appointment-specific IDs that map to same patients
   "501": {
@@ -69,6 +74,7 @@ export const PATIENT_MAP: Record<string, ConsultationPatient> = {
     bloodGroup: "B+",
     allergies: ["Penicillin"],
     currentMedications: ["Lisinopril 10mg", "Aspirin 81mg"],
+    email: "[EMAIL_ADDRESS]",
   },
   "502": {
     id: "502",
@@ -80,6 +86,7 @@ export const PATIENT_MAP: Record<string, ConsultationPatient> = {
     bloodGroup: "A+",
     allergies: ["Dust", "Pollen"],
     currentMedications: ["Albuterol inhaler", "Montelukast 10mg"],
+    email: "[EMAIL_ADDRESS]",
   },
   "503": {
     id: "503",
@@ -91,6 +98,7 @@ export const PATIENT_MAP: Record<string, ConsultationPatient> = {
     bloodGroup: "O+",
     allergies: [],
     currentMedications: ["Sertraline 50mg"],
+    email: "rairishabh281@gmail.com",
   },
 };
 
