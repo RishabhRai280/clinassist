@@ -373,7 +373,7 @@ export default function ConsultationRoom({
         <div className="flex items-center gap-4">
           {/* Patient pill */}
           <div className="flex items-center gap-3 bg-slate-50 rounded-xl px-4 py-2.5 border border-slate-100">
-            <div className="w-9 h-9 rounded-full bg-gradient-to-br from-indigo-500 to-purple-500 flex items-center justify-center">
+            <div className="w-9 h-9 rounded-full bg-gradient-to-br from-emerald-500 to-teal-500 flex items-center justify-center">
               <User className="w-4 h-4 text-white" />
             </div>
             <div>
@@ -421,7 +421,7 @@ export default function ConsultationRoom({
                   className={`flex items-center gap-2 px-5 py-2.5 rounded-xl font-bold text-sm text-white transition-all shadow-sm ${
                     isListening
                       ? "bg-red-600 hover:bg-red-700 shadow-red-200"
-                      : "bg-blue-600 hover:bg-blue-700 shadow-blue-200"
+                      : "bg-teal-600 hover:bg-teal-700 shadow-teal-200"
                   }`}
                 >
                   {isListening ? (
@@ -613,12 +613,12 @@ export default function ConsultationRoom({
                   value={icdQuery}
                   onChange={(e) => setIcdQuery(e.target.value)}
                   onKeyDown={(e) => e.key === "Enter" && handleICDSearch()}
-                  className="flex-1 px-3 py-2 bg-slate-50 border border-slate-200 rounded-lg text-sm focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 outline-none"
+                  className="flex-1 px-3 py-2 bg-slate-50 border border-slate-200 rounded-lg text-sm focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 outline-none"
                 />
                 <button
                   onClick={handleICDSearch}
                   disabled={isSearchingICD || !icdQuery.trim()}
-                  className="px-3 py-2 bg-indigo-600 text-white rounded-lg text-xs font-bold hover:bg-indigo-700 disabled:bg-slate-300 transition-colors shrink-0"
+                  className="px-3 py-2 bg-emerald-600 text-white rounded-lg text-xs font-bold hover:bg-emerald-700 disabled:bg-slate-300 transition-colors shrink-0"
                 >
                   {isSearchingICD ? (
                     <Loader2 className="w-3.5 h-3.5 animate-spin" />
@@ -632,10 +632,10 @@ export default function ConsultationRoom({
                   {icdResults.map((r, i) => (
                     <div
                       key={i}
-                      className="bg-indigo-50 rounded-lg p-2.5 border border-indigo-100"
+                      className="bg-emerald-50 rounded-lg p-2.5 border border-emerald-100"
                     >
                       <div className="flex items-center gap-2 mb-1">
-                        <code className="text-[10px] font-mono bg-white px-1.5 py-0.5 rounded border text-indigo-700 font-bold">
+                        <code className="text-[10px] font-mono bg-white px-1.5 py-0.5 rounded border text-emerald-700 font-bold">
                           {r.code}
                         </code>
                         <span className="text-xs font-bold text-slate-800 line-clamp-1">
@@ -644,7 +644,7 @@ export default function ConsultationRoom({
                       </div>
                       {r.suggestedTreatments?.length > 0 && (
                         <div className="mt-1.5">
-                          <p className="text-[9px] font-black text-indigo-500 uppercase tracking-widest mb-0.5">
+                          <p className="text-[9px] font-black text-emerald-500 uppercase tracking-widest mb-0.5">
                             Treatments
                           </p>
                           {r.suggestedTreatments.slice(0, 3).map((t, ti) => (

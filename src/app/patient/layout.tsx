@@ -12,6 +12,7 @@ import {
   UserCircle,
 } from "lucide-react";
 import DashboardLayoutWrapper from "@/components/layout/DashboardLayoutWrapper";
+import { useAuth } from "@/context/AuthContext";
 
 const patientSidebarItems = [
   {

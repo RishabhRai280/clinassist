@@ -99,8 +99,8 @@ export default function PatientProfile() {
   if (loading) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-[#f8fafc]">
-        <div className="flex flex-col items-center gap-4 text-blue-600">
-          <div className="w-12 h-12 border-4 border-blue-200 border-t-blue-600 rounded-full animate-spin" />
+        <div className="flex flex-col items-center gap-4 text-teal-600">
+          <div className="w-12 h-12 border-4 border-teal-200 border-t-blue-600 rounded-full animate-spin" />
           <p className="font-bold text-slate-600 animate-pulse">
             Loading profile...
           </p>
@@ -122,7 +122,7 @@ export default function PatientProfile() {
       <div className="max-w-4xl mx-auto space-y-8">
         {/* Header & Avatar */}
         <div className="bg-white p-8 rounded-3xl border border-slate-100 shadow-sm flex flex-col md:flex-row items-center gap-8 relative overflow-hidden">
-          <div className="absolute top-0 right-0 w-32 h-32 bg-blue-50 rounded-full -mr-16 -mt-16 opacity-50" />
+          <div className="absolute top-0 right-0 w-32 h-32 bg-teal-50 rounded-full -mr-16 -mt-16 opacity-50" />
 
           <div className="relative">
             <div
@@ -163,7 +163,7 @@ export default function PatientProfile() {
               <h1 className="text-3xl font-black text-slate-900 tracking-tight">
                 {fullName || "Patient"}
               </h1>
-              <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold bg-blue-100 text-blue-800 uppercase tracking-wider">
+              <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold bg-teal-100 text-teal-800 uppercase tracking-wider">
                 Patient ID: #8291
               </span>
             </div>
@@ -189,7 +189,7 @@ export default function PatientProfile() {
                 onClick={() => setActiveTab(idx)}
                 className={`w-full flex items-center gap-4 px-5 py-4 rounded-2xl font-bold text-sm transition-all ${
                   activeTab === idx
-                    ? "bg-blue-600 text-white shadow-lg shadow-blue-100 translate-x-1"
+                    ? "bg-teal-600 text-white shadow-lg shadow-teal-100 translate-x-1"
                     : "bg-white text-slate-500 border border-slate-100 hover:bg-slate-50"
                 }`}
               >
@@ -220,7 +220,7 @@ export default function PatientProfile() {
                       type="text"
                       value={fullName}
                       onChange={(e) => setFullName(e.target.value)}
-                      className="w-full pl-12 pr-4 py-3 bg-slate-50 border border-slate-100 rounded-xl focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 outline-none transition-all font-medium text-slate-800"
+                      className="w-full pl-12 pr-4 py-3 bg-slate-50 border border-slate-100 rounded-xl focus:ring-2 focus:ring-teal-500/20 focus:border-teal-500 outline-none transition-all font-medium text-slate-800"
                     />
                   </div>
                 </div>
@@ -237,7 +237,7 @@ export default function PatientProfile() {
                       type="email"
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
-                      className="w-full pl-12 pr-4 py-3 bg-slate-50 border border-slate-100 rounded-xl focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 outline-none transition-all font-medium text-slate-800"
+                      className="w-full pl-12 pr-4 py-3 bg-slate-50 border border-slate-100 rounded-xl focus:ring-2 focus:ring-teal-500/20 focus:border-teal-500 outline-none transition-all font-medium text-slate-800"
                     />
                   </div>
                 </div>
@@ -254,7 +254,7 @@ export default function PatientProfile() {
                       type="tel"
                       value={phone}
                       onChange={(e) => setPhone(e.target.value)}
-                      className="w-full pl-12 pr-4 py-3 bg-slate-50 border border-slate-100 rounded-xl focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 outline-none transition-all font-medium text-slate-800"
+                      className="w-full pl-12 pr-4 py-3 bg-slate-50 border border-slate-100 rounded-xl focus:ring-2 focus:ring-teal-500/20 focus:border-teal-500 outline-none transition-all font-medium text-slate-800"
                     />
                   </div>
                 </div>
@@ -270,7 +270,7 @@ export default function PatientProfile() {
                     <select
                       value={bloodGroup}
                       onChange={(e) => setBloodGroup(e.target.value)}
-                      className="w-full pl-12 pr-4 py-3 bg-slate-50 border border-slate-100 rounded-xl focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 outline-none transition-all font-medium text-slate-800 appearance-none"
+                      className="w-full pl-12 pr-4 py-3 bg-slate-50 border border-slate-100 rounded-xl focus:ring-2 focus:ring-teal-500/20 focus:border-teal-500 outline-none transition-all font-medium text-slate-800 appearance-none"
                     >
                       <option>O Positive (O+)</option>
                       <option>A Positive (A+)</option>
@@ -287,7 +287,7 @@ export default function PatientProfile() {
                 <h2 className="text-xl font-bold text-slate-900">
                   Translation Settings
                 </h2>
-                <Globe className="text-blue-500" />
+                <Globe className="text-teal-500" />
               </div>
               <p className="text-sm text-slate-500 font-medium mb-6 leading-relaxed">
                 Select your preferred language. AI-generated meeting summaries
@@ -300,13 +300,13 @@ export default function PatientProfile() {
                     onClick={() => setLanguage(lang.name)}
                     className={`flex flex-col items-center gap-2 p-4 rounded-2xl border transition-all ${
                       language === lang.name
-                        ? "bg-blue-50 border-blue-200 ring-2 ring-blue-500/10"
+                        ? "bg-teal-50 border-teal-200 ring-2 ring-teal-500/10"
                         : "border-slate-100 hover:border-slate-200"
                     }`}
                   >
                     <span className="text-2xl">{lang.flag}</span>
                     <span
-                      className={`text-xs font-bold ${language === lang.name ? "text-blue-700" : "text-slate-600"}`}
+                      className={`text-xs font-bold ${language === lang.name ? "text-teal-700" : "text-slate-600"}`}
                     >
                       {lang.name}
                     </span>

@@ -106,7 +106,7 @@ export default function DoctorHistory() {
                   {item.status === "Pending Sync" ? (
                     <button
                       onClick={() => handleSync(item.id)}
-                      className="text-blue-600 hover:text-blue-800 text-sm font-medium border border-blue-600 rounded px-2 py-1 hover:bg-blue-50 transition-colors"
+                      className="text-teal-600 hover:text-teal-800 text-sm font-medium border border-teal-600 rounded px-2 py-1 hover:bg-teal-50 transition-colors"
                     >
                       Sync to EMR
                     </button>

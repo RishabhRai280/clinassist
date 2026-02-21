@@ -117,7 +117,7 @@ export default function DoctorAppointments() {
   const getStatusIcon = (status: string) => {
     switch (status) {
       case "In Progress":
-        return <Play size={14} className="text-blue-500 animate-pulse" />;
+        return <Play size={14} className="text-teal-500 animate-pulse" />;
       case "Waiting":
         return <Clock size={14} className="text-amber-500" />;
       case "Upcoming":
@@ -151,7 +151,7 @@ export default function DoctorAppointments() {
           <div className="flex items-center gap-3">
             <button
               onClick={() => setShowNewForm(!showNewForm)}
-              className="flex items-center gap-2 px-5 py-3 bg-blue-600 text-white rounded-2xl text-sm font-bold hover:bg-blue-700 transition-all shadow-lg shadow-blue-100 group"
+              className="flex items-center gap-2 px-5 py-3 bg-teal-600 text-white rounded-2xl text-sm font-bold hover:bg-teal-700 transition-all shadow-lg shadow-teal-100 group"
             >
               {showNewForm ? <X size={18} /> : <Plus size={18} className="group-hover:rotate-90 transition-transform" />}
               {showNewForm ? "Close" : "New Appointment"}
@@ -160,7 +160,7 @@ export default function DoctorAppointments() {
               <span className="text-[10px] font-black text-slate-400 uppercase tracking-widest pl-3 pr-2">
                 Total Queue
               </span>
-              <span className="bg-blue-600 text-white w-8 h-8 rounded-xl flex items-center justify-center font-bold text-sm shadow-lg shadow-blue-100">
+              <span className="bg-teal-600 text-white w-8 h-8 rounded-xl flex items-center justify-center font-bold text-sm shadow-lg shadow-teal-100">
                 {appointments.length}
               </span>
             </div>
@@ -171,7 +171,7 @@ export default function DoctorAppointments() {
         {showNewForm && (
           <form
             onSubmit={handleCreateAppointment}
-            className="bg-white p-6 rounded-2xl border border-blue-100 shadow-md space-y-4"
+            className="bg-white p-6 rounded-2xl border border-teal-100 shadow-md space-y-4"
           >
             <h3 className="text-lg font-bold text-slate-900">Create Appointment</h3>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -179,18 +179,18 @@ export default function DoctorAppointments() {
                 name="patient"
                 required
                 placeholder="Patient name"
-                className="px-4 py-3 border border-slate-200 rounded-xl text-sm focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 outline-none"
+                className="px-4 py-3 border border-slate-200 rounded-xl text-sm focus:ring-2 focus:ring-teal-500/20 focus:border-teal-500 outline-none"
               />
               <input
                 name="time"
                 type="time"
                 required
-                className="px-4 py-3 border border-slate-200 rounded-xl text-sm focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 outline-none"
+                className="px-4 py-3 border border-slate-200 rounded-xl text-sm focus:ring-2 focus:ring-teal-500/20 focus:border-teal-500 outline-none"
               />
               <select
                 name="type"
                 defaultValue="Consultation"
-                className="px-4 py-3 border border-slate-200 rounded-xl text-sm focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 outline-none"
+                className="px-4 py-3 border border-slate-200 rounded-xl text-sm focus:ring-2 focus:ring-teal-500/20 focus:border-teal-500 outline-none"
               >
                 <option value="Consultation">Consultation</option>
                 <option value="Follow-up">Follow-up</option>
@@ -200,7 +200,7 @@ export default function DoctorAppointments() {
               <select
                 name="priority"
                 defaultValue="Medium"
-                className="px-4 py-3 border border-slate-200 rounded-xl text-sm focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 outline-none"
+                className="px-4 py-3 border border-slate-200 rounded-xl text-sm focus:ring-2 focus:ring-teal-500/20 focus:border-teal-500 outline-none"
               >
                 <option value="High">High Priority</option>
                 <option value="Medium">Medium Priority</option>
@@ -210,7 +210,7 @@ export default function DoctorAppointments() {
             <div className="flex gap-3">
               <button
                 type="submit"
-                className="px-6 py-3 bg-blue-600 text-white rounded-xl font-bold hover:bg-blue-700 transition-colors"
+                className="px-6 py-3 bg-teal-600 text-white rounded-xl font-bold hover:bg-teal-700 transition-colors"
               >
                 Create Appointment
               </button>
@@ -418,7 +418,7 @@ export default function DoctorAppointments() {
             </span>
           </div>
           <div className="flex items-center gap-2">
-            <div className="w-2 h-2 rounded-full bg-blue-500"></div>
+            <div className="w-2 h-2 rounded-full bg-teal-500"></div>
             <span className="text-[10px] font-black text-slate-400 uppercase tracking-widest">
               Active Session
             </span>
@@ -529,7 +529,7 @@ export default function DoctorAppointments() {
                   setRescheduleDate("");
                   setRescheduleTime("");
                 }}
-                className="flex-1 py-3 bg-blue-600 text-white rounded-xl font-bold hover:bg-blue-700 transition-colors"
+                className="flex-1 py-3 bg-teal-600 text-white rounded-xl font-bold hover:bg-teal-700 transition-colors"
               >
                 Confirm
               </button>

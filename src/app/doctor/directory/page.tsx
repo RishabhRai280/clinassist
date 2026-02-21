@@ -94,13 +94,13 @@ export default function PatientDirectory() {
                   setSearchQuery(e.target.value);
                   setPage(1);
                 }}
-                className="pl-12 pr-4 py-3 bg-white border border-slate-200 rounded-2xl text-sm focus:ring-2 focus:ring-blue-500/10 focus:border-blue-500 outline-none w-full md:w-80 shadow-sm"
+                className="pl-12 pr-4 py-3 bg-white border border-slate-200 rounded-2xl text-sm focus:ring-2 focus:ring-teal-500/10 focus:border-teal-500 outline-none w-full md:w-80 shadow-sm"
               />
             </div>
             <div className="relative">
               <button
                 onClick={() => setShowFilter(!showFilter)}
-                className={`flex items-center gap-2 px-5 py-3 bg-white border border-slate-200 rounded-2xl text-sm font-bold text-slate-700 hover:bg-slate-50 transition-all shadow-sm ${filterStatus ? "ring-2 ring-blue-500" : ""}`}
+                className={`flex items-center gap-2 px-5 py-3 bg-white border border-slate-200 rounded-2xl text-sm font-bold text-slate-700 hover:bg-slate-50 transition-all shadow-sm ${filterStatus ? "ring-2 ring-teal-500" : ""}`}
               >
                 <Filter size={18} />
                 {filterStatus || "Filter"}
@@ -203,7 +203,7 @@ export default function PatientDirectory() {
                           <User size={20} />
                         </div>
                         <div>
-                          <div className="text-sm font-bold text-slate-900 group-hover:text-blue-600 transition-colors uppercase tracking-tight">
+                          <div className="text-sm font-bold text-slate-900 group-hover:text-teal-600 transition-colors uppercase tracking-tight">
                             {p.name}
                           </div>
                           <div className="text-xs text-slate-400 font-medium mt-0.5">

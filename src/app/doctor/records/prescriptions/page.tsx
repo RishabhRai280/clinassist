@@ -206,8 +206,8 @@ export default function DoctorPrescriptionsPage() {
         {/* Stats Cards */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
           <div className="bg-white p-5 rounded-2xl border border-slate-100 shadow-sm flex items-center gap-4">
-            <div className="bg-blue-50 p-3 rounded-xl">
-              <Pill className="text-blue-600" size={20} />
+            <div className="bg-teal-50 p-3 rounded-xl">
+              <Pill className="text-teal-600" size={20} />
             </div>
             <div>
               <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest">
@@ -219,8 +219,8 @@ export default function DoctorPrescriptionsPage() {
             </div>
           </div>
           <div className="bg-white p-5 rounded-2xl border border-slate-100 shadow-sm flex items-center gap-4">
-            <div className="bg-indigo-50 p-3 rounded-xl">
-              <Users className="text-indigo-600" size={20} />
+            <div className="bg-emerald-50 p-3 rounded-xl">
+              <Users className="text-emerald-600" size={20} />
             </div>
             <div>
               <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest">
