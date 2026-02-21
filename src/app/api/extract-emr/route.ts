@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { GoogleGenerativeAI } from "@google/generative-ai";
+import { validateAndEnrich } from "@/lib/icd10-database";
 
 const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY || "");
 
@@ -217,11 +218,36 @@ Generate both the doctorReport and patientReport based on this transcript. Retur
           }
 
           console.log(`[CAVISTA AI] Success with model: ${modelName}`);
+
+          /* ── Validate & enrich ICD codes with treatment suggestions ── */
+          const diagnoses = parsed.doctorReport?.diagnoses || [];
+          const icdCodes = diagnoses.map((d: { icdCode?: { code: string; description: string; category?: string } }) => ({
+            code: d.icdCode?.code || "",
+            description: d.icdCode?.description || "",
+            category: d.icdCode?.category || "",
+          }));
+          const enrichedICD = validateAndEnrich(icdCodes);
+
+          // Merge enrichment back into diagnoses
+          const enrichedDiagnoses = diagnoses.map(
+            (d: { condition: string; confidence: string; icdCode: { code: string; description: string; category: string } }, idx: number) => ({
+              ...d,
+              icdCode: {
+                ...d.icdCode,
+                isValidated: enrichedICD[idx]?.isValidated ?? false,
+              },
+              suggestedTreatments: enrichedICD[idx]?.treatments ?? [],
+              supportiveCare: enrichedICD[idx]?.supportiveCare ?? [],
+              recommendedLabOrders: enrichedICD[idx]?.labOrders ?? [],
+            }),
+          );
+
           return NextResponse.json({
             success: true,
             data: {
               doctorReport: {
                 ...parsed.doctorReport,
+                diagnoses: enrichedDiagnoses,
                 patientName: patientName || "Unknown",
                 patientAge: patientAge || 0,
                 dateOfVisit: new Date().toISOString().split("T")[0],
@@ -253,10 +279,34 @@ Generate both the doctorReport and patientReport based on this transcript. Retur
       transcript,
     );
 
+    /* Enrich fallback ICD codes too */
+    const fallbackICDs = fallback.doctorReport.diagnoses.map((d) => ({
+      code: d.icdCode.code,
+      description: d.icdCode.description,
+      category: d.icdCode.category,
+    }));
+    const enrichedFallbackICD = validateAndEnrich(fallbackICDs);
+    const enrichedFallbackDiagnoses = fallback.doctorReport.diagnoses.map(
+      (d, idx) => ({
+        ...d,
+        icdCode: {
+          ...d.icdCode,
+          isValidated: enrichedFallbackICD[idx]?.isValidated ?? false,
+        },
+        suggestedTreatments: enrichedFallbackICD[idx]?.treatments ?? [],
+        supportiveCare: enrichedFallbackICD[idx]?.supportiveCare ?? [],
+        recommendedLabOrders: enrichedFallbackICD[idx]?.labOrders ?? [],
+      }),
+    );
+
     return NextResponse.json({
       success: true,
       data: {
         ...fallback,
+        doctorReport: {
+          ...fallback.doctorReport,
+          diagnoses: enrichedFallbackDiagnoses,
+        },
         rawTranscript: transcript,
         generatedAt: new Date().toISOString(),
       },

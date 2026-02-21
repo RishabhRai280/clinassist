@@ -9,45 +9,7 @@ import {
   Calendar,
   Tag,
 } from "lucide-react";
-
-const MOCK_DOCUMENTS = [
-  {
-    id: "DOC-001",
-    name: "Annual Physical Report",
-    icdCodes: ["Z00.00"],
-    date: "Oct 15, 2024",
-    doctor: "Dr. Sarah Wilson",
-    type: "Clinical Report",
-    size: "2.4 MB",
-  },
-  {
-    id: "DOC-002",
-    name: "Cardiology Clearance",
-    icdCodes: ["I10", "R00.0"],
-    date: "Sep 28, 2024",
-    doctor: "Dr. James Liu",
-    type: "Specialist Report",
-    size: "1.8 MB",
-  },
-  {
-    id: "DOC-003",
-    name: "Blood Work Results",
-    icdCodes: ["R79.89"],
-    date: "Sep 10, 2024",
-    doctor: "Dr. Sarah Wilson",
-    type: "Lab Report",
-    size: "456 KB",
-  },
-  {
-    id: "DOC-004",
-    name: "X-Ray Chest PA",
-    icdCodes: ["R05.9"],
-    date: "Aug 22, 2024",
-    doctor: "Dr. Michael Chen",
-    type: "Imaging",
-    size: "5.1 MB",
-  },
-];
+import { usePatientData } from "@/hooks/usePatientData";
 
 const ICD_REFERENCE = [
   {
@@ -64,10 +26,34 @@ const ICD_REFERENCE = [
 ];
 
 export default function DocumentsPage() {
+  const { patient, loading, error } = usePatientData();
   const [searchQuery, setSearchQuery] = useState("");
   const fileInputRef = useRef<HTMLInputElement>(null);
 
-  const filtered = MOCK_DOCUMENTS.filter(
+  if (loading) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-[#f8fafc]">
+        <div className="flex flex-col items-center gap-4 text-blue-600">
+          <div className="w-12 h-12 border-4 border-blue-200 border-t-blue-600 rounded-full animate-spin" />
+          <p className="font-bold text-slate-600 animate-pulse">
+            Loading documents...
+          </p>
+        </div>
+      </div>
+    );
+  }
+
+  if (error || !patient) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-[#f8fafc] p-6 text-center text-slate-500">
+        <p>Failed to load documents. Please try again later.</p>
+      </div>
+    );
+  }
+
+  const documents = patient.documents || [];
+
+  const filtered = documents.filter(
     (d) =>
       !searchQuery ||
       d.name.toLowerCase().includes(searchQuery.toLowerCase()) ||

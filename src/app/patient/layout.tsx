@@ -1,3 +1,5 @@
+"use client";
+
 import {
   LayoutDashboard,
   Calendar,
@@ -8,6 +10,7 @@ import {
   Pill,
 } from "lucide-react";
 import DashboardLayoutWrapper from "@/components/layout/DashboardLayoutWrapper";
+import { useAuth } from "@/context/AuthContext";
 
 const patientSidebarItems = [
   {
@@ -54,11 +57,13 @@ export default function PatientLayout({
 }: {
   children: React.ReactNode;
 }) {
+  const { userProfile } = useAuth();
+
   return (
     <DashboardLayoutWrapper
       sidebarItems={patientSidebarItems}
       roleLabel="Patient"
-      userName="Ranjeet Choudhary"
+      userName={userProfile?.name || "Patient"}
     >
       {children}
     </DashboardLayoutWrapper>

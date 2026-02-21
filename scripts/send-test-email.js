@@ -45,15 +45,15 @@ async function main() {
 <table style="width:100%;border-collapse:collapse;">
 <tr><td style="padding:12px 0;border-bottom:1px solid #f1f5f9;">
 <p style="margin:0;font-weight:700;color:#1e293b;font-size:14px;">1. Amoxicillin 250mg</p>
-<p style="margin:4px 0 0;color:#64748b;font-size:12px;">Twice daily · Prescribed by Dr. Smith<br/>Jun 1, 2025 → Jun 14, 2025<br/>Doses taken: 26 of 28 (93%)</p>
+<p style="margin:4px 0 0;color:#64748b;font-size:12px;">Twice daily · Prescribed by Dr. Sakshi Deshmukh<br/>Jun 1, 2025 → Jun 14, 2025<br/>Doses taken: 26 of 28 (93%)</p>
 </td></tr>
 <tr><td style="padding:12px 0;border-bottom:1px solid #f1f5f9;">
 <p style="margin:0;font-weight:700;color:#1e293b;font-size:14px;">2. Lisinopril 10mg</p>
-<p style="margin:4px 0 0;color:#64748b;font-size:12px;">Once daily · Prescribed by Dr. Patel<br/>May 15, 2025 → Aug 15, 2025<br/>Doses taken: 85 of 92 (92%)</p>
+<p style="margin:4px 0 0;color:#64748b;font-size:12px;">Once daily · Prescribed by Dr. Rishabh Rai<br/>May 15, 2025 → Aug 15, 2025<br/>Doses taken: 85 of 92 (92%)</p>
 </td></tr>
 <tr><td style="padding:12px 0;border-bottom:1px solid #f1f5f9;">
 <p style="margin:0;font-weight:700;color:#1e293b;font-size:14px;">3. Ibuprofen 400mg</p>
-<p style="margin:4px 0 0;color:#64748b;font-size:12px;">As needed · Prescribed by Dr. Wilson<br/>May 1, 2025 → May 31, 2025<br/>Doses taken: 25 of 30 (83%)</p>
+<p style="margin:4px 0 0;color:#64748b;font-size:12px;">As needed · Prescribed by Dr. Pratik Bhopi<br/>May 1, 2025 → May 31, 2025<br/>Doses taken: 25 of 30 (83%)</p>
 </td></tr>
 </table>
 <div style="background:#f0fdf4;border-radius:8px;padding:12px;margin-top:16px;text-align:center;">
