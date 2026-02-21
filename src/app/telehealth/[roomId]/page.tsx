@@ -13,12 +13,9 @@ export default function TelehealthRoom() {
     const router = useRouter();
 
     const roomId = params.roomId as string;
-    const isInitiator = searchParams.get("role") === "doctor";
+    const isDoctor = searchParams.get("role") === "doctor"; // Keeping this just for the "Doctor View" vs "Patient View" text string
 
-    const { localStream, remoteStream, error, toggleCamera, toggleMic, createdRoomId, isEnded, startCall } = useWebRTC(
-        isInitiator ? undefined : roomId,
-        isInitiator
-    );
+    const { localStream, remoteStream, error, toggleCamera, toggleMic, createdRoomId, isEnded, startCall } = useWebRTC(roomId);
 
     const [isMuted, setIsMuted] = useState(false);
     const [isVideoOff, setIsVideoOff] = useState(false);
@@ -43,7 +40,7 @@ export default function TelehealthRoom() {
         }
 
         // Navigate back to the respective destination based on role
-        if (isInitiator) {
+        if (isDoctor) {
             router.push("/doctor/appointments");
         } else {
             router.push("/patient/appointments");
@@ -71,7 +68,7 @@ export default function TelehealthRoom() {
                         Join Consultation
                     </button>
                     <button
-                        onClick={() => router.push(isInitiator ? "/doctor/appointments" : "/patient/appointments")}
+                        onClick={() => router.push(isDoctor ? "/doctor/appointments" : "/patient/appointments")}
                         className="w-full py-4 mt-4 bg-slate-100 rounded-2xl font-bold text-slate-600 hover:bg-slate-200 transition-all"
                     >
                         Go Back
@@ -93,15 +90,15 @@ export default function TelehealthRoom() {
                     <p className="text-sm text-slate-600 mb-6">{error}</p>
                     <div className="flex gap-4 justify-center">
                         <button onClick={() => startCall()} className="px-6 py-3 bg-red-600 text-white hover:bg-red-700 rounded-xl font-bold transition-colors">Try Again</button>
-                        <button onClick={() => router.push(isInitiator ? "/doctor/appointments" : "/patient/appointments")} className="px-6 py-3 bg-slate-200 text-slate-700 hover:bg-slate-300 rounded-xl font-bold transition-colors">Go Back</button>
+                        <button onClick={() => router.push(isDoctor ? "/doctor/appointments" : "/patient/appointments")} className="px-6 py-3 bg-slate-200 text-slate-700 hover:bg-slate-300 rounded-xl font-bold transition-colors">Go Back</button>
                     </div>
                 </div>
             </div>
         );
     }
 
-    // If Doctor initiated, and the room is just created, we need to show the new Room ID
-    const activeRoomId = isInitiator ? createdRoomId : roomId;
+    // We always use the roomId from the URL now
+    const activeRoomId = roomId;
 
     if (isEnded) {
         return (
@@ -113,7 +110,7 @@ export default function TelehealthRoom() {
                     <h2 className="text-2xl font-black mb-2 tracking-tight">Call Ended</h2>
                     <p className="text-slate-500 mb-8 font-medium">The other participant has left the consultation.</p>
                     <button
-                        onClick={() => router.push(isInitiator ? "/doctor/appointments" : "/patient/appointments")}
+                        onClick={() => router.push(isDoctor ? "/doctor/appointments" : "/patient/appointments")}
                         className="px-8 py-3 bg-blue-600 text-white rounded-xl font-bold hover:bg-blue-700 transition-colors shadow-lg shadow-blue-200"
                     >
                         Return to Dashboard
@@ -134,7 +131,7 @@ export default function TelehealthRoom() {
                         <div>
                             <h1 className="text-slate-900 font-black text-xl tracking-tight">Virtual Consultation</h1>
                             <p className="text-slate-500 text-sm font-medium">
-                                {isInitiator ? "Doctor View" : "Patient View"} • Room: <span className="text-blue-600">{activeRoomId || 'Connecting...'}</span>
+                                {isDoctor ? "Doctor View" : "Patient View"} • Room: <span className="text-blue-600">{activeRoomId || 'Connecting...'}</span>
                             </p>
                         </div>
                         <div className="flex items-center gap-2">

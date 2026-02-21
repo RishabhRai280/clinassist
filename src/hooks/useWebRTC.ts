@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef } from "react";
-import { createRoomById, joinRoomById } from "@/lib/webrtc-signaling";
+import { joinOrCreateRoom } from "@/lib/webrtc-signaling";
 
 // STUN servers from Google (free and public)
 const configuration = {
@@ -11,11 +11,12 @@ const configuration = {
     iceCandidatePoolSize: 10,
 };
 
-export const useWebRTC = (roomId?: string, isInitiator: boolean = false) => {
+export const useWebRTC = (roomId?: string) => {
     const [localStream, setLocalStream] = useState<MediaStream | null>(null);
     const [remoteStream, setRemoteStream] = useState<MediaStream | null>(null);
     const [error, setError] = useState<string | null>(null);
     const peerConnectionRef = useRef<RTCPeerConnection | null>(null);
+    const localStreamRef = useRef<MediaStream | null>(null);
     const [createdRoomId, setCreatedRoomId] = useState<string | null>(null);
     const [isEnded, setIsEnded] = useState(false);
 
@@ -36,6 +37,7 @@ export const useWebRTC = (roomId?: string, isInitiator: boolean = false) => {
             });
 
             setLocalStream(stream);
+            localStreamRef.current = stream;
             setError(null);
 
             // Initialize Peer Connection
@@ -57,12 +59,10 @@ export const useWebRTC = (roomId?: string, isInitiator: boolean = false) => {
                 });
             });
 
-            // WebRTC Signaling via Firebase
-            if (isInitiator && roomId) {
-                await createRoomById(roomId, pc);
-                setCreatedRoomId(roomId);
-            } else if (roomId) {
-                await joinRoomById(roomId, pc);
+            // WebRTC Signaling via Firebase (Robust joinOrCreate)
+            if (roomId) {
+                await joinOrCreateRoom(roomId, pc);
+                setCreatedRoomId(roomId); // Just in case UI wants it, though both parties now use the same ID from the URL
             }
 
             // Listen for room being ended
@@ -82,27 +82,31 @@ export const useWebRTC = (roomId?: string, isInitiator: boolean = false) => {
             if (err.message === "SecureContext") {
                 setError("Camera requires a secure connection. Please use localhost or HTTPS (Network IPs over HTTP are blocked by browsers).");
             } else if (err.name === "NotAllowedError") {
-                setError("Camera access denied. Please click the lock icon in your URL bar, allow camera permissions, and refresh.");
+                setError("Camera access denied. Please allow camera permissions and refresh.");
+            } else if (err.name === "NotFoundError") {
+                setError("No camera or microphone found. Please connect a device.");
+            } else if (err.name === "NotReadableError") {
+                setError("Your camera/mic is already in use by another application or browser tab.");
             } else {
-                setError("Could not access Camera/Microphone. Please check permissions or device connection.");
+                setError(`Error (${err.name || "Unknown"}): ${err.message || "Could not start call. Please check console."}`);
             }
         }
     };
 
     useEffect(() => {
-        // We only handle cleanup here
+        // We only handle cleanup here (on unmount)
         return () => {
             if (unsubscribeSnapshotRef.current) {
                 unsubscribeSnapshotRef.current();
             }
-            if (localStream) {
-                localStream.getTracks().forEach((track) => track.stop());
+            if (localStreamRef.current) {
+                localStreamRef.current.getTracks().forEach((track) => track.stop());
             }
             if (peerConnectionRef.current) {
                 peerConnectionRef.current.close();
             }
         };
-    }, [localStream]);
+    }, []);
 
     const toggleCamera = () => {
         if (localStream) {
