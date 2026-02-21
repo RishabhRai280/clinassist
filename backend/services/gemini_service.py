@@ -65,6 +65,44 @@ class GeminiService:
                 "error": f"Extraction error: {str(e)}",
                 "raw_response": None
             }
+
+    def extract_transcribe_insights(self, transcript: str) -> Dict[str, Any]:
+        """
+        Extract symptoms and diseases from a raw transcript.
+        """
+        try:
+            prompt = (
+                "Analyze the following medical transcript. "
+                "Extract any respected symptoms and diseases. "
+                "Output MUST be strict JSON with the following shape:\n"
+                "{\n"
+                "  \"symptoms\": [\"symptom1\", \"symptom2\"],\n"
+                "  \"diseases\": [\"disease1\", \"disease2\"]\n"
+                "}\n\n"
+                f"---TRANSCRIPT---\n{transcript}\n\n---JSON OUTPUT---"
+            )
+            
+            response = self.model.generate_content(
+                prompt,
+                generation_config=genai.types.GenerationConfig(
+                    temperature=0.1,
+                    top_p=0.95
+                )
+            )
+            
+            raw_text = response.text.strip()
+            cleaned_text = self._clean_json_response(raw_text)
+            structured_data = json.loads(cleaned_text)
+            
+            return {
+                "success": True,
+                "data": structured_data
+            }
+        except Exception as e:
+            return {
+                "success": False,
+                "error": str(e)
+            }
     
     def _clean_json_response(self, text: str) -> str:
         """

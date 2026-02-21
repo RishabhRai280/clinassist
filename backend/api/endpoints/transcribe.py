@@ -1,6 +1,8 @@
 import uuid
 from fastapi import APIRouter, UploadFile, File, HTTPException
 from services.aws_service import upload_to_s3, transcribe_audio_file, delete_from_s3
+from services.gemini_service import GeminiService
+from schemas.emr_schemas import TranscriptRequest
 
 router = APIRouter()
 
@@ -28,4 +30,21 @@ async def transcribe_audio(file: UploadFile = File(...)):
             delete_from_s3(unique_filename)
         except Exception:
             pass
+        raise HTTPException(status_code=500, detail=str(e))
+
+@router.post("/transcribe_insights/")
+async def get_transcribe_insights(request: TranscriptRequest):
+    """
+    Directly extracts symptoms and diseases from a provided transcript text 
+    using a dedicated Gemini prompt.
+    """
+    try:
+        gemini_service = GeminiService()
+        result = gemini_service.extract_transcribe_insights(request.transcript)
+        
+        if not result["success"]:
+            raise HTTPException(status_code=500, detail=result.get("error"))
+            
+        return {"insights": result["data"]}
+    except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))

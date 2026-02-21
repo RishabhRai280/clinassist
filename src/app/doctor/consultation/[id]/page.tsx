@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useRef } from 'react';
 import { Loader2 } from 'lucide-react';
 
 export default function ConsultationRoom({ params }: { params: Promise<{ id: string }> }) {
@@ -8,34 +8,70 @@ export default function ConsultationRoom({ params }: { params: Promise<{ id: str
     const [transcript, setTranscript] = useState('');
     const [soapSaved, setSoapSaved] = useState(false);
     const [isExtracting, setIsExtracting] = useState(false);
-    const [emrData, setEmrData] = useState<any>(null);
+    const [insightsData, setInsightsData] = useState<any>(null);
+
+    // Refs for MediaRecorder
+    const mediaRecorderRef = useRef<MediaRecorder | null>(null);
+    const audioChunksRef = useRef<BlobPart[]>([]);
 
     // Unwrap params using React.use(). In Next.js 15, params is a Promise.
     const { id } = React.use(params);
 
-    useEffect(() => {
-        let interval: NodeJS.Timeout;
-        if (isRecording) {
-            const texts = [
-                " Patient reports a mild headache starting yesterday.",
-                " Also mentioned an occasional dry cough.",
-                " Blood pressure is normal at 120 over 80.",
-                " Heart rate is 72 beats per minute.",
-                " No fever present, temperature is 98.6."
-            ];
-            let i = 0;
-            interval = setInterval(() => {
-                if (i < texts.length) {
-                    setTranscript((prev) => prev + texts[i]);
-                    i++;
-                } else {
-                    clearInterval(interval);
-                    setIsRecording(false);
-                }
-            }, 2000);
+    const toggleRecording = async () => {
+        if (!isRecording) {
+            try {
+                const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+                const mediaRecorder = new MediaRecorder(stream);
+                mediaRecorderRef.current = mediaRecorder;
+                audioChunksRef.current = [];
+
+                mediaRecorder.ondataavailable = (e) => {
+                    if (e.data.size > 0) {
+                        audioChunksRef.current.push(e.data);
+                    }
+                };
+
+                mediaRecorder.onstop = async () => {
+                    const audioBlob = new Blob(audioChunksRef.current, { type: 'audio/webm' });
+                    audioChunksRef.current = [];
+
+                    setTranscript("Uploading and transcribing audio...");
+
+                    const formData = new FormData();
+                    formData.append('file', audioBlob, 'recording.webm');
+
+                    try {
+                        const response = await fetch('http://localhost:8000/transcribe/', {
+                            method: 'POST',
+                            body: formData
+                        });
+
+                        if (!response.ok) {
+                            throw new Error(`HTTP Error: ${response.status}`);
+                        }
+
+                        const data = await response.json();
+                        setTranscript(data.transcript);
+                    } catch (error) {
+                        console.error('Transcription Error:', error);
+                        setTranscript("Error capturing transcript.");
+                    }
+                };
+
+                mediaRecorder.start();
+                setIsRecording(true);
+            } catch (err) {
+                console.error("Microphone Access Error:", err);
+                alert("Please allow microphone access to record.");
+            }
+        } else {
+            if (mediaRecorderRef.current && mediaRecorderRef.current.state !== 'inactive') {
+                mediaRecorderRef.current.stop();
+                mediaRecorderRef.current.stream.getTracks().forEach(track => track.stop());
+            }
+            setIsRecording(false);
         }
-        return () => clearInterval(interval);
-    }, [isRecording]);
+    };
 
     return (
         <div className="h-full flex flex-col gap-6">
@@ -54,11 +90,11 @@ export default function ConsultationRoom({ params }: { params: Promise<{ id: str
                                 Live Dictation
                             </h2>
                             <button
-                                onClick={() => setIsRecording(!isRecording)}
+                                onClick={toggleRecording}
                                 className={`px-4 py-2 rounded-md font-medium text-white transition-colors ${isRecording ? 'bg-red-600 hover:bg-red-700' : 'bg-blue-600 hover:bg-blue-700'
                                     }`}
                             >
-                                {isRecording ? 'Stop Recording' : 'Start Mic (Deepgram)'}
+                                {isRecording ? 'Stop Recording' : 'Start Mic (AWS Transcribe)'}
                             </button>
                         </div>
                         <div className="flex-1 bg-slate-50 border rounded-md p-4 overflow-y-auto whitespace-pre-wrap font-mono text-sm text-slate-700">
@@ -70,17 +106,17 @@ export default function ConsultationRoom({ params }: { params: Promise<{ id: str
                                     if (!transcript) return;
                                     setIsExtracting(true);
                                     try {
-                                        const res = await fetch('http://localhost:8000/api/v1/extract-emr', {
+                                        const res = await fetch('http://localhost:8000/transcribe_insights/', {
                                             method: 'POST',
                                             headers: { 'Content-Type': 'application/json' },
                                             body: JSON.stringify({ transcript }),
                                         });
                                         const json = await res.json();
-                                        if (json.success && json.data) {
-                                            setEmrData(json.data);
+                                        if (json.insights) {
+                                            setInsightsData(json.insights);
                                         }
                                     } catch (err) {
-                                        console.error('Failed to extract EMR:', err);
+                                        console.error('Failed to extract insights:', err);
                                     } finally {
                                         setIsExtracting(false);
                                     }
@@ -92,7 +128,7 @@ export default function ConsultationRoom({ params }: { params: Promise<{ id: str
                                 {isExtracting ? (
                                     <><Loader2 className="w-4 h-4 animate-spin" /> Structuring via Gemini API...</>
                                 ) : (
-                                    'Extract Structured EMR'
+                                    'Extract Insights (Symptoms & Diseases)'
                                 )}
                             </button>
                         </div>
@@ -108,73 +144,29 @@ export default function ConsultationRoom({ params }: { params: Promise<{ id: str
                             {isExtracting && <span className="flex h-3 w-3"><span className="animate-ping absolute inline-flex h-3 w-3 rounded-full bg-emerald-400 opacity-75"></span><span className="relative inline-flex rounded-full h-3 w-3 bg-emerald-500"></span></span>}
                         </h2>
                         <div className="space-y-4">
-                            {!emrData ? (
-                                <div className="text-slate-400 text-sm text-center py-6">Extract EMR to view insights</div>
+                            {!insightsData ? (
+                                <div className="text-slate-400 text-sm text-center py-6">Extract insights to view symptoms and diseases</div>
                             ) : (
                                 <>
-                                    <div>
-                                        <h3 className="text-sm font-medium text-slate-500 uppercase tracking-wider mb-2">Vitals</h3>
-                                        <ul className="space-y-2">
-                                            {emrData.vitals && Object.entries(emrData.vitals).map(([key, vital]: [string, any]) => {
-                                                if (!vital || !vital.value) return null;
-                                                return (
-                                                    <li key={key} className="flex justify-between text-sm bg-slate-50 p-2 rounded">
-                                                        <span className="text-slate-600 capitalize">{key.replace('_', ' ')}</span>
-                                                        <span className="font-semibold text-slate-800">{vital.value} {vital.unit}</span>
-                                                    </li>
-                                                );
-                                            })}
-                                        </ul>
-                                    </div>
                                     <div>
                                         <h3 className="text-sm font-medium text-slate-500 uppercase tracking-wider mb-2">Symptoms</h3>
                                         <div className="flex flex-wrap gap-2">
-                                            {emrData.symptoms?.map((s: any, i: number) => (
+                                            {insightsData.symptoms?.length > 0 ? insightsData.symptoms.map((s: string, i: number) => (
                                                 <span key={i} className="px-2 py-1 bg-amber-100 text-amber-800 text-xs rounded-full font-medium shadow-sm">
-                                                    {s.name} {s.severity && `(${s.severity})`}
-                                                </span>
-                                            ))}
-                                            {emrData.negative_symptoms?.map((s: string, i: number) => (
-                                                <span key={`neg-${i}`} className="px-2 py-1 bg-red-50 text-red-600 text-xs rounded-full font-medium line-through">
                                                     {s}
                                                 </span>
-                                            ))}
-                                        </div>
-                                    </div>
-                                </>
-                            )}
-                        </div>
-                    </div>
-
-                    {/* Area 3: ICD & Treatments */}
-                    <div className="bg-white rounded-lg shadow-sm p-6">
-                        <h2 className="text-lg font-semibold text-slate-800 mb-4 border-b pb-2">Diagnosis & Plan</h2>
-                        <div className="space-y-4">
-                            {!emrData ? (
-                                <div className="text-slate-400 text-sm py-4 text-center">Awaiting structured data...</div>
-                            ) : (
-                                <>
-                                    <div>
-                                        <h3 className="text-sm font-medium text-slate-500 uppercase tracking-wider mb-2">Prescribed Diagnosis</h3>
-                                        <div className="space-y-2">
-                                            {emrData.diagnosis?.length > 0 ? emrData.diagnosis.map((c: any, i: number) => (
-                                                <div key={i} className="flex flex-col gap-1 bg-indigo-50 p-2 rounded text-sm">
-                                                    <span className="font-bold text-indigo-700">{c.condition}</span>
-                                                    <span className="text-indigo-900 text-xs">Status: {c.status}</span>
-                                                </div>
-                                            )) : <div className="text-slate-400 text-xs">None explicitly detected.</div>}
+                                            )) : <span className="text-slate-400 text-xs">No symptoms found.</span>}
                                         </div>
                                     </div>
                                     <div>
-                                        <h3 className="text-sm font-medium text-slate-500 uppercase tracking-wider mb-2">Medications</h3>
-                                        <ul className="list-disc list-inside space-y-1 text-sm text-slate-700">
-                                            {emrData.medications?.length > 0 ? emrData.medications.map((t: any, i: number) => (
-                                                <li key={i}>
-                                                    <strong className="text-slate-900">{t.name}</strong>
-                                                    {t.dosage && ` - ${t.dosage}`} {t.frequency && `(${t.frequency})`}
-                                                </li>
-                                            )) : <span className="text-slate-400 text-xs">No medications extracted.</span>}
-                                        </ul>
+                                        <h3 className="text-sm font-medium text-slate-500 uppercase tracking-wider mb-2 mt-4">Diseases</h3>
+                                        <div className="flex flex-wrap gap-2">
+                                            {insightsData.diseases?.length > 0 ? insightsData.diseases.map((d: string, i: number) => (
+                                                <span key={i} className="px-2 py-1 bg-indigo-100 text-indigo-800 text-xs rounded-full font-medium shadow-sm">
+                                                    {d}
+                                                </span>
+                                            )) : <span className="text-slate-400 text-xs">No diseases found.</span>}
+                                        </div>
                                     </div>
                                 </>
                             )}
