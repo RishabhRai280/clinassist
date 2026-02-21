@@ -9,3 +9,22 @@ ENV/
 .venv
 .env
 *.db
+*.log
+.DS_Store
+
+# Documentation (generated)
+*.md
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS
+Thumbs.db
+ACCURACY_AND_FILTERING.md
+ARCHITECTURE.md
+DEPLOYMENT_CHECKLIST.md
+IMPLEMENTATION_SUMMARY.md
+TEST_INSTRUCTIONS.md
