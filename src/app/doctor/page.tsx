@@ -8,6 +8,7 @@ import { UpcomingVisitCard } from '@/components/doctor/UpcomingVisitCard';
 import { Calendar, Search, Filter, Plus, Bell, Settings, ChevronRight, X } from 'lucide-react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
+import { motion } from 'framer-motion';
 
 export default function DoctorDashboard() {
     const doctor = useDoctorData();
@@ -20,18 +21,21 @@ export default function DoctorDashboard() {
         { id: 2, text: 'Lab results ready for Alice Walker', time: '15 min ago', urgent: false },
         { id: 3, text: 'New appointment request from Bruce Wayne', time: '1 hour ago', urgent: false },
     ];
-
     return (
-        <div className="p-4 sm:p-6 lg:p-8 bg-[#f8fafc] min-h-screen">
-            <div className="max-w-7xl mx-auto space-y-8">
+        <div className="p-4 sm:p-6 lg:p-8 bg-slate-50 min-h-screen relative overflow-hidden">
+            {/* Ambient background decoration */}
+            <div className="absolute top-[-10%] right-[-5%] w-[500px] h-[500px] bg-emerald-500/10 rounded-full blur-[120px] pointer-events-none" />
+            <div className="absolute bottom-[-10%] left-[-5%] w-[500px] h-[500px] bg-blue-500/5 rounded-full blur-[120px] pointer-events-none" />
+
+            <div className="max-w-7xl mx-auto space-y-8 relative z-10">
 
                 {/* 1. Header Section */}
                 <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
                     <div>
                         <h1 className="text-3xl font-black text-slate-900 tracking-tight">
-                            Good morning, <span className="text-blue-600">{doctor.name}</span>
+                            Good morning, <span className="text-emerald-700">{doctor.name}</span>
                         </h1>
-                        <p className="text-slate-500 mt-1 font-medium">You have {doctor.upcoming.length} patients scheduled for today.</p>
+                        <p className="text-slate-500 mt-1 font-medium">You have <strong className="text-emerald-700">{doctor.upcoming.length} patients</strong> scheduled for today.</p>
                     </div>
 
                     <div className="flex items-center gap-4">
@@ -43,7 +47,7 @@ export default function DoctorDashboard() {
                                 value={searchQuery}
                                 onChange={(e) => setSearchQuery(e.target.value)}
                                 onKeyDown={(e) => { if (e.key === 'Enter' && searchQuery.trim()) router.push('/doctor/directory'); }}
-                                className="pl-12 pr-4 py-2.5 bg-white border border-slate-200 rounded-2xl text-sm focus:ring-2 focus:ring-blue-500/10 focus:border-blue-500 outline-none w-64 shadow-sm"
+                                className="pl-12 pr-4 py-2.5 bg-white border border-slate-200 rounded-2xl text-sm focus:ring-4 focus:ring-emerald-500/10 focus:border-emerald-500 outline-none w-64 shadow-sm transition-all"
                             />
                         </div>
                         <div className="relative">
@@ -101,8 +105,8 @@ export default function DoctorDashboard() {
                         <div className="bg-white p-8 rounded-3xl border border-slate-100 shadow-sm relative overflow-hidden group">
                             <div className="flex items-center justify-between mb-8">
                                 <div className="flex items-center gap-3">
-                                    <div className="bg-blue-100 p-2 rounded-xl">
-                                        <Calendar className="text-blue-600 w-5 h-5" />
+                                    <div className="bg-emerald-50 border border-emerald-100 p-2 rounded-xl">
+                                        <Calendar className="text-emerald-600 w-5 h-5" />
                                     </div>
                                     <h2 className="text-xl font-black text-slate-900 tracking-tight">Today's Schedule</h2>
                                 </div>
@@ -115,7 +119,7 @@ export default function DoctorDashboard() {
                                     </button>
                                     <button
                                         onClick={() => router.push('/doctor/appointments')}
-                                        className="px-4 py-2 bg-blue-600 text-white rounded-xl text-xs font-bold hover:bg-blue-700 transition-colors shadow-lg shadow-blue-100"
+                                        className="px-4 py-2 bg-emerald-600 text-white rounded-xl text-sm font-bold hover:bg-emerald-700 transition-colors shadow-lg shadow-emerald-600/20 active:scale-[0.98]"
                                     >
                                         Full Schedule
                                     </button>
@@ -129,9 +133,9 @@ export default function DoctorDashboard() {
 
                                 <button
                                     onClick={() => router.push('/doctor/appointments')}
-                                    className="border-2 border-dashed border-slate-100 rounded-2xl p-6 flex flex-col items-center justify-center text-slate-400 hover:border-blue-200 hover:text-blue-500 transition-all group"
+                                    className="border-2 border-dashed border-slate-200 rounded-2xl p-6 flex flex-col items-center justify-center text-slate-400 hover:border-emerald-300 hover:text-emerald-600 hover:bg-emerald-50/50 transition-all group"
                                 >
-                                    <div className="w-12 h-12 rounded-full bg-slate-50 flex items-center justify-center mb-3 group-hover:bg-blue-50 transition-colors">
+                                    <div className="w-12 h-12 rounded-full bg-slate-50 flex items-center justify-center mb-3 group-hover:bg-emerald-100 transition-colors">
                                         <Plus size={24} />
                                     </div>
                                     <span className="text-sm font-bold uppercase tracking-widest">Add Emergency</span>
@@ -140,26 +144,31 @@ export default function DoctorDashboard() {
                         </div>
 
                         {/* Quick Directory Snippet */}
-                        <div className="bg-slate-900 p-8 rounded-3xl text-white shadow-xl shadow-slate-200 flex flex-col md:flex-row justify-between items-center gap-8 group">
-                            <div className="space-y-4 max-w-md">
+                        <div className="bg-gradient-to-br from-slate-900 to-slate-800 p-8 rounded-3xl text-white shadow-xl shadow-slate-200 flex flex-col md:flex-row justify-between items-center gap-8 group relative overflow-hidden">
+                            <div className="absolute inset-0 bg-[url('/grid-pattern.svg')] opacity-[0.05]" />
+                            <div className="absolute top-[-50%] right-[-10%] w-[300px] h-[300px] bg-emerald-500/20 rounded-full blur-[80px] pointer-events-none" />
+
+                            <div className="space-y-4 max-w-md relative z-10">
                                 <h2 className="text-2xl font-bold tracking-tight">Patient Directory</h2>
-                                <p className="text-slate-400 font-medium">
+                                <p className="text-emerald-100/70 font-medium">
                                     Access full clinical histories, historical lab results, and AI-predicted health trends for your entire patient panel.
                                 </p>
                                 <Link
                                     href="/doctor/directory"
-                                    className="inline-flex items-center gap-2 text-blue-400 font-bold hover:text-blue-300 group/link"
+                                    className="inline-flex items-center gap-2 px-5 py-2.5 bg-white/10 hover:bg-white/20 border border-white/10 rounded-xl text-white font-bold group/link transition-all"
                                 >
                                     Browse Directory
                                     <ChevronRight size={18} className="group-hover/link:translate-x-1 transition-transform" />
                                 </Link>
                             </div>
-                            <div className="hidden md:grid grid-cols-2 gap-4">
-                                {[1, 2, 3, 4].map(idx => (
-                                    <div key={idx} className="w-16 h-16 rounded-2xl bg-white/5 border border-white/10 flex items-center justify-center group-hover:border-blue-500/50 transition-colors">
-                                        <Settings className="text-white/20 w-8 h-8" />
-                                    </div>
-                                ))}
+                            <div className="hidden md:flex relative z-10 w-48 h-48 items-center justify-center">
+                                <motion.img
+                                    src="/doctor.svg"
+                                    alt="Doctor directory"
+                                    className="w-full h-full object-contain drop-shadow-2xl"
+                                    animate={{ y: [-10, 10, -10] }}
+                                    transition={{ duration: 5, repeat: Infinity, ease: "easeInOut" }}
+                                />
                             </div>
                         </div>
 
