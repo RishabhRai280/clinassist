@@ -4,3 +4,7 @@ boto3
 python-dotenv
 python-multipart
 requests
+sqlalchemy
+psycopg2-binary
+python-dotenv
+alembic
