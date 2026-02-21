@@ -10,6 +10,18 @@ ENV/
 .env
 *.log
 .DS_Store
+
+# Documentation (generated)
+*.md
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS
+Thumbs.db
 ACCURACY_AND_FILTERING.md
 ARCHITECTURE.md
 DEPLOYMENT_CHECKLIST.md
