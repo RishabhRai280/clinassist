@@ -1,10 +1,10 @@
 'use client';
 
-import React from 'react';
-import { Calendar, Clock, User, ChevronRight, Plus, MapPin, Video, FileText, ArrowUpRight } from 'lucide-react';
+import React, { useState } from 'react';
+import { Calendar, Clock, User, ChevronRight, Plus, MapPin, Video, FileText, ArrowUpRight, X } from 'lucide-react';
 
 export default function PatientAppointments() {
-    const UPCOMING = [
+    const [upcoming, setUpcoming] = useState([
         {
             id: 1,
             doctor: 'Dr. Sarah Wilson',
@@ -25,12 +25,42 @@ export default function PatientAppointments() {
             type: 'Telehealth',
             status: 'Pending'
         }
-    ];
+    ]);
+
+    const [showBookForm, setShowBookForm] = useState(false);
+    const [expandedSummary, setExpandedSummary] = useState<number | null>(null);
 
     const PAST = [
-        { id: 3, doctor: 'Dr. Sarah Wilson', date: 'Sep 10, 2024', time: '09:15 AM', reason: 'Flu Symptoms', status: 'Completed' },
-        { id: 4, doctor: 'Dr. James Bond', date: 'Aug 15, 2024', time: '11:45 AM', reason: 'Routine Screening', status: 'Completed' }
+        { id: 3, doctor: 'Dr. Sarah Wilson', date: 'Sep 10, 2024', time: '09:15 AM', reason: 'Flu Symptoms', status: 'Completed', summary: 'Patient presented with flu symptoms. Prescribed Tamiflu 75mg twice daily for 5 days. Follow-up if symptoms worsen.' },
+        { id: 4, doctor: 'Dr. James Bond', date: 'Aug 15, 2024', time: '11:45 AM', reason: 'Routine Screening', status: 'Completed', summary: 'Annual wellness exam completed. All vitals within normal range. Cholesterol slightly elevated — dietary changes recommended.' }
     ];
+
+    const handleCancel = (id: number) => {
+        if (confirm('Are you sure you want to cancel this appointment?')) {
+            setUpcoming(prev => prev.filter(a => a.id !== id));
+        }
+    };
+
+    const handleBook = (e: React.FormEvent) => {
+        e.preventDefault();
+        const form = e.target as HTMLFormElement;
+        const doctor = (form.elements.namedItem('doctor') as HTMLInputElement).value;
+        const date = (form.elements.namedItem('date') as HTMLInputElement).value;
+        const time = (form.elements.namedItem('time') as HTMLInputElement).value;
+        const reason = (form.elements.namedItem('reason') as HTMLInputElement).value;
+        if (!doctor || !date || !time || !reason) { alert('Please fill all fields.'); return; }
+        setUpcoming(prev => [...prev, {
+            id: Date.now(),
+            doctor,
+            specialty: 'General',
+            date,
+            time,
+            reason,
+            type: 'In-person',
+            status: 'Pending'
+        }]);
+        setShowBookForm(false);
+    };
 
     return (
         <div className="p-4 sm:p-6 lg:p-8 bg-[#f8fafc] min-h-screen">
@@ -41,11 +71,27 @@ export default function PatientAppointments() {
                         <h1 className="text-3xl font-black text-slate-900 tracking-tight">Appointments</h1>
                         <p className="text-slate-500 font-medium">Manage your schedule and connect with your care team.</p>
                     </div>
-                    <button className="flex items-center gap-2 px-6 py-3 bg-blue-600 text-white rounded-2xl text-sm font-bold hover:bg-blue-700 transition-all shadow-lg shadow-blue-200 group">
-                        <Plus size={20} className="group-hover:rotate-90 transition-transform" />
-                        Book Appointment
+                    <button
+                        onClick={() => setShowBookForm(!showBookForm)}
+                        className="flex items-center gap-2 px-6 py-3 bg-blue-600 text-white rounded-2xl text-sm font-bold hover:bg-blue-700 transition-all shadow-lg shadow-blue-200 group"
+                    >
+                        {showBookForm ? <X size={20} /> : <Plus size={20} className="group-hover:rotate-90 transition-transform" />}
+                        {showBookForm ? 'Close' : 'Book Appointment'}
                     </button>
                 </div>
+
+                {showBookForm && (
+                    <form onSubmit={handleBook} className="bg-white p-6 rounded-2xl border border-blue-100 shadow-md space-y-4">
+                        <h3 className="text-lg font-bold text-slate-900">New Appointment</h3>
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <input name="doctor" placeholder="Doctor name" className="px-4 py-3 border border-slate-200 rounded-xl text-sm" />
+                            <input name="date" type="date" className="px-4 py-3 border border-slate-200 rounded-xl text-sm" />
+                            <input name="time" type="time" className="px-4 py-3 border border-slate-200 rounded-xl text-sm" />
+                            <input name="reason" placeholder="Reason for visit" className="px-4 py-3 border border-slate-200 rounded-xl text-sm" />
+                        </div>
+                        <button type="submit" className="px-6 py-3 bg-blue-600 text-white rounded-xl text-sm font-bold hover:bg-blue-700">Confirm Booking</button>
+                    </form>
+                )}
 
                 {/* Main Content */}
                 <div className="space-y-10">
@@ -55,12 +101,12 @@ export default function PatientAppointments() {
                             <div className="w-1.5 h-6 bg-blue-500 rounded-full" />
                             <h2 className="text-xl font-bold text-slate-800">Upcoming Visits</h2>
                             <span className="bg-blue-100 text-blue-600 text-xs font-black px-2.5 py-1 rounded-full uppercase ml-1">
-                                {UPCOMING.length} Active
+                                {upcoming.length} Active
                             </span>
                         </div>
 
                         <div className="grid gap-6">
-                            {UPCOMING.map(app => (
+                            {upcoming.map(app => (
                                 <div key={app.id} className="bg-white p-6 rounded-2xl border border-slate-100 shadow-sm hover:shadow-md transition-all group cursor-pointer relative overflow-hidden">
                                     <div className={`absolute top-0 left-0 w-1.5 h-full ${app.status === 'Confirmed' ? 'bg-green-500' : 'bg-amber-500'}`} />
 
@@ -98,7 +144,10 @@ export default function PatientAppointments() {
                                                     {app.type === 'Telehealth' ? <Video size={16} /> : <MapPin size={16} />}
                                                     {app.type}
                                                 </div>
-                                                <button className="text-xs font-bold text-slate-400 hover:text-red-500 transition-colors uppercase tracking-widest">
+                                                <button
+                                                    onClick={(e) => { e.stopPropagation(); handleCancel(app.id); }}
+                                                    className="text-xs font-bold text-slate-400 hover:text-red-500 transition-colors uppercase tracking-widest"
+                                                >
                                                     Cancel Visit
                                                 </button>
                                             </div>
@@ -127,11 +176,19 @@ export default function PatientAppointments() {
                                     </div>
                                     <div className="flex items-center gap-4">
                                         <span className="text-[10px] font-black bg-slate-100 text-slate-500 px-2 py-0.5 rounded uppercase">{app.status}</span>
-                                        <button className="flex items-center gap-1.5 text-sm font-bold text-blue-600 hover:text-blue-700">
+                                        <button
+                                            onClick={() => setExpandedSummary(expandedSummary === app.id ? null : app.id)}
+                                            className="flex items-center gap-1.5 text-sm font-bold text-blue-600 hover:text-blue-700"
+                                        >
                                             Summary
                                             <ArrowUpRight size={14} />
                                         </button>
                                     </div>
+                                    {expandedSummary === app.id && (
+                                        <div className="mt-3 p-4 bg-blue-50 rounded-xl text-sm text-slate-700 font-medium leading-relaxed border border-blue-100">
+                                            {app.summary}
+                                        </div>
+                                    )}
                                 </div>
                             ))}
                         </div>

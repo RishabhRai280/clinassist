@@ -1,3 +1,7 @@
+'use client';
+
+import React from 'react';
+
 export default function AdminAudit() {
     const LOGS = [
         { id: 'LOG-001', time: '2023-11-20 14:32:01', user: 'Dr. John Smith', event: 'Accessed Patient Record (ID: 101)', ip: '192.168.1.45' },
@@ -7,11 +11,28 @@ export default function AdminAudit() {
         { id: 'LOG-005', time: '2023-11-20 09:05:11', user: 'System (Deepgram)', event: 'Processed Audio Stream (Session: 501)', ip: 'API_GATEWAY' },
     ];
 
+    const handleExportCSV = () => {
+        const headers = ['ID', 'Timestamp', 'User/System', 'Event Details', 'IP / Source', 'Status'];
+        const rows = LOGS.map(log => [log.id, log.time, log.user, log.event, log.ip, 'Success']);
+        const csvContent = [headers, ...rows].map(row => row.map(cell => `"${cell}"`).join(',')).join('\n');
+
+        const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = `cavista_audit_logs_${new Date().toISOString().split('T')[0]}.csv`;
+        link.click();
+        URL.revokeObjectURL(url);
+    };
+
     return (
         <div className="space-y-6">
             <div className="flex justify-between items-center">
                 <h1 className="text-2xl font-bold text-slate-800">Compliance & Audit Logs</h1>
-                <button className="bg-slate-200 hover:bg-slate-300 text-slate-700 px-4 py-2 rounded-md font-medium text-sm border">
+                <button
+                    onClick={handleExportCSV}
+                    className="bg-slate-200 hover:bg-slate-300 text-slate-700 px-4 py-2 rounded-md font-medium text-sm border"
+                >
                     Export CSV
                 </button>
             </div>

@@ -1,11 +1,12 @@
-import { LayoutDashboard, Users, CalendarClock, History, UserCircle } from 'lucide-react';
+import { LayoutDashboard, Users, CalendarClock, FileBarChart, Stethoscope, UserCircle } from 'lucide-react';
 import DashboardLayoutWrapper from '@/components/layout/DashboardLayoutWrapper';
 
 const doctorSidebarItems = [
     { label: 'Dashboard', href: '/doctor', icon: <LayoutDashboard className="w-5 h-5" /> },
     { label: 'Patient Directory', href: '/doctor/directory', icon: <Users className="w-5 h-5" /> },
     { label: 'Appointments', href: '/doctor/appointments', icon: <CalendarClock className="w-5 h-5" /> },
-    { label: 'History & Sync', href: '/doctor/history', icon: <History className="w-5 h-5" /> },
+    { label: 'Reports', href: '/doctor/history', icon: <FileBarChart className="w-5 h-5" /> },
+    { label: 'Consultation', href: '/doctor/consultation/101', icon: <Stethoscope className="w-5 h-5" /> },
     { label: 'Profile Settings', href: '/doctor/profile', icon: <UserCircle className="w-5 h-5" /> }
 ];
 

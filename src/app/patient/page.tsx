@@ -1,6 +1,6 @@
 'use client';
 
-import React from 'react';
+import React, { useState } from 'react';
 import { usePatientData } from '@/hooks/usePatientData';
 import { VitalCard } from '@/components/patient/VitalCard';
 import { HealthScore } from '@/components/patient/HealthScore';
@@ -10,6 +10,7 @@ import Link from 'next/link';
 
 export default function PatientDashboard() {
     const patient = usePatientData();
+    const [activeView, setActiveView] = useState<'today' | 'history'>('today');
 
     return (
         <div className="space-y-8 max-w-7xl mx-auto">
@@ -22,8 +23,14 @@ export default function PatientDashboard() {
                     <p className="text-slate-500 mt-1 font-medium text-lg">Your health dashboard is up to date.</p>
                 </div>
                 <div className="flex bg-white p-1 rounded-2xl border border-slate-100 shadow-sm">
-                    <button className="px-6 py-2.5 bg-slate-900 text-white rounded-xl text-sm font-bold shadow-lg shadow-slate-200">Today</button>
-                    <button className="px-6 py-2.5 text-slate-400 text-sm font-bold hover:text-slate-600 transition-colors">History</button>
+                    <button
+                        onClick={() => setActiveView('today')}
+                        className={`px-6 py-2.5 rounded-xl text-sm font-bold transition-all ${activeView === 'today' ? 'bg-slate-900 text-white shadow-lg shadow-slate-200' : 'text-slate-400 hover:text-slate-600'}`}
+                    >Today</button>
+                    <button
+                        onClick={() => setActiveView('history')}
+                        className={`px-6 py-2.5 rounded-xl text-sm font-bold transition-all ${activeView === 'history' ? 'bg-slate-900 text-white shadow-lg shadow-slate-200' : 'text-slate-400 hover:text-slate-600'}`}
+                    >History</button>
                 </div>
             </div>
 
@@ -117,7 +124,10 @@ export default function PatientDashboard() {
                         <p className="text-slate-400 text-sm mb-6 leading-relaxed">
                             Have questions about your care plan or medications? Reach out to your health coordinator.
                         </p>
-                        <button className="w-full py-3 bg-white text-slate-900 rounded-xl text-sm font-bold hover:bg-slate-100 transition-colors">
+                        <button
+                            onClick={() => alert('Secure chat feature coming soon. Your messages will be end-to-end encrypted.')}
+                            className="w-full py-3 bg-white text-slate-900 rounded-xl text-sm font-bold hover:bg-slate-100 transition-colors"
+                        >
                             Start Secure Chat
                         </button>
                     </div>

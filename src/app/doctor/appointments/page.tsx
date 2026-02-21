@@ -1,15 +1,16 @@
 'use client';
 
-import React from 'react';
+import React, { useState } from 'react';
 import Link from 'next/link';
 import { Clock, User, ChevronRight, AlertTriangle, CheckCircle2, MoreVertical, Play, Calendar } from 'lucide-react';
 
 export default function DoctorAppointments() {
-    const APPOINTMENTS = [
+    const [appointments, setAppointments] = useState([
         { id: '501', time: '09:00 AM', patient: 'Sarah Connor', type: 'Emergency', priority: 'High', waitTime: '15m', status: 'Waiting' },
         { id: '502', time: '10:30 AM', patient: 'John Wick', type: 'Follow-up', priority: 'Low', waitTime: '5m', status: 'In Progress' },
         { id: '503', time: '11:15 AM', patient: 'Bruce Wayne', type: 'Consultation', priority: 'Medium', waitTime: '0m', status: 'Upcoming' },
-    ];
+    ]);
+    const [openMenuId, setOpenMenuId] = useState<string | null>(null);
 
     const getPriorityBadge = (priority: string) => {
         switch (priority) {
@@ -42,7 +43,7 @@ export default function DoctorAppointments() {
                     <div className="bg-white p-2 rounded-2xl border border-slate-100 shadow-sm flex items-center gap-2">
                         <span className="text-[10px] font-black text-slate-400 uppercase tracking-widest pl-3 pr-2">Total Queue</span>
                         <span className="bg-blue-600 text-white w-8 h-8 rounded-xl flex items-center justify-center font-bold text-sm shadow-lg shadow-blue-100">
-                            {APPOINTMENTS.length}
+                            {appointments.length}
                         </span>
                     </div>
                 </div>
@@ -80,7 +81,7 @@ export default function DoctorAppointments() {
 
                 {/* Main Queue */}
                 <div className="grid gap-4">
-                    {APPOINTMENTS.map(app => (
+                    {appointments.map(app => (
                         <div key={app.id} className="bg-white p-6 rounded-3xl border border-slate-100 shadow-sm flex flex-col md:flex-row items-center justify-between hover:shadow-md transition-all group border-l-4 border-l-transparent hover:border-l-blue-600">
                             <div className="flex flex-col md:flex-row items-center gap-8 w-full">
                                 {/* Time & Status */}
@@ -123,9 +124,28 @@ export default function DoctorAppointments() {
                                         {app.status === 'In Progress' ? 'Resume' : 'Start Consultation'}
                                         <ChevronRight size={18} className="group-hover/btn:translate-x-1 transition-transform" />
                                     </Link>
-                                    <button className="p-3 text-slate-300 hover:text-slate-600 transition-colors bg-slate-50 rounded-xl">
+                                    <button
+                                        onClick={() => setOpenMenuId(openMenuId === app.id ? null : app.id)}
+                                        className="p-3 text-slate-300 hover:text-slate-600 transition-colors bg-slate-50 rounded-xl relative"
+                                    >
                                         <MoreVertical size={20} />
                                     </button>
+                                    {openMenuId === app.id && (
+                                        <div className="absolute right-0 top-12 w-48 bg-white rounded-xl border border-slate-200 shadow-xl z-50">
+                                            <button
+                                                onClick={() => { setAppointments(prev => prev.map(a => a.id === app.id ? { ...a, status: 'Upcoming', priority: 'High' } : a)); setOpenMenuId(null); }}
+                                                className="w-full text-left px-4 py-3 text-sm font-medium text-slate-700 hover:bg-slate-50 rounded-t-xl"
+                                            >
+                                                Mark as Urgent
+                                            </button>
+                                            <button
+                                                onClick={() => { if (confirm(`Cancel appointment for ${app.patient}?`)) { setAppointments(prev => prev.filter(a => a.id !== app.id)); } setOpenMenuId(null); }}
+                                                className="w-full text-left px-4 py-3 text-sm font-medium text-red-600 hover:bg-red-50 rounded-b-xl"
+                                            >
+                                                Cancel Appointment
+                                            </button>
+                                        </div>
+                                    )}
                                 </div>
                             </div>
                         </div>

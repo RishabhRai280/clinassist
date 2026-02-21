@@ -1,0 +1,143 @@
+'use client';
+
+import React from 'react';
+import Link from 'next/link';
+import { Users, Activity, Settings, Shield, ChevronRight, AlertTriangle, CheckCircle2, Clock, FileBarChart } from 'lucide-react';
+
+export default function AdminDashboard() {
+    const STATS = [
+        { label: 'Total Users', value: 3, icon: Users, color: 'bg-blue-100 text-blue-600', trend: '+2 this week' },
+        { label: 'Active Doctors', value: 2, icon: Shield, color: 'bg-indigo-100 text-indigo-600', trend: '1 pending' },
+        { label: 'Active Patients', value: 1, icon: Activity, color: 'bg-green-100 text-green-600', trend: 'All verified' },
+        { label: 'Pending Approvals', value: 1, icon: AlertTriangle, color: 'bg-amber-100 text-amber-600', trend: 'Requires action' },
+    ];
+
+    const RECENT_LOGS = [
+        { id: 'LOG-001', time: '2023-11-20 14:32:01', user: 'Dr. John Smith', event: 'Accessed Patient Record (ID: 101)', status: 'Success' },
+        { id: 'LOG-002', time: '2023-11-20 14:15:22', user: 'System (Suki AI)', event: 'Generated Treatment Plan (ID: T-001)', status: 'Success' },
+        { id: 'LOG-003', time: '2023-11-20 13:58:10', user: 'Admin User', event: 'Approved Doctor Registration (DR-002)', status: 'Success' },
+    ];
+
+    const INTEGRATIONS = [
+        { name: 'Deepgram Nova-3', status: 'Connected', ok: true },
+        { name: 'GPT-4o / Claude', status: 'Connected', ok: true },
+        { name: 'Suki AI', status: 'Not Configured', ok: false },
+    ];
+
+    return (
+        <div className="p-4 sm:p-6 lg:p-8 bg-[#f8fafc] min-h-screen">
+            <div className="max-w-7xl mx-auto space-y-8">
+                {/* Header */}
+                <div>
+                    <h1 className="text-3xl font-black text-slate-900 tracking-tight">
+                        Admin <span className="text-indigo-600">Dashboard</span>
+                    </h1>
+                    <p className="text-slate-500 mt-1 font-medium">System overview and quick actions for CAVISTA administration.</p>
+                </div>
+
+                {/* Stats Grid */}
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                    {STATS.map((stat, idx) => (
+                        <div key={idx} className="bg-white p-6 rounded-2xl border border-slate-100 shadow-sm hover:shadow-md transition-all group">
+                            <div className="flex items-center justify-between mb-4">
+                                <div className={`p-3 rounded-xl ${stat.color}`}>
+                                    <stat.icon size={20} />
+                                </div>
+                                <span className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">{stat.trend}</span>
+                            </div>
+                            <p className="text-3xl font-black text-slate-900">{stat.value}</p>
+                            <p className="text-sm font-medium text-slate-500 mt-1">{stat.label}</p>
+                        </div>
+                    ))}
+                </div>
+
+                {/* Main Grid */}
+                <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
+                    {/* Recent Audit Logs */}
+                    <div className="lg:col-span-8 bg-white rounded-3xl border border-slate-100 shadow-sm overflow-hidden">
+                        <div className="p-6 border-b border-slate-100 flex items-center justify-between">
+                            <div className="flex items-center gap-3">
+                                <div className="bg-slate-100 p-2 rounded-xl">
+                                    <FileBarChart className="text-slate-600 w-5 h-5" />
+                                </div>
+                                <h2 className="text-lg font-bold text-slate-800">Recent Audit Logs</h2>
+                            </div>
+                            <Link href="/admin/audit" className="flex items-center gap-1 text-sm font-bold text-blue-600 hover:text-blue-700 group">
+                                View All
+                                <ChevronRight size={16} className="group-hover:translate-x-0.5 transition-transform" />
+                            </Link>
+                        </div>
+                        <div className="divide-y divide-slate-50">
+                            {RECENT_LOGS.map((log) => (
+                                <div key={log.id} className="p-5 flex items-center justify-between hover:bg-slate-50 transition-colors">
+                                    <div className="flex items-center gap-4">
+                                        <div className="w-10 h-10 rounded-xl bg-green-50 flex items-center justify-center">
+                                            <CheckCircle2 size={18} className="text-green-600" />
+                                        </div>
+                                        <div>
+                                            <p className="text-sm font-bold text-slate-800">{log.event}</p>
+                                            <p className="text-xs text-slate-500 font-medium mt-0.5">{log.user}</p>
+                                        </div>
+                                    </div>
+                                    <div className="flex items-center gap-2 text-xs text-slate-400 font-medium">
+                                        <Clock size={14} />
+                                        {log.time}
+                                    </div>
+                                </div>
+                            ))}
+                        </div>
+                    </div>
+
+                    {/* Right Column */}
+                    <div className="lg:col-span-4 space-y-8">
+                        {/* Integration Status */}
+                        <div className="bg-white p-6 rounded-3xl border border-slate-100 shadow-sm">
+                            <div className="flex items-center justify-between mb-6">
+                                <h2 className="text-lg font-bold text-slate-800">Integrations</h2>
+                                <Link href="/admin/settings" className="text-sm font-bold text-blue-600 hover:text-blue-700">Configure</Link>
+                            </div>
+                            <div className="space-y-4">
+                                {INTEGRATIONS.map((int, idx) => (
+                                    <div key={idx} className="flex items-center justify-between p-4 rounded-2xl border border-slate-100 bg-slate-50/50">
+                                        <span className="text-sm font-bold text-slate-800">{int.name}</span>
+                                        <span className={`text-[10px] font-black px-2.5 py-1 rounded-full uppercase tracking-wider ${int.ok ? 'bg-green-100 text-green-700' : 'bg-amber-100 text-amber-700'}`}>
+                                            {int.status}
+                                        </span>
+                                    </div>
+                                ))}
+                            </div>
+                        </div>
+
+                        {/* Quick Links */}
+                        <div className="bg-slate-900 p-6 rounded-3xl text-white shadow-xl shadow-slate-200">
+                            <h2 className="text-lg font-bold mb-4">Quick Actions</h2>
+                            <div className="space-y-3">
+                                <Link href="/admin/users" className="flex items-center justify-between p-4 bg-white/5 rounded-2xl border border-white/10 hover:bg-white/10 transition-colors group">
+                                    <div className="flex items-center gap-3">
+                                        <Users size={18} className="text-blue-400" />
+                                        <span className="text-sm font-bold">Manage Users</span>
+                                    </div>
+                                    <ChevronRight size={16} className="text-slate-500 group-hover:text-white transition-colors" />
+                                </Link>
+                                <Link href="/admin/audit" className="flex items-center justify-between p-4 bg-white/5 rounded-2xl border border-white/10 hover:bg-white/10 transition-colors group">
+                                    <div className="flex items-center gap-3">
+                                        <FileBarChart size={18} className="text-green-400" />
+                                        <span className="text-sm font-bold">View Reports</span>
+                                    </div>
+                                    <ChevronRight size={16} className="text-slate-500 group-hover:text-white transition-colors" />
+                                </Link>
+                                <Link href="/admin/settings" className="flex items-center justify-between p-4 bg-white/5 rounded-2xl border border-white/10 hover:bg-white/10 transition-colors group">
+                                    <div className="flex items-center gap-3">
+                                        <Settings size={18} className="text-amber-400" />
+                                        <span className="text-sm font-bold">System Settings</span>
+                                    </div>
+                                    <ChevronRight size={16} className="text-slate-500 group-hover:text-white transition-colors" />
+                                </Link>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    );
+}

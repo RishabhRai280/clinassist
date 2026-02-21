@@ -1,6 +1,7 @@
 import React from 'react';
 import { Sparkles, AlertCircle, CheckCircle2, Info, ChevronRight } from 'lucide-react';
 import { AIInsight } from '@/types/medical';
+import Link from 'next/link';
 
 interface AIInsightsProps {
     insights: AIInsight[];
@@ -48,9 +49,9 @@ export const AIInsights: React.FC<AIInsightsProps> = ({ insights }) => {
                 ))}
             </div>
 
-            <button className="w-full mt-6 py-3 px-4 bg-slate-900 text-white rounded-xl text-sm font-bold hover:bg-slate-800 transition-colors shadow-lg shadow-slate-200">
+            <Link href="/patient/care-plan" className="w-full mt-6 py-3 px-4 bg-slate-900 text-white rounded-xl text-sm font-bold hover:bg-slate-800 transition-colors shadow-lg shadow-slate-200 block text-center">
                 View All Recommendations
-            </button>
+            </Link>
         </div>
     );
 };

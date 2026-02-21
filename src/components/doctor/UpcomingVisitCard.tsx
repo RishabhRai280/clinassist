@@ -1,9 +1,11 @@
-import React from 'react';
+'use client';
+import React, { useState } from 'react';
 import { User, Clock, MapPin, Video, ChevronRight, MoreVertical } from 'lucide-react';
 import { UpcomingAppointment } from '@/types/doctor';
 import Link from 'next/link';
 
 export const UpcomingVisitCard: React.FC<{ appointment: UpcomingAppointment }> = ({ appointment }) => {
+    const [showMenu, setShowMenu] = useState(false);
     const priorityColors = {
         High: 'bg-red-100 text-red-700 ring-red-500/20',
         Medium: 'bg-amber-100 text-amber-700 ring-amber-500/20',
@@ -27,9 +29,21 @@ export const UpcomingVisitCard: React.FC<{ appointment: UpcomingAppointment }> =
                         </div>
                     </div>
                 </div>
-                <button className="text-slate-300 hover:text-slate-600 p-1">
-                    <MoreVertical size={20} />
-                </button>
+                <div className="relative">
+                    <button
+                        onClick={() => setShowMenu(!showMenu)}
+                        className="text-slate-300 hover:text-slate-600 p-1"
+                    >
+                        <MoreVertical size={20} />
+                    </button>
+                    {showMenu && (
+                        <div className="absolute right-0 top-8 w-44 bg-white rounded-xl border border-slate-200 shadow-xl z-50">
+                            <Link href={`/doctor/consultation/${appointment.id}`} onClick={() => setShowMenu(false)} className="block w-full text-left px-4 py-3 text-sm font-medium text-slate-700 hover:bg-slate-50 rounded-t-xl">Start Consultation</Link>
+                            <button onClick={() => { alert(`Rescheduling ${appointment.patientName}'s appointment.`); setShowMenu(false); }} className="w-full text-left px-4 py-3 text-sm font-medium text-slate-700 hover:bg-slate-50">Reschedule</button>
+                            <button onClick={() => { alert(`Cancelled ${appointment.patientName}'s appointment.`); setShowMenu(false); }} className="w-full text-left px-4 py-3 text-sm font-medium text-red-600 hover:bg-red-50 rounded-b-xl">Cancel</button>
+                        </div>
+                    )}
+                </div>
             </div>
 
             <div className="flex items-center justify-between mt-6 pt-4 border-t border-slate-50">

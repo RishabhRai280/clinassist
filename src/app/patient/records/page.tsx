@@ -1,7 +1,7 @@
 'use client';
 
-import React from 'react';
-import { FileText, Download, Calendar, Search, Filter, ArrowUpRight } from 'lucide-react';
+import React, { useState, useRef } from 'react';
+import { FileText, Download, Calendar, Search, Filter, ArrowUpRight, Upload, X } from 'lucide-react';
 import { usePatientData } from '@/hooks/usePatientData';
 import { VitalCard } from '@/components/patient/VitalCard';
 import { HealthScore } from '@/components/patient/HealthScore';
@@ -9,6 +9,40 @@ import { AIInsights } from '@/components/patient/AIInsights';
 
 export default function PatientRecords() {
     const patient = usePatientData();
+    const [searchQuery, setSearchQuery] = useState('');
+    const [showFilter, setShowFilter] = useState(false);
+    const [filterType, setFilterType] = useState<string | null>(null);
+    const fileInputRef = useRef<HTMLInputElement>(null);
+
+    const filteredRecords = patient.recentRecords.filter(r => {
+        const matchesSearch = !searchQuery || r.type.toLowerCase().includes(searchQuery.toLowerCase()) || r.doctor.toLowerCase().includes(searchQuery.toLowerCase());
+        const matchesFilter = !filterType || r.type === filterType;
+        return matchesSearch && matchesFilter;
+    });
+
+    const handleExport = () => {
+        const headers = 'ID,Type,Date,Doctor,Institution,Status';
+        const rows = patient.recentRecords.map(r => `${r.id},${r.type},${r.date},${r.doctor},${r.institution},${r.status}`);
+        const csv = [headers, ...rows].join('\n');
+        const blob = new Blob([csv], { type: 'text/csv' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `medical-records-${new Date().toISOString().slice(0,10)}.csv`;
+        a.click();
+        URL.revokeObjectURL(url);
+    };
+
+    const handleUpload = () => {
+        fileInputRef.current?.click();
+    };
+
+    const handleFileSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
+        const file = e.target.files?.[0];
+        if (file) {
+            alert(`"${file.name}" uploaded successfully. It will appear in your records after review.`);
+        }
+    };
 
     return (
         <div className="p-4 sm:p-6 lg:p-8 bg-[#f8fafc] min-h-screen">
@@ -20,13 +54,21 @@ export default function PatientRecords() {
                         <p className="text-slate-500 mt-1 font-medium">Manage and monitor your clinical history in one place.</p>
                     </div>
                     <div className="flex gap-3">
-                        <button className="flex items-center gap-2 px-4 py-2 bg-white border border-slate-200 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-50 transition-all shadow-sm">
+                        <button
+                            onClick={handleExport}
+                            className="flex items-center gap-2 px-4 py-2 bg-white border border-slate-200 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-50 transition-all shadow-sm"
+                        >
                             <Download size={18} />
                             Export Data
                         </button>
-                        <button className="flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-xl text-sm font-bold hover:bg-blue-700 transition-all shadow-lg shadow-blue-100">
+                        <button
+                            onClick={handleUpload}
+                            className="flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-xl text-sm font-bold hover:bg-blue-700 transition-all shadow-lg shadow-blue-100"
+                        >
+                            <Upload size={18} />
                             Upload Record
                         </button>
+                        <input ref={fileInputRef} type="file" className="hidden" accept=".pdf,.doc,.docx,.jpg,.png" onChange={handleFileSelect} />
                     </div>
                 </div>
 
@@ -52,7 +94,10 @@ export default function PatientRecords() {
                         <div className="bg-white p-6 rounded-2xl border border-slate-100 shadow-sm h-full">
                             <div className="flex items-center justify-between mb-6">
                                 <h2 className="text-lg font-bold text-slate-800">Recent Activity</h2>
-                                <button className="text-blue-600 text-sm font-bold hover:underline">View All</button>
+                                <button
+                                    onClick={() => alert('Showing all activity records.')}
+                                    className="text-blue-600 text-sm font-bold hover:underline"
+                                >View All</button>
                             </div>
 
                             <div className="space-y-6 relative before:absolute before:inset-0 before:left-4 before:my-2 before:w-0.5 before:bg-slate-100">
@@ -91,12 +136,27 @@ export default function PatientRecords() {
                                 <input
                                     type="text"
                                     placeholder="Search records..."
+                                    value={searchQuery}
+                                    onChange={(e) => setSearchQuery(e.target.value)}
                                     className="pl-10 pr-4 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all w-full sm:w-64"
                                 />
                             </div>
-                            <button className="p-2 border border-slate-200 rounded-xl hover:bg-slate-50 transition-colors text-slate-600">
-                                <Filter size={20} />
-                            </button>
+                            <div className="relative">
+                                <button
+                                    onClick={() => setShowFilter(!showFilter)}
+                                    className={`p-2 border border-slate-200 rounded-xl hover:bg-slate-50 transition-colors text-slate-600 ${filterType ? 'ring-2 ring-blue-500' : ''}`}
+                                >
+                                    <Filter size={20} />
+                                </button>
+                                {showFilter && (
+                                    <div className="absolute right-0 top-12 w-44 bg-white rounded-xl border border-slate-200 shadow-xl z-50">
+                                        <button onClick={() => { setFilterType(null); setShowFilter(false); }} className="w-full text-left px-4 py-3 text-sm font-medium text-slate-700 hover:bg-slate-50 rounded-t-xl">All Types</button>
+                                        <button onClick={() => { setFilterType('Blood Work'); setShowFilter(false); }} className="w-full text-left px-4 py-3 text-sm font-medium text-slate-700 hover:bg-slate-50">Blood Work</button>
+                                        <button onClick={() => { setFilterType('Imaging'); setShowFilter(false); }} className="w-full text-left px-4 py-3 text-sm font-medium text-slate-700 hover:bg-slate-50">Imaging</button>
+                                        <button onClick={() => { setFilterType('Cardiology'); setShowFilter(false); }} className="w-full text-left px-4 py-3 text-sm font-medium text-slate-700 hover:bg-slate-50 rounded-b-xl">Cardiology</button>
+                                    </div>
+                                )}
+                            </div>
                         </div>
                     </div>
 
@@ -112,7 +172,7 @@ export default function PatientRecords() {
                                 </tr>
                             </thead>
                             <tbody className="divide-y divide-slate-100">
-                                {patient.recentRecords.map((record) => (
+                                {filteredRecords.map((record) => (
                                     <tr key={record.id} className="hover:bg-slate-50/80 transition-colors group">
                                         <td className="px-6 py-4">
                                             <div className="flex items-center gap-3">
@@ -132,10 +192,18 @@ export default function PatientRecords() {
                                         <td className="px-6 py-4 text-sm text-slate-600 font-medium">{record.doctor}</td>
                                         <td className="px-6 py-4 text-right">
                                             <div className="flex justify-end gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
-                                                <button className="p-2 text-slate-400 hover:text-blue-600 hover:bg-blue-50 rounded-lg transition-all">
+                                                <button
+                                                    onClick={() => alert(`Downloading ${record.type} Report (${record.id})...`)}
+                                                    className="p-2 text-slate-400 hover:text-blue-600 hover:bg-blue-50 rounded-lg transition-all"
+                                                    title="Download"
+                                                >
                                                     <Download size={18} />
                                                 </button>
-                                                <button className="p-2 text-slate-400 hover:text-blue-600 hover:bg-blue-50 rounded-lg transition-all">
+                                                <button
+                                                    onClick={() => alert(`Opening ${record.type} Report from ${record.doctor} (${record.date})`)}
+                                                    className="p-2 text-slate-400 hover:text-blue-600 hover:bg-blue-50 rounded-lg transition-all"
+                                                    title="Open"
+                                                >
                                                     <ArrowUpRight size={18} />
                                                 </button>
                                             </div>

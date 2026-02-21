@@ -1,4 +1,27 @@
+'use client';
+import { useState } from 'react';
+
 export default function DoctorProfile() {
+    const [emrProvider, setEmrProvider] = useState('Epic Systems');
+    const [apiUrl, setApiUrl] = useState('');
+    const [clientId, setClientId] = useState('');
+    const [clientSecret, setClientSecret] = useState('');
+    const [testing, setTesting] = useState(false);
+    const [saved, setSaved] = useState(false);
+
+    const handleTestAndSave = () => {
+        if (!apiUrl || !clientId || !clientSecret) {
+            alert('Please fill in all EMR credential fields.');
+            return;
+        }
+        setTesting(true);
+        setTimeout(() => {
+            setTesting(false);
+            setSaved(true);
+            setTimeout(() => setSaved(false), 3000);
+        }, 1500);
+    };
+
     return (
         <div className="max-w-4xl mx-auto space-y-6">
             <h1 className="text-2xl font-bold text-slate-800">Doctor Profile & Settings</h1>
@@ -24,7 +47,7 @@ export default function DoctorProfile() {
                 <form className="space-y-4">
                     <div>
                         <label className="block text-sm font-medium text-slate-700 mb-1">EMR Provider</label>
-                        <select className="w-full border-slate-300 rounded-md shadow-sm border p-2">
+                        <select value={emrProvider} onChange={(e) => setEmrProvider(e.target.value)} className="w-full border-slate-300 rounded-md shadow-sm border p-2">
                             <option>Epic Systems</option>
                             <option>Cerner</option>
                             <option>Athenahealth</option>
@@ -33,18 +56,28 @@ export default function DoctorProfile() {
                     </div>
                     <div>
                         <label className="block text-sm font-medium text-slate-700 mb-1">API Endpoint URL</label>
-                        <input type="url" placeholder="https://api.hospital.org/fhir" className="w-full border-slate-300 rounded-md shadow-sm border p-2" />
+                        <input type="url" value={apiUrl} onChange={(e) => setApiUrl(e.target.value)} placeholder="https://api.hospital.org/fhir" className="w-full border-slate-300 rounded-md shadow-sm border p-2" />
                     </div>
                     <div>
                         <label className="block text-sm font-medium text-slate-700 mb-1">Client ID</label>
-                        <input type="text" placeholder="Enter Client ID" className="w-full border-slate-300 rounded-md shadow-sm border p-2" />
+                        <input type="text" value={clientId} onChange={(e) => setClientId(e.target.value)} placeholder="Enter Client ID" className="w-full border-slate-300 rounded-md shadow-sm border p-2" />
                     </div>
                     <div>
                         <label className="block text-sm font-medium text-slate-700 mb-1">Client Secret</label>
-                        <input type="password" placeholder="••••••••••••••••" className="w-full border-slate-300 rounded-md shadow-sm border p-2" />
+                        <input type="password" value={clientSecret} onChange={(e) => setClientSecret(e.target.value)} placeholder="••••••••••••••••" className="w-full border-slate-300 rounded-md shadow-sm border p-2" />
                     </div>
-                    <button type="button" className="bg-blue-600 hover:bg-blue-700 text-white font-medium py-2 px-4 rounded-md transition-colors">
-                        Test Connection & Save
+                    {saved && (
+                        <div className="bg-green-50 border border-green-200 text-green-700 px-4 py-3 rounded-md text-sm font-medium">
+                            ✓ Connection tested successfully. Credentials saved.
+                        </div>
+                    )}
+                    <button
+                        type="button"
+                        onClick={handleTestAndSave}
+                        disabled={testing}
+                        className="bg-blue-600 hover:bg-blue-700 text-white font-medium py-2 px-4 rounded-md transition-colors disabled:opacity-50"
+                    >
+                        {testing ? 'Testing Connection...' : 'Test Connection & Save'}
                     </button>
                 </form>
             </div>

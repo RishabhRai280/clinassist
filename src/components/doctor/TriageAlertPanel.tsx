@@ -1,6 +1,7 @@
 import React from 'react';
 import { AlertCircle, Zap, Activity, Thermometer, Droplets, ArrowRight } from 'lucide-react';
 import { TriageAlert } from '@/types/doctor';
+import Link from 'next/link';
 
 export const TriageAlertPanel: React.FC<{ alerts: TriageAlert[] }> = ({ alerts }) => {
     return (
@@ -50,10 +51,13 @@ export const TriageAlertPanel: React.FC<{ alerts: TriageAlert[] }> = ({ alerts }
                             </div>
                         </div>
 
-                        <button className="w-full flex items-center justify-center gap-2 py-2.5 bg-slate-900 text-white rounded-xl text-xs font-bold hover:bg-slate-800 transition-colors shadow-lg shadow-slate-200">
+                        <Link
+                            href={`/doctor/consultation/${alert.id}`}
+                            className="w-full flex items-center justify-center gap-2 py-2.5 bg-slate-900 text-white rounded-xl text-xs font-bold hover:bg-slate-800 transition-colors shadow-lg shadow-slate-200"
+                        >
                             Jump to Consultation
                             <ArrowRight size={14} />
-                        </button>
+                        </Link>
                     </div>
                 ))}
             </div>

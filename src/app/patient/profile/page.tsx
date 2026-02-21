@@ -1,11 +1,38 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useRef } from 'react';
 import { User, Mail, Phone, MapPin, Globe, Shield, Bell, Eye, Save, Camera } from 'lucide-react';
 
 export default function PatientProfile() {
     const [language, setLanguage] = useState('English');
     const [notifications, setNotifications] = useState(true);
+    const [activeTab, setActiveTab] = useState(0);
+    const [saved, setSaved] = useState(false);
+    const [avatarPreview, setAvatarPreview] = useState<string | null>(null);
+    const fileInputRef = useRef<HTMLInputElement>(null);
+
+    const [fullName, setFullName] = useState('John Doe');
+    const [email, setEmail] = useState('john.doe@example.com');
+    const [phone, setPhone] = useState('+1 (555) 000-1234');
+    const [bloodGroup, setBloodGroup] = useState('O Positive (O+)');
+
+    const handleSave = () => {
+        setSaved(true);
+        setTimeout(() => setSaved(false), 3000);
+    };
+
+    const handleAvatarClick = () => {
+        fileInputRef.current?.click();
+    };
+
+    const handleAvatarChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+        const file = e.target.files?.[0];
+        if (file) {
+            const reader = new FileReader();
+            reader.onloadend = () => setAvatarPreview(reader.result as string);
+            reader.readAsDataURL(file);
+        }
+    };
 
     const LANGUAGES = [
         { name: 'English', flag: '🇺🇸' },
@@ -22,12 +49,20 @@ export default function PatientProfile() {
                     <div className="absolute top-0 right-0 w-32 h-32 bg-blue-50 rounded-full -mr-16 -mt-16 opacity-50" />
 
                     <div className="relative">
-                        <div className="w-32 h-32 rounded-3xl bg-slate-100 flex items-center justify-center border-4 border-white shadow-lg overflow-hidden relative group cursor-pointer">
-                            <User size={64} className="text-slate-300 group-hover:scale-110 transition-transform" />
+                        <div
+                            onClick={handleAvatarClick}
+                            className="w-32 h-32 rounded-3xl bg-slate-100 flex items-center justify-center border-4 border-white shadow-lg overflow-hidden relative group cursor-pointer"
+                        >
+                            {avatarPreview ? (
+                                <img src={avatarPreview} alt="Avatar" className="w-full h-full object-cover" />
+                            ) : (
+                                <User size={64} className="text-slate-300 group-hover:scale-110 transition-transform" />
+                            )}
                             <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
                                 <Camera className="text-white" />
                             </div>
                         </div>
+                        <input ref={fileInputRef} type="file" accept="image/*" className="hidden" onChange={handleAvatarChange} />
                         <div className="absolute -bottom-2 -right-2 w-8 h-8 bg-green-500 border-4 border-white rounded-full" title="Profile Verified" />
                     </div>
 
@@ -48,15 +83,16 @@ export default function PatientProfile() {
                     {/* Settings Sidebar */}
                     <div className="md:col-span-1 space-y-4">
                         {[
-                            { icon: User, label: 'Personal Details', active: true },
-                            { icon: Globe, label: 'Language & Region', active: false },
-                            { icon: Bell, label: 'Notifications', active: false },
-                            { icon: Shield, label: 'Privacy & Security', active: false },
-                            { icon: Eye, label: 'Accessibility', active: false }
+                            { icon: User, label: 'Personal Details' },
+                            { icon: Globe, label: 'Language & Region' },
+                            { icon: Bell, label: 'Notifications' },
+                            { icon: Shield, label: 'Privacy & Security' },
+                            { icon: Eye, label: 'Accessibility' }
                         ].map((item, idx) => (
                             <button
                                 key={idx}
-                                className={`w-full flex items-center gap-4 px-5 py-4 rounded-2xl font-bold text-sm transition-all ${item.active
+                                onClick={() => setActiveTab(idx)}
+                                className={`w-full flex items-center gap-4 px-5 py-4 rounded-2xl font-bold text-sm transition-all ${activeTab === idx
                                         ? 'bg-blue-600 text-white shadow-lg shadow-blue-100 translate-x-1'
                                         : 'bg-white text-slate-500 border border-slate-100 hover:bg-slate-50'
                                     }`}
@@ -77,28 +113,28 @@ export default function PatientProfile() {
                                     <label className="text-xs font-black text-slate-400 uppercase tracking-widest px-1">Full Name</label>
                                     <div className="relative">
                                         <User size={18} className="absolute left-4 top-3.5 text-slate-400" />
-                                        <input type="text" defaultValue="John Doe" className="w-full pl-12 pr-4 py-3 bg-slate-50 border border-slate-100 rounded-xl focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 outline-none transition-all font-medium text-slate-800" />
+                                        <input type="text" value={fullName} onChange={(e) => setFullName(e.target.value)} className="w-full pl-12 pr-4 py-3 bg-slate-50 border border-slate-100 rounded-xl focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 outline-none transition-all font-medium text-slate-800" />
                                     </div>
                                 </div>
                                 <div className="space-y-2">
                                     <label className="text-xs font-black text-slate-400 uppercase tracking-widest px-1">Email Address</label>
                                     <div className="relative">
                                         <Mail size={18} className="absolute left-4 top-3.5 text-slate-400" />
-                                        <input type="email" defaultValue="john.doe@example.com" className="w-full pl-12 pr-4 py-3 bg-slate-50 border border-slate-100 rounded-xl focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 outline-none transition-all font-medium text-slate-800" />
+                                        <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} className="w-full pl-12 pr-4 py-3 bg-slate-50 border border-slate-100 rounded-xl focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 outline-none transition-all font-medium text-slate-800" />
                                     </div>
                                 </div>
                                 <div className="space-y-2">
                                     <label className="text-xs font-black text-slate-400 uppercase tracking-widest px-1">Phone Number</label>
                                     <div className="relative">
                                         <Phone size={18} className="absolute left-4 top-3.5 text-slate-400" />
-                                        <input type="tel" defaultValue="+1 (555) 000-1234" className="w-full pl-12 pr-4 py-3 bg-slate-50 border border-slate-100 rounded-xl focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 outline-none transition-all font-medium text-slate-800" />
+                                        <input type="tel" value={phone} onChange={(e) => setPhone(e.target.value)} className="w-full pl-12 pr-4 py-3 bg-slate-50 border border-slate-100 rounded-xl focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 outline-none transition-all font-medium text-slate-800" />
                                     </div>
                                 </div>
                                 <div className="space-y-2">
                                     <label className="text-xs font-black text-slate-400 uppercase tracking-widest px-1">Blood Group</label>
                                     <div className="relative">
                                         <Shield size={18} className="absolute left-4 top-3.5 text-slate-400" />
-                                        <select className="w-full pl-12 pr-4 py-3 bg-slate-50 border border-slate-100 rounded-xl focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 outline-none transition-all font-medium text-slate-800 appearance-none">
+                                        <select value={bloodGroup} onChange={(e) => setBloodGroup(e.target.value)} className="w-full pl-12 pr-4 py-3 bg-slate-50 border border-slate-100 rounded-xl focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 outline-none transition-all font-medium text-slate-800 appearance-none">
                                             <option>O Positive (O+)</option>
                                             <option>A Positive (A+)</option>
                                             <option>B Positive (B+)</option>
@@ -137,12 +173,23 @@ export default function PatientProfile() {
                         </div>
 
                         {/* Save Action */}
+                        {saved && (
+                            <div className="bg-green-50 border border-green-200 text-green-700 px-4 py-3 rounded-2xl text-sm font-bold">
+                                ✓ Profile changes saved successfully.
+                            </div>
+                        )}
                         <div className="flex gap-4">
-                            <button className="flex-1 flex items-center justify-center gap-3 py-4 bg-slate-900 text-white rounded-2xl font-bold shadow-xl shadow-slate-200 hover:bg-slate-800 transition-all group">
+                            <button
+                                onClick={handleSave}
+                                className="flex-1 flex items-center justify-center gap-3 py-4 bg-slate-900 text-white rounded-2xl font-bold shadow-xl shadow-slate-200 hover:bg-slate-800 transition-all group"
+                            >
                                 <Save size={20} className="group-hover:scale-110 transition-transform" />
                                 Save Profile Changes
                             </button>
-                            <button className="px-8 py-4 bg-white border border-slate-200 text-slate-500 rounded-2xl font-bold hover:bg-slate-50 transition-all">
+                            <button
+                                onClick={() => { setFullName('John Doe'); setEmail('john.doe@example.com'); setPhone('+1 (555) 000-1234'); setBloodGroup('O Positive (O+)'); setLanguage('English'); }}
+                                className="px-8 py-4 bg-white border border-slate-200 text-slate-500 rounded-2xl font-bold hover:bg-slate-50 transition-all"
+                            >
                                 Cancel
                             </button>
                         </div>

@@ -26,6 +26,8 @@ export default function ConsultationRoom({ params }: { params: Promise<{ id: str
     const [isRecording, setIsRecording] = useState(false);
     const [transcript, setTranscript] = useState('');
 
+    const [soapSaved, setSoapSaved] = useState(false);
+
     // Unwrap params using React.use(). In Next.js 15, params is a Promise.
     const { id } = React.use(params);
 
@@ -137,8 +139,12 @@ export default function ConsultationRoom({ params }: { params: Promise<{ id: str
                                 </ul>
                             </div>
                         </div>
-                        <button className="w-full mt-6 bg-green-600 hover:bg-green-700 text-white font-medium py-2 rounded-md transition-colors">
-                            Approve & Save to SOAP
+                        <button
+                            onClick={() => { setSoapSaved(true); setTimeout(() => setSoapSaved(false), 3000); }}
+                            disabled={soapSaved}
+                            className={`w-full mt-6 font-medium py-2 rounded-md transition-colors ${soapSaved ? 'bg-green-800 text-green-100 cursor-default' : 'bg-green-600 hover:bg-green-700 text-white'}`}
+                        >
+                            {soapSaved ? '✓ Saved to SOAP Note' : 'Approve & Save to SOAP'}
                         </button>
                     </div>
                 </div>
