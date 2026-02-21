@@ -7,6 +7,9 @@ import { motion } from 'framer-motion';
 import { Loader2, Mail, Lock, ArrowRight, Shield } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
 import Image from 'next/image';
+import { signInWithEmailAndPassword } from 'firebase/auth';
+import { doc, getDoc } from 'firebase/firestore';
+import { auth, db } from '@/lib/firebase';
 
 export default function Login() {
     const router = useRouter();
@@ -21,7 +24,6 @@ export default function Login() {
             setError('');
             setLoading(true);
             await signInWithGoogle();
-            // In a real app, you might check roles. Defaulting to patient dashboard.
             router.push('/patient');
         } catch (err: any) {
             console.error(err);
@@ -30,7 +32,7 @@ export default function Login() {
         }
     };
 
-    const handleSubmit = (e: React.FormEvent) => {
+    const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
         setError('');
 
@@ -39,19 +41,40 @@ export default function Login() {
             return;
         }
 
-        setLoading(true);
+        try {
+            setLoading(true);
 
-        // Mock login — route based on email domain
-        setTimeout(() => {
-            if (email.includes('admin')) {
-                router.push('/admin');
-            } else if (email.includes('doctor') || email.includes('dr')) {
-                router.push('/doctor');
+            // 1. Authenticate with Firebase
+            const userCredential = await signInWithEmailAndPassword(auth, email, password);
+            const user = userCredential.user;
+
+            // 2. Query Firestore to see their role
+            const userDoc = await getDoc(doc(db, 'users', user.uid));
+
+            if (userDoc.exists()) {
+                const userData = userDoc.data();
+                if (userData.role === 'doctor') {
+                    router.push('/doctor');
+                } else if (userData.role === 'admin') {
+                    router.push('/admin');
+                } else {
+                    router.push('/patient');
+                }
             } else {
+                // Default fallback if document missing
                 router.push('/patient');
             }
+
+        } catch (err: any) {
+            console.error('Login Error:', err);
+            // Convert ugly Firebase error into human-readable text
+            if (err.code === 'auth/invalid-credential' || err.code === 'auth/user-not-found' || err.code === 'auth/wrong-password') {
+                setError('Invalid email or password.');
+            } else {
+                setError(err.message || 'Failed to securely authenticate.');
+            }
             setLoading(false);
-        }, 1200);
+        }
     };
 
     return (
@@ -185,14 +208,8 @@ export default function Login() {
 
                         <div className="text-xs text-slate-600 bg-slate-50 border border-slate-200 rounded-lg p-3 space-y-3">
                             <div>
-                                <strong className="text-slate-800">Sandbox Tips:</strong><br />
-                                • Use <code>admin@</code> for Admin tools<br />
-                                • Use <code>doctor@</code> for Dictation/History<br />
-                                • Any other email loads the Patient view
-                            </div>
-                            <div className="flex gap-2">
-                                <button type="button" onClick={() => { setEmail('doctor@hospital.org'); setPassword('password'); }} className="flex-1 py-1.5 bg-white border border-slate-300 rounded-md shadow-sm hover:bg-slate-50 text-slate-700 font-medium transition-colors">Fill Doctor</button>
-                                <button type="button" onClick={() => { setEmail('patient@hospital.org'); setPassword('password'); }} className="flex-1 py-1.5 bg-white border border-slate-300 rounded-md shadow-sm hover:bg-slate-50 text-slate-700 font-medium transition-colors">Fill Patient</button>
+                                <strong className="text-slate-800">Testing Accounts:</strong><br />
+                                Once you register an account as a "Provider" or "Patient", you can log in below to be correctly routed based on your Firestore role.
                             </div>
                         </div>
 

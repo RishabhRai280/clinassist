@@ -15,13 +15,32 @@ import { usePatientData } from "@/hooks/usePatientData";
 import { VitalCard } from "@/components/patient/VitalCard";
 
 export default function PatientRecords() {
-  const patient = usePatientData();
+  const { patient, loading, error } = usePatientData();
   const [searchQuery, setSearchQuery] = useState("");
   const [showFilter, setShowFilter] = useState(false);
   const [filterType, setFilterType] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
-  const filteredRecords = patient.recentRecords.filter((r) => {
+  if (loading) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-[#f8fafc]">
+        <div className="flex flex-col items-center gap-4 text-blue-600">
+          <div className="w-12 h-12 border-4 border-blue-200 border-t-blue-600 rounded-full animate-spin" />
+          <p className="font-bold text-slate-600 animate-pulse">Loading medical records...</p>
+        </div>
+      </div>
+    );
+  }
+
+  if (error || !patient) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-[#f8fafc] p-6 text-center text-slate-500">
+        <p>Failed to load medical records. Please try again later.</p>
+      </div>
+    );
+  }
+
+  const filteredRecords = (patient.recentRecords || []).filter((r) => {
     const matchesSearch =
       !searchQuery ||
       r.type.toLowerCase().includes(searchQuery.toLowerCase()) ||
@@ -32,7 +51,7 @@ export default function PatientRecords() {
 
   const handleExport = () => {
     const headers = "ID,Type,Date,Doctor,Institution,Status";
-    const rows = patient.recentRecords.map(
+    const rows = (patient.recentRecords || []).map(
       (r) =>
         `${r.id},${r.type},${r.date},${r.doctor},${r.institution},${r.status}`,
     );
@@ -102,7 +121,7 @@ export default function PatientRecords() {
           <div className="lg:col-span-2 space-y-8">
             {/* Vitals Grid */}
             <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
-              {patient.vitals.slice(0, 3).map((vital, idx) => (
+              {(patient.vitals || []).slice(0, 3).map((vital, idx) => (
                 <VitalCard key={idx} vital={vital} />
               ))}
             </div>
@@ -201,7 +220,7 @@ export default function PatientRecords() {
               </div>
 
               <div className="space-y-6 relative before:absolute before:inset-0 before:left-4 before:my-2 before:w-0.5 before:bg-slate-100">
-                {patient.recentRecords.map((record, idx) => (
+                {(patient.recentRecords || []).map((record, idx) => (
                   <div key={record.id} className="relative pl-10 group">
                     <div className="absolute left-2.5 -top-0.5 w-3.5 h-3.5 rounded-full border-2 border-white bg-blue-500 z-10 group-hover:scale-125 transition-transform" />
                     <div className="p-4 rounded-xl border border-slate-50 bg-slate-50/50 group-hover:bg-white group-hover:border-blue-100 group-hover:shadow-md transition-all cursor-pointer">

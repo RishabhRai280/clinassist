@@ -1,10 +1,12 @@
 'use client';
-
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { motion } from 'framer-motion';
 import { Loader2, User, Mail, Lock, Phone, ArrowRight, Shield, Activity, Stethoscope } from 'lucide-react';
+import { createUserWithEmailAndPassword } from 'firebase/auth';
+import { doc, setDoc } from 'firebase/firestore';
+import { auth, db } from '@/lib/firebase';
 
 export default function Register() {
     const router = useRouter();
@@ -22,7 +24,7 @@ export default function Register() {
     const handleChange = (e: React.ChangeEvent<HTMLInputElement>) =>
         setFormData({ ...formData, [e.target.name]: e.target.value });
 
-    const handleSubmit = (e: React.FormEvent) => {
+    const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
         setError('');
 
@@ -36,13 +38,65 @@ export default function Register() {
             return;
         }
 
-        setLoading(true);
+        try {
+            setLoading(true);
+            // 1. Create the user in Firebase Auth
+            const userCredential = await createUserWithEmailAndPassword(auth, formData.email, formData.password);
+            const user = userCredential.user;
 
-        setTimeout(() => {
-            setLoading(false);
+            // 2. Prepare base user data
+            const userData: any = {
+                name: formData.name,
+                email: formData.email,
+                phone: formData.phone || '',
+                role: role,
+                createdAt: new Date().toISOString()
+            };
+
+            // 3. If they are a patient, inject initial dummy data so the dashboard is full
+            if (role === 'patient') {
+                userData.age = 45;
+                userData.bloodGroup = 'O+';
+                userData.healthScore = 82;
+                userData.vitals = [
+                    { name: 'Blood Pressure', value: '120/80', unit: 'mmHg', status: 'normal', trend: 'stable', icon: 'Activity' },
+                    { name: 'Heart Rate', value: '72', unit: 'BPM', status: 'normal', trend: 'down', icon: 'Heart' },
+                    { name: 'SpO2', value: '98', unit: '%', status: 'normal', trend: 'stable', icon: 'Droplets' },
+                    { name: 'Temp', value: '98.4', unit: '°F', status: 'normal', trend: 'stable', icon: 'Thermometer' }
+                ];
+                userData.insights = [
+                    { id: '1', title: 'Sugar Level Alert', description: 'Your fasting blood sugar is slightly elevated compared to last week.', type: 'warning' },
+                    { id: '2', title: 'Great Recovery', description: 'Your heart rate variability shows improved cardiovascular health.', type: 'success' },
+                    { id: '3', title: 'Annual Checkup', description: 'You are due for your dermatology screening next month.', type: 'info' }
+                ];
+                userData.recentRecords = [
+                    { id: 'REC-001', type: 'Annual Physical', date: '2024-01-15', doctor: 'Dr. Sakshi Deshmukh', institution: 'General Hospital', summary: 'All vitals normal. Recommended vitamin D supplements.', status: 'completed' },
+                    { id: 'REC-002', type: 'Cardiology Consultation', date: '2023-11-20', doctor: 'Dr. Rishabh Rai', institution: 'Heart Care Center', summary: 'Stress test results within normal range.', status: 'completed' },
+                    { id: 'REC-003', type: 'Blood Panel', date: '2023-10-05', doctor: 'Dr. Sakshi Deshmukh', institution: 'Quest Diagnostics', summary: 'Full lipid profile completed.', status: 'completed' }
+                ];
+            }
+
+            // 4. Save to Firestore using the user's UID
+            await setDoc(doc(db, 'users', user.uid), userData);
+
             setSuccess(`Account registered securely as ${role === 'doctor' ? 'Provider' : 'Patient'}. Redirecting...`);
-            setTimeout(() => router.push('/login'), 1500);
-        }, 1200);
+
+            // Redirect after a brief moment so they see success message
+            setTimeout(() => {
+                router.push('/login');
+            }, 1500);
+        } catch (err: any) {
+            console.error('Registration Error:', err);
+            // Translate Firebase error codes to readable messages
+            if (err.code === 'auth/email-already-in-use') {
+                setError('That email address is already in use.');
+            } else if (err.code === 'auth/invalid-email') {
+                setError('That email address is invalid.');
+            } else {
+                setError(err.message || 'An error occurred during registration.');
+            }
+            setLoading(false);
+        }
     };
 
     return (

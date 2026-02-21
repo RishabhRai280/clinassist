@@ -10,8 +10,32 @@ import Link from 'next/link';
 import { motion } from 'framer-motion';
 
 export default function PatientDashboard() {
-    const patient = usePatientData();
+    const { patient, loading, error } = usePatientData();
     const [activeView, setActiveView] = useState<'today' | 'history'>('today');
+
+    if (loading) {
+        return (
+            <div className="min-h-screen flex items-center justify-center bg-[#f8fafc]">
+                <div className="flex flex-col items-center gap-4 text-emerald-600">
+                    <div className="w-12 h-12 border-4 border-emerald-200 border-t-emerald-600 rounded-full animate-spin" />
+                    <p className="font-bold text-slate-600 animate-pulse">Loading health profile...</p>
+                </div>
+            </div>
+        );
+    }
+
+    if (error || !patient) {
+        return (
+            <div className="min-h-screen flex flex-col items-center justify-center bg-[#f8fafc] p-6">
+                <div className="bg-white p-8 rounded-3xl border border-red-100 shadow-sm max-w-md text-center">
+                    <div className="w-16 h-16 bg-red-100 text-red-600 rounded-full flex items-center justify-center mx-auto mb-4 text-2xl">⚠️</div>
+                    <h2 className="text-xl font-bold text-slate-900 mb-2">Profile Error</h2>
+                    <p className="text-slate-500 mb-6">{error || 'Could not find patient data.'}</p>
+                    <Link href="/login" className="px-6 py-2 bg-slate-900 text-white rounded-xl font-bold hover:bg-slate-800 transition-colors">Return to Login</Link>
+                </div>
+            </div>
+        );
+    }
 
     return (
         <div className="relative min-h-screen">
@@ -39,9 +63,8 @@ export default function PatientDashboard() {
                     </div>
                 </div>
 
-                {/* 2. Top Stats Grid */}
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-                    {patient.vitals.slice(0, 4).map((vital, idx) => (
+                    {(patient.vitals || []).slice(0, 4).map((vital, idx) => (
                         <VitalCard key={idx} vital={vital} />
                     ))}
                 </div>
@@ -51,8 +74,8 @@ export default function PatientDashboard() {
                     {/* Left Column: Health Score & AI */}
                     <div className="lg:col-span-8 space-y-8">
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-                            <HealthScore score={patient.healthScore} />
-                            <AIInsights insights={patient.insights} />
+                            <HealthScore score={patient.healthScore || 0} />
+                            <AIInsights insights={patient.insights || []} />
                         </div>
 
                         <div className="bg-gradient-to-br from-white to-slate-50 p-8 rounded-3xl border border-slate-100 shadow-sm shadow-slate-200/50 relative overflow-hidden group flex flex-col md:flex-row justify-between items-center gap-8">
