@@ -1,43 +1,163 @@
+'use client';
+
+import React, { useState } from 'react';
+import { Pill, Activity, CheckCircle2, AlertCircle, Info, Calendar, ArrowRight, Star } from 'lucide-react';
+
 export default function PatientCarePlan() {
+    const [checkedMeds, setCheckedMeds] = useState<number[]>([]);
+
+    const toggleMed = (id: number) => {
+        setCheckedMeds(prev => prev.includes(id) ? prev.filter(mid => mid !== id) : [...prev, id]);
+    };
+
+    const MEDICATIONS = [
+        { id: 1, name: 'Acetaminophen (Tylenol)', dose: '500mg', instructions: 'Take 1 tablet every 6 hours as needed for body aches.', frequency: 'Q6H', category: 'Pain Relief' },
+        { id: 2, name: 'Amoxicillin', dose: '250mg', instructions: 'Take 1 capsule twice daily with food.', frequency: 'BID', category: 'Antibiotic' }
+    ];
+
     return (
-        <div className="max-w-4xl mx-auto space-y-6">
-            <div className="flex justify-between items-center">
-                <h1 className="text-2xl font-bold text-slate-800">Actionable Care Plan</h1>
-                <span className="bg-green-100 text-green-800 px-3 py-1 rounded-full text-sm font-bold">Latest: Oct 20, 2023</span>
-            </div>
-
-            <div className="bg-blue-50 border border-blue-100 p-6 rounded-xl">
-                <h2 className="text-xl font-bold text-blue-900 mb-2">Meeting Summary</h2>
-                <p className="text-blue-800 leading-relaxed text-sm">
-                    You came in today feeling a bit under the weather with widespread body aches and a dry cough.
-                    Your vitals look great, and your chest sounds clear.
-                    I suspect a mild viral infection. The focus right now is on getting plenty of rest and staying hydrated.
-                </p>
-            </div>
-
-            <div className="bg-white p-6 rounded-xl shadow-sm border space-y-6">
-                <div>
-                    <h3 className="text-lg font-bold text-slate-800 border-b pb-2 mb-4">Your Prescriptions & Medications</h3>
-                    <ul className="space-y-4">
-                        <li className="flex gap-4 items-start p-4 bg-slate-50 rounded-lg">
-                            <div className="bg-indigo-100 text-indigo-700 p-2 rounded-md mt-1">
-                                <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z"></path></svg>
-                            </div>
-                            <div>
-                                <strong className="block text-slate-800">Acetaminophen (Tylenol) 500mg</strong>
-                                <p className="text-sm text-slate-600">Take 1 tablet every 6 hours as needed for body aches or fever.</p>
-                            </div>
-                        </li>
-                    </ul>
+        <div className="p-4 sm:p-6 lg:p-8 bg-[#f8fafc] min-h-screen">
+            <div className="max-w-5xl mx-auto space-y-8">
+                {/* Header */}
+                <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+                    <div>
+                        <div className="flex items-center gap-2 mb-1">
+                            <span className="bg-blue-600 text-white text-[10px] font-black px-2 py-0.5 rounded uppercase tracking-wider">Active Plan</span>
+                            <span className="text-slate-400 text-xs font-bold uppercase tracking-widest">Plan ID: CP-2024-082</span>
+                        </div>
+                        <h1 className="text-3xl font-black text-slate-900 tracking-tight">Personalized Care Plan</h1>
+                    </div>
+                    <div className="flex items-center gap-3 bg-white p-2 rounded-2xl border border-slate-100 shadow-sm">
+                        <div className="bg-green-100 p-2 rounded-xl">
+                            <Calendar className="text-green-600 w-5 h-5" />
+                        </div>
+                        <div className="pr-4">
+                            <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Last Update</p>
+                            <p className="text-sm font-bold text-slate-800">Oct 20, 2024</p>
+                        </div>
+                    </div>
                 </div>
 
-                <div>
-                    <h3 className="text-lg font-bold text-slate-800 border-b pb-2 mb-4">Recovery Plan Steps</h3>
-                    <ul className="list-disc list-inside space-y-2 text-slate-700 text-sm pl-2">
-                        <li>Drink strictly 8-10 glasses of water per day.</li>
-                        <li>Rest completely for the next 24-48 hours.</li>
-                        <li>Monitor temperature; if fever exceeds 101°F, contact the office.</li>
-                    </ul>
+                <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                    {/* Left Column: Summary & Medications */}
+                    <div className="lg:col-span-2 space-y-8">
+                        {/* AI Summary Card */}
+                        <div className="bg-gradient-to-br from-blue-600 to-indigo-700 p-8 rounded-3xl text-white shadow-xl shadow-blue-100 relative overflow-hidden group">
+                            <div className="absolute top-0 right-0 p-8 opacity-10 group-hover:scale-110 transition-transform">
+                                <Activity size={120} />
+                            </div>
+                            <div className="relative z-10">
+                                <div className="flex items-center gap-2 mb-4">
+                                    <Star className="text-amber-400 fill-amber-400 w-5 h-5" />
+                                    <span className="text-sm font-bold uppercase tracking-widest opacity-80">Physician's Summary</span>
+                                </div>
+                                <h2 className="text-2xl font-bold mb-4 tracking-tight">Recovery Forecast</h2>
+                                <p className="text-blue-50 leading-relaxed font-medium">
+                                    Based on your visit today, we suspect a mild viral infection. Your vitals are stable, and clinical signs are positive.
+                                    The focus for the next 48 hours is strict hydration and rest. We expect a full recovery by early next week if instructions are followed.
+                                </p>
+                            </div>
+                        </div>
+
+                        {/* Medications Section */}
+                        <div className="space-y-4">
+                            <div className="flex items-center justify-between px-1">
+                                <h2 className="text-xl font-bold text-slate-800">Prescription Tracking</h2>
+                                <span className="text-xs font-bold text-slate-400 uppercase tracking-widest">Click to log dosage</span>
+                            </div>
+                            <div className="grid gap-4">
+                                {MEDICATIONS.map(med => (
+                                    <div
+                                        key={med.id}
+                                        onClick={() => toggleMed(med.id)}
+                                        className={`p-6 rounded-2xl border transition-all cursor-pointer group ${checkedMeds.includes(med.id)
+                                                ? 'bg-green-50 border-green-200 shadow-inner'
+                                                : 'bg-white border-slate-100 shadow-sm hover:border-blue-200 hover:shadow-md'
+                                            }`}
+                                    >
+                                        <div className="flex justify-between items-center">
+                                            <div className="flex gap-4">
+                                                <div className={`p-3 rounded-xl transition-colors ${checkedMeds.includes(med.id) ? 'bg-green-100 text-green-600' : 'bg-blue-50 text-blue-600 group-hover:bg-blue-100'
+                                                    }`}>
+                                                    <Pill size={24} />
+                                                </div>
+                                                <div>
+                                                    <h3 className={`font-bold transition-all ${checkedMeds.includes(med.id) ? 'text-green-800 line-through' : 'text-slate-900'}`}>
+                                                        {med.name} {med.dose}
+                                                    </h3>
+                                                    <p className="text-xs text-slate-500 font-medium mt-1">{med.category} • {med.frequency}</p>
+                                                </div>
+                                            </div>
+                                            <div className="flex items-center gap-3">
+                                                <div className={`w-8 h-8 rounded-full border-2 flex items-center justify-center transition-all ${checkedMeds.includes(med.id) ? 'bg-green-500 border-green-500' : 'border-slate-200 group-hover:border-blue-500'
+                                                    }`}>
+                                                    {checkedMeds.includes(med.id) && <CheckCircle2 className="text-white w-5 h-5" />}
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                ))}
+                            </div>
+                        </div>
+                    </div>
+
+                    {/* Right Column: Steps & Monitoring */}
+                    <div className="space-y-8">
+                        {/* Daily Progress */}
+                        <div className="bg-white p-6 rounded-3xl border border-slate-100 shadow-sm">
+                            <h3 className="text-lg font-bold text-slate-800 mb-6">Recovery Progress</h3>
+                            <div className="space-y-6">
+                                <div>
+                                    <div className="flex justify-between text-xs font-bold uppercase tracking-widest text-slate-400 mb-2">
+                                        <span>Hydration</span>
+                                        <span className="text-blue-600">60%</span>
+                                    </div>
+                                    <div className="h-2 w-full bg-slate-100 rounded-full overflow-hidden">
+                                        <div className="h-full bg-blue-500 rounded-full w-[60%]" />
+                                    </div>
+                                </div>
+                                <div>
+                                    <div className="flex justify-between text-xs font-bold uppercase tracking-widest text-slate-400 mb-2">
+                                        <span>Rest Cycle</span>
+                                        <span className="text-purple-600">85%</span>
+                                    </div>
+                                    <div className="h-2 w-full bg-slate-100 rounded-full overflow-hidden">
+                                        <div className="h-full bg-purple-500 rounded-full w-[85%]" />
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        {/* Instructions Section */}
+                        <div className="bg-white p-6 rounded-3xl border border-slate-100 shadow-sm overflow-hidden relative">
+                            <div className="flex items-center gap-2 mb-6">
+                                <div className="bg-amber-100 p-2 rounded-xl">
+                                    <AlertCircle className="text-amber-600 w-5 h-5" />
+                                </div>
+                                <h3 className="text-lg font-bold text-slate-800 tracking-tight">Action Steps</h3>
+                            </div>
+                            <div className="space-y-4">
+                                {[
+                                    'Drink 8-10 glasses of water daily',
+                                    'Complete bed rest for 48 hours',
+                                    'Monitor temperature every 4 hours'
+                                ].map((step, idx) => (
+                                    <div key={idx} className="flex gap-3 group cursor-default">
+                                        <ArrowRight size={16} className="text-blue-500 mt-0.5 group-hover:translate-x-1 transition-transform" />
+                                        <p className="text-sm font-medium text-slate-600">{step}</p>
+                                    </div>
+                                ))}
+                            </div>
+                            <div className="mt-8 pt-6 border-t border-slate-50">
+                                <div className="flex gap-4 p-4 bg-slate-50 rounded-2xl">
+                                    <Info className="text-slate-400 w-5 h-5 flex-shrink-0" />
+                                    <p className="text-xs text-slate-500 leading-relaxed italic">
+                                        Note: If your fever exceeds 101°F, please contact our emergency triage line immediately.
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
                 </div>
             </div>
         </div>

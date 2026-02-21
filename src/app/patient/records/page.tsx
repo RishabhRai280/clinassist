@@ -1,68 +1,153 @@
+'use client';
+
+import React from 'react';
+import { FileText, Download, Calendar, Search, Filter, ArrowUpRight } from 'lucide-react';
+import { usePatientData } from '@/hooks/usePatientData';
+import { VitalCard } from '@/components/patient/VitalCard';
+import { HealthScore } from '@/components/patient/HealthScore';
+import { AIInsights } from '@/components/patient/AIInsights';
+
 export default function PatientRecords() {
-    const REPORTS = [
-        { id: 1, type: 'Blood Work', date: '2023-09-12', doctor: 'Dr. Smith' },
-        { id: 2, type: 'X-Ray (Chest)', date: '2023-05-04', doctor: 'Dr. Jones' },
-    ];
+    const patient = usePatientData();
 
     return (
-        <div className="space-y-6 max-w-5xl mx-auto">
-            <h1 className="text-2xl font-bold text-slate-800">Health Records</h1>
+        <div className="p-4 sm:p-6 lg:p-8 bg-[#f8fafc] min-h-screen">
+            <div className="max-w-7xl mx-auto space-y-8">
+                {/* Header Section */}
+                <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                    <div>
+                        <h1 className="text-3xl font-black text-slate-900 tracking-tight">Medical Records</h1>
+                        <p className="text-slate-500 mt-1 font-medium">Manage and monitor your clinical history in one place.</p>
+                    </div>
+                    <div className="flex gap-3">
+                        <button className="flex items-center gap-2 px-4 py-2 bg-white border border-slate-200 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-50 transition-all shadow-sm">
+                            <Download size={18} />
+                            Export Data
+                        </button>
+                        <button className="flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-xl text-sm font-bold hover:bg-blue-700 transition-all shadow-lg shadow-blue-100">
+                            Upload Record
+                        </button>
+                    </div>
+                </div>
 
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-                {/* Vital Tracker */}
-                <div className="bg-white p-6 rounded-lg shadow-sm border">
-                    <h2 className="text-lg font-semibold text-slate-800 mb-4">Vitals Tracker</h2>
-                    <div className="space-y-6">
-                        <div>
-                            <div className="flex justify-between mb-1">
-                                <span className="text-sm font-medium text-slate-700">Blood Pressure</span>
-                                <span className="text-sm text-green-600 font-medium">120/80 - Normal</span>
-                            </div>
-                            <div className="w-full bg-slate-200 rounded-full h-2">
-                                <div className="bg-green-500 h-2 rounded-full" style={{ width: '50%' }}></div>
-                            </div>
+                {/* Top Grid: Vitals and Score */}
+                <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                    <div className="lg:col-span-2 space-y-8">
+                        {/* Vitals Grid */}
+                        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
+                            {patient.vitals.slice(0, 3).map((vital, idx) => (
+                                <VitalCard key={idx} vital={vital} />
+                            ))}
                         </div>
 
-                        <div>
-                            <div className="flex justify-between mb-1">
-                                <span className="text-sm font-medium text-slate-700">Heart Rate</span>
-                                <span className="text-sm text-blue-600 font-medium">72 BPM</span>
-                            </div>
-                            <div className="w-full bg-slate-200 rounded-full h-2">
-                                <div className="bg-blue-500 h-2 rounded-full" style={{ width: '40%' }}></div>
-                            </div>
+                        {/* AI Insights and Health Score Combined row on lg */}
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            <HealthScore score={patient.healthScore} />
+                            <AIInsights insights={patient.insights} />
                         </div>
+                    </div>
 
-                        <div>
-                            <div className="flex justify-between mb-1">
-                                <span className="text-sm font-medium text-slate-700">Weight</span>
-                                <span className="text-sm text-slate-600 font-medium">165 lbs</span>
+                    <div className="lg:col-span-1">
+                        {/* Recent Records Sidebar */}
+                        <div className="bg-white p-6 rounded-2xl border border-slate-100 shadow-sm h-full">
+                            <div className="flex items-center justify-between mb-6">
+                                <h2 className="text-lg font-bold text-slate-800">Recent Activity</h2>
+                                <button className="text-blue-600 text-sm font-bold hover:underline">View All</button>
                             </div>
-                            <div className="w-full bg-slate-200 rounded-full h-2">
-                                <div className="bg-indigo-400 h-2 rounded-full" style={{ width: '60%' }}></div>
+
+                            <div className="space-y-6 relative before:absolute before:inset-0 before:left-4 before:my-2 before:w-0.5 before:bg-slate-100">
+                                {patient.recentRecords.map((record, idx) => (
+                                    <div key={record.id} className="relative pl-10 group">
+                                        <div className="absolute left-2.5 -top-0.5 w-3.5 h-3.5 rounded-full border-2 border-white bg-blue-500 z-10 group-hover:scale-125 transition-transform" />
+                                        <div className="p-4 rounded-xl border border-slate-50 bg-slate-50/50 group-hover:bg-white group-hover:border-blue-100 group-hover:shadow-md transition-all cursor-pointer">
+                                            <div className="flex justify-between items-start mb-2">
+                                                <h3 className="font-bold text-slate-900 text-sm">{record.type}</h3>
+                                                <span className="text-[10px] font-bold text-blue-600 bg-blue-50 px-2 py-0.5 rounded-full uppercase">{record.status}</span>
+                                            </div>
+                                            <p className="text-xs text-slate-500 mb-3">{record.institution}</p>
+                                            <div className="flex items-center gap-2 text-[11px] font-semibold text-slate-400">
+                                                <Calendar size={12} />
+                                                {record.date}
+                                                <span className="w-1 h-1 rounded-full bg-slate-300" />
+                                                {record.doctor}
+                                            </div>
+                                        </div>
+                                    </div>
+                                ))}
                             </div>
                         </div>
                     </div>
                 </div>
 
-                {/* Lab Reports */}
-                <div className="bg-white p-6 rounded-lg shadow-sm border">
-                    <h2 className="text-lg font-semibold text-slate-800 mb-4">Downloadable Reports</h2>
-                    <div className="space-y-3">
-                        {REPORTS.map(r => (
-                            <div key={r.id} className="flex justify-between items-center p-3 hover:bg-slate-50 border rounded-md transition-colors">
-                                <div>
-                                    <div className="font-medium text-slate-800">{r.type}</div>
-                                    <div className="text-xs text-slate-500">{r.date} • {r.doctor}</div>
+                {/* Detailed Records Table/List */}
+                <div className="bg-white rounded-2xl border border-slate-100 shadow-sm overflow-hidden">
+                    <div className="p-6 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                        <h2 className="text-xl font-bold text-slate-800 tracking-tight">Clinical Documentation</h2>
+                        <div className="flex gap-4">
+                            <div className="relative">
+                                <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400">
+                                    <Search size={16} />
                                 </div>
-                                <button className="text-blue-600 hover:bg-blue-50 p-2 rounded-md">
-                                    <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
-                                </button>
+                                <input
+                                    type="text"
+                                    placeholder="Search records..."
+                                    className="pl-10 pr-4 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all w-full sm:w-64"
+                                />
                             </div>
-                        ))}
+                            <button className="p-2 border border-slate-200 rounded-xl hover:bg-slate-50 transition-colors text-slate-600">
+                                <Filter size={20} />
+                            </button>
+                        </div>
+                    </div>
+
+                    <div className="overflow-x-auto">
+                        <table className="w-full text-left border-collapse">
+                            <thead>
+                                <tr className="bg-slate-50/50">
+                                    <th className="px-6 py-4 text-xs font-bold text-slate-500 uppercase tracking-wider">Document Name</th>
+                                    <th className="px-6 py-4 text-xs font-bold text-slate-500 uppercase tracking-wider">Type</th>
+                                    <th className="px-6 py-4 text-xs font-bold text-slate-500 uppercase tracking-wider">Date</th>
+                                    <th className="px-6 py-4 text-xs font-bold text-slate-500 uppercase tracking-wider">Doctor</th>
+                                    <th className="px-6 py-4 text-xs font-bold text-slate-500 uppercase tracking-wider text-right">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody className="divide-y divide-slate-100">
+                                {patient.recentRecords.map((record) => (
+                                    <tr key={record.id} className="hover:bg-slate-50/80 transition-colors group">
+                                        <td className="px-6 py-4">
+                                            <div className="flex items-center gap-3">
+                                                <div className="bg-blue-100/50 p-2 rounded-lg text-blue-600">
+                                                    <FileText size={18} />
+                                                </div>
+                                                <div>
+                                                    <div className="text-sm font-bold text-slate-900">{record.type} Report</div>
+                                                    <div className="text-xs text-slate-500">ID: {record.id}</div>
+                                                </div>
+                                            </div>
+                                        </td>
+                                        <td className="px-6 py-4">
+                                            <span className="text-xs font-medium text-slate-600 bg-slate-100 px-2.5 py-1 rounded-md">{record.type}</span>
+                                        </td>
+                                        <td className="px-6 py-4 text-sm text-slate-600 font-medium">{record.date}</td>
+                                        <td className="px-6 py-4 text-sm text-slate-600 font-medium">{record.doctor}</td>
+                                        <td className="px-6 py-4 text-right">
+                                            <div className="flex justify-end gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
+                                                <button className="p-2 text-slate-400 hover:text-blue-600 hover:bg-blue-50 rounded-lg transition-all">
+                                                    <Download size={18} />
+                                                </button>
+                                                <button className="p-2 text-slate-400 hover:text-blue-600 hover:bg-blue-50 rounded-lg transition-all">
+                                                    <ArrowUpRight size={18} />
+                                                </button>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                ))}
+                            </tbody>
+                        </table>
                     </div>
                 </div>
             </div>
         </div>
     );
 }
+
