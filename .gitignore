@@ -41,3 +41,38 @@ yarn-error.log*
 next-env.d.ts
 
 /Sample_design
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+env/
+venv/
+ENV/
+.venv
+
+# Environment
+.env
+*.env
+
+# Logs
+*.log
+
+# OS
+Thumbs.db
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Documentation (auto-generated)
+docs/*.md
+
+# Backend specific
+backend/__pycache__/
+backend/.env
+backend/*.log
