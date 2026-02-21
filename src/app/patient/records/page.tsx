@@ -41,7 +41,15 @@ export default function PatientRecords() {
   const [toastMsg, setToastMsg] = useState<string | null>(null);
   const [uploading, setUploading] = useState(false);
   const [uploadedRecords, setUploadedRecords] = useState<
-    { id: string; type: string; date: string; doctor: string; institution: string; status: string; downloadUrl?: string }[]
+    {
+      id: string;
+      type: string;
+      date: string;
+      doctor: string;
+      institution: string;
+      status: string;
+      downloadUrl?: string;
+    }[]
   >([]);
 
   const showToast = (msg: string) => {
@@ -70,7 +78,10 @@ export default function PatientRecords() {
     );
   }
 
-  const filteredRecords = [...uploadedRecords, ...(patient.recentRecords || [])].filter((r) => {
+  const filteredRecords = [
+    ...uploadedRecords,
+    ...(patient.recentRecords || []),
+  ].filter((r) => {
     const matchesSearch =
       !searchQuery ||
       r.type.toLowerCase().includes(searchQuery.toLowerCase()) ||
@@ -114,7 +125,11 @@ export default function PatientRecords() {
       const newRecord = {
         id: `UP-${Date.now()}`,
         type: file.name.replace(/\.[^/.]+$/, ""),
-        date: new Date().toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" }),
+        date: new Date().toLocaleDateString("en-US", {
+          month: "short",
+          day: "numeric",
+          year: "numeric",
+        }),
         doctor: "Self Upload",
         institution: "Uploaded Document",
         status: "Uploaded",
@@ -122,14 +137,19 @@ export default function PatientRecords() {
       };
 
       setUploadedRecords((prev) => [newRecord, ...prev]);
-      if (user) logDocumentUpload(user.uid, patient?.name || "Patient", file.name);
+      if (user)
+        logDocumentUpload(user.uid, patient?.name || "Patient", file.name);
       showToast(`"${file.name}" uploaded to Firebase Storage successfully.`);
     } catch (err) {
       console.error("Upload failed:", err);
       const newRecord = {
         id: `UP-${Date.now()}`,
         type: file.name.replace(/\.[^/.]+$/, ""),
-        date: new Date().toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" }),
+        date: new Date().toLocaleDateString("en-US", {
+          month: "short",
+          day: "numeric",
+          year: "numeric",
+        }),
         doctor: "Self Upload",
         institution: "Uploaded Document",
         status: "Uploaded",
@@ -175,7 +195,11 @@ export default function PatientRecords() {
               disabled={uploading}
               className="flex items-center gap-2 px-4 py-2 bg-teal-600 text-white rounded-xl text-sm font-bold hover:bg-teal-700 transition-all shadow-lg shadow-teal-100 disabled:opacity-50"
             >
-              {uploading ? <Loader2 size={18} className="animate-spin" /> : <Upload size={18} />}
+              {uploading ? (
+                <Loader2 size={18} className="animate-spin" />
+              ) : (
+                <Upload size={18} />
+              )}
               {uploading ? "Uploading..." : "Upload Record"}
             </button>
             <input

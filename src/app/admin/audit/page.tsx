@@ -16,10 +16,21 @@ import {
   Search,
 } from "lucide-react";
 
-const SEVERITY_CONFIG: Record<AuditSeverity, { label: string; cls: string; icon: typeof Info }> = {
+const SEVERITY_CONFIG: Record<
+  AuditSeverity,
+  { label: string; cls: string; icon: typeof Info }
+> = {
   info: { label: "Info", cls: "bg-blue-100 text-blue-700", icon: Info },
-  success: { label: "Success", cls: "bg-green-100 text-green-700", icon: CheckCircle2 },
-  warning: { label: "Warning", cls: "bg-amber-100 text-amber-700", icon: AlertTriangle },
+  success: {
+    label: "Success",
+    cls: "bg-green-100 text-green-700",
+    icon: CheckCircle2,
+  },
+  warning: {
+    label: "Warning",
+    cls: "bg-amber-100 text-amber-700",
+    icon: AlertTriangle,
+  },
   critical: { label: "Critical", cls: "bg-red-100 text-red-700", icon: Shield },
 };
 
@@ -62,7 +73,7 @@ export default function AdminAudit() {
       (log) =>
         log.event.toLowerCase().includes(q) ||
         log.userName.toLowerCase().includes(q) ||
-        (log.details && log.details.toLowerCase().includes(q))
+        (log.details && log.details.toLowerCase().includes(q)),
     );
   }, [logs, searchQuery]);
 
@@ -84,7 +95,15 @@ export default function AdminAudit() {
   };
 
   const handleExportCSV = () => {
-    const headers = ["Timestamp", "User", "Role", "Event", "Details", "Category", "Severity"];
+    const headers = [
+      "Timestamp",
+      "User",
+      "Role",
+      "Event",
+      "Details",
+      "Category",
+      "Severity",
+    ];
     const rows = filteredLogs.map((log) => [
       formatTimestamp(log.timestamp),
       log.userName,
@@ -95,7 +114,9 @@ export default function AdminAudit() {
       log.severity,
     ]);
     const csvContent = [headers, ...rows]
-      .map((row) => row.map((cell) => `"${String(cell).replace(/"/g, '""')}"`).join(","))
+      .map((row) =>
+        row.map((cell) => `"${String(cell).replace(/"/g, '""')}"`).join(","),
+      )
       .join("\n");
 
     const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
@@ -110,7 +131,9 @@ export default function AdminAudit() {
   // Stats summary
   const stats = useMemo(() => {
     const total = logs.length;
-    const warnings = logs.filter((l) => l.severity === "warning" || l.severity === "critical").length;
+    const warnings = logs.filter(
+      (l) => l.severity === "warning" || l.severity === "critical",
+    ).length;
     const authEvents = logs.filter((l) => l.category === "auth").length;
     const today = new Date().toDateString();
     const todayCount = logs.filter((l) => {
@@ -130,7 +153,8 @@ export default function AdminAudit() {
               Compliance & Audit <span className="text-indigo-600">Logs</span>
             </h1>
             <p className="text-slate-500 font-medium mt-1">
-              Real-time audit trail from Firestore &bull; HIPAA-compliant event tracking
+              Real-time audit trail from Firestore &bull; HIPAA-compliant event
+              tracking
             </p>
           </div>
           <button
@@ -146,27 +170,46 @@ export default function AdminAudit() {
         {/* Stats Row */}
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
           <div className="bg-white p-4 rounded-2xl border border-slate-100 shadow-sm">
-            <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Total Logs</p>
-            <p className="text-2xl font-black text-slate-900 mt-1">{stats.total}</p>
+            <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest">
+              Total Logs
+            </p>
+            <p className="text-2xl font-black text-slate-900 mt-1">
+              {stats.total}
+            </p>
           </div>
           <div className="bg-white p-4 rounded-2xl border border-slate-100 shadow-sm">
-            <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Today</p>
-            <p className="text-2xl font-black text-blue-600 mt-1">{stats.todayCount}</p>
+            <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest">
+              Today
+            </p>
+            <p className="text-2xl font-black text-blue-600 mt-1">
+              {stats.todayCount}
+            </p>
           </div>
           <div className="bg-white p-4 rounded-2xl border border-slate-100 shadow-sm">
-            <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Auth Events</p>
-            <p className="text-2xl font-black text-indigo-600 mt-1">{stats.authEvents}</p>
+            <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest">
+              Auth Events
+            </p>
+            <p className="text-2xl font-black text-indigo-600 mt-1">
+              {stats.authEvents}
+            </p>
           </div>
           <div className="bg-white p-4 rounded-2xl border border-slate-100 shadow-sm">
-            <p className="text-[10px] font-black text-amber-600 uppercase tracking-widest">Warnings</p>
-            <p className="text-2xl font-black text-amber-600 mt-1">{stats.warnings}</p>
+            <p className="text-[10px] font-black text-amber-600 uppercase tracking-widest">
+              Warnings
+            </p>
+            <p className="text-2xl font-black text-amber-600 mt-1">
+              {stats.warnings}
+            </p>
           </div>
         </div>
 
         {/* Filters */}
         <div className="flex flex-col sm:flex-row gap-4">
           <div className="relative flex-1">
-            <Search size={16} className="absolute left-3.5 top-3.5 text-slate-400" />
+            <Search
+              size={16}
+              className="absolute left-3.5 top-3.5 text-slate-400"
+            />
             <input
               type="text"
               placeholder="Search events, users, details..."
@@ -181,7 +224,9 @@ export default function AdminAudit() {
             className="px-4 py-3 border border-slate-200 rounded-2xl text-sm bg-white focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 outline-none font-medium"
           >
             {CATEGORY_OPTIONS.map((opt) => (
-              <option key={opt.value} value={opt.value}>{opt.label}</option>
+              <option key={opt.value} value={opt.value}>
+                {opt.label}
+              </option>
             ))}
           </select>
           <select
@@ -190,7 +235,9 @@ export default function AdminAudit() {
             className="px-4 py-3 border border-slate-200 rounded-2xl text-sm bg-white focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 outline-none font-medium"
           >
             {SEVERITY_OPTIONS.map((opt) => (
-              <option key={opt.value} value={opt.value}>{opt.label}</option>
+              <option key={opt.value} value={opt.value}>
+                {opt.label}
+              </option>
             ))}
           </select>
         </div>
@@ -199,7 +246,9 @@ export default function AdminAudit() {
         {loading && (
           <div className="flex items-center justify-center py-16">
             <Loader2 className="w-8 h-8 text-blue-500 animate-spin" />
-            <span className="ml-3 text-slate-500 font-medium">Loading audit logs...</span>
+            <span className="ml-3 text-slate-500 font-medium">
+              Loading audit logs...
+            </span>
           </div>
         )}
 
@@ -214,7 +263,9 @@ export default function AdminAudit() {
         {!loading && !error && filteredLogs.length === 0 && (
           <div className="bg-white rounded-3xl border border-slate-100 shadow-sm p-12 text-center">
             <Shield size={48} className="text-slate-300 mx-auto mb-4" />
-            <h3 className="text-lg font-bold text-slate-700 mb-2">No Audit Logs Found</h3>
+            <h3 className="text-lg font-bold text-slate-700 mb-2">
+              No Audit Logs Found
+            </h3>
             <p className="text-slate-500 text-sm max-w-md mx-auto">
               {categoryFilter || severityFilter || searchQuery
                 ? "No logs match the current filters. Try adjusting your search."
@@ -230,20 +281,36 @@ export default function AdminAudit() {
               <table className="w-full text-left border-collapse whitespace-nowrap">
                 <thead>
                   <tr className="bg-slate-50 border-b border-slate-100">
-                    <th className="p-4 text-[10px] font-black text-slate-400 uppercase tracking-widest">Timestamp</th>
-                    <th className="p-4 text-[10px] font-black text-slate-400 uppercase tracking-widest">User</th>
-                    <th className="p-4 text-[10px] font-black text-slate-400 uppercase tracking-widest">Event</th>
-                    <th className="p-4 text-[10px] font-black text-slate-400 uppercase tracking-widest">Details</th>
-                    <th className="p-4 text-[10px] font-black text-slate-400 uppercase tracking-widest">Category</th>
-                    <th className="p-4 text-[10px] font-black text-slate-400 uppercase tracking-widest">Severity</th>
+                    <th className="p-4 text-[10px] font-black text-slate-400 uppercase tracking-widest">
+                      Timestamp
+                    </th>
+                    <th className="p-4 text-[10px] font-black text-slate-400 uppercase tracking-widest">
+                      User
+                    </th>
+                    <th className="p-4 text-[10px] font-black text-slate-400 uppercase tracking-widest">
+                      Event
+                    </th>
+                    <th className="p-4 text-[10px] font-black text-slate-400 uppercase tracking-widest">
+                      Details
+                    </th>
+                    <th className="p-4 text-[10px] font-black text-slate-400 uppercase tracking-widest">
+                      Category
+                    </th>
+                    <th className="p-4 text-[10px] font-black text-slate-400 uppercase tracking-widest">
+                      Severity
+                    </th>
                   </tr>
                 </thead>
                 <tbody className="text-sm divide-y divide-slate-50">
                   {filteredLogs.map((log) => {
-                    const sev = SEVERITY_CONFIG[log.severity] || SEVERITY_CONFIG.info;
+                    const sev =
+                      SEVERITY_CONFIG[log.severity] || SEVERITY_CONFIG.info;
                     const SevIcon = sev.icon;
                     return (
-                      <tr key={log.id} className="hover:bg-slate-50/50 transition-colors">
+                      <tr
+                        key={log.id}
+                        className="hover:bg-slate-50/50 transition-colors"
+                      >
                         <td className="p-4 text-xs text-slate-500 font-mono">
                           <div className="flex items-center gap-1.5">
                             <Clock size={12} className="text-slate-400" />
@@ -251,18 +318,28 @@ export default function AdminAudit() {
                           </div>
                         </td>
                         <td className="p-4">
-                          <div className="font-bold text-slate-800 text-sm">{log.userName}</div>
-                          <div className="text-[10px] text-slate-400 font-bold uppercase tracking-widest">{log.userRole}</div>
+                          <div className="font-bold text-slate-800 text-sm">
+                            {log.userName}
+                          </div>
+                          <div className="text-[10px] text-slate-400 font-bold uppercase tracking-widest">
+                            {log.userRole}
+                          </div>
                         </td>
-                        <td className="p-4 font-medium text-slate-700">{log.event}</td>
-                        <td className="p-4 text-xs text-slate-500 max-w-[200px] truncate">{log.details || "—"}</td>
+                        <td className="p-4 font-medium text-slate-700">
+                          {log.event}
+                        </td>
+                        <td className="p-4 text-xs text-slate-500 max-w-[200px] truncate">
+                          {log.details || "—"}
+                        </td>
                         <td className="p-4">
                           <span className="text-[10px] font-black px-2.5 py-1 rounded-full uppercase tracking-wider bg-slate-100 text-slate-600">
                             {log.category.replace("_", " ")}
                           </span>
                         </td>
                         <td className="p-4">
-                          <span className={`text-[10px] font-black px-2.5 py-1 rounded-full uppercase tracking-wider flex items-center gap-1 w-fit ${sev.cls}`}>
+                          <span
+                            className={`text-[10px] font-black px-2.5 py-1 rounded-full uppercase tracking-wider flex items-center gap-1 w-fit ${sev.cls}`}
+                          >
                             <SevIcon size={10} />
                             {sev.label}
                           </span>

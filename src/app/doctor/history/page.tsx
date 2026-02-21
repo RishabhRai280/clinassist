@@ -39,7 +39,7 @@ export default function DoctorHistory() {
     const q = query(
       collection(db, "consultations"),
       where("doctorId", "==", user.uid),
-      orderBy("createdAt", "desc")
+      orderBy("createdAt", "desc"),
     );
 
     const unsub = onSnapshot(
@@ -49,9 +49,13 @@ export default function DoctorHistory() {
           const data = d.data();
           return {
             id: d.id,
-            date: data.date || data.createdAt?.toDate?.()?.toISOString?.()?.split("T")[0] || "—",
+            date:
+              data.date ||
+              data.createdAt?.toDate?.()?.toISOString?.()?.split("T")[0] ||
+              "—",
             patientName: data.patientName || "Unknown",
-            reason: data.reason || data.transcript?.slice(0, 60) || "Consultation",
+            reason:
+              data.reason || data.transcript?.slice(0, 60) || "Consultation",
             icdCode: data.icdCode,
             icdDescription: data.icdDescription,
             type: data.type || "in-person",
@@ -65,7 +69,7 @@ export default function DoctorHistory() {
       (err) => {
         console.error("Error loading consultations:", err);
         setLoading(false);
-      }
+      },
     );
 
     return () => unsub();
@@ -105,7 +109,7 @@ export default function DoctorHistory() {
           user?.uid || "",
           userProfile?.name || "",
           "success",
-          `Synced consultation ${record.id} to FHIR (${data.resourcesCreated} resources)`
+          `Synced consultation ${record.id} to FHIR (${data.resourcesCreated} resources)`,
         );
       } else {
         setSyncError(data.error || "Sync failed");
@@ -113,7 +117,7 @@ export default function DoctorHistory() {
           user?.uid || "",
           userProfile?.name || "",
           "failure",
-          `FHIR sync failed for ${record.id}: ${data.error}`
+          `FHIR sync failed for ${record.id}: ${data.error}`,
         );
       }
     } catch (err: any) {
@@ -122,7 +126,7 @@ export default function DoctorHistory() {
         user?.uid || "",
         userProfile?.name || "",
         "failure",
-        `FHIR sync error for ${record.id}: ${err.message}`
+        `FHIR sync error for ${record.id}: ${err.message}`,
       );
     } finally {
       setSyncingId(null);

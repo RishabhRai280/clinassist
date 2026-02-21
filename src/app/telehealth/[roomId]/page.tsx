@@ -113,7 +113,14 @@ export default function TelehealthRoom() {
       recognitionRef.current.stop();
       setIsListening(false);
     }
-    if (user) logTelehealthSession(user.uid, userProfile?.name || "User", userProfile?.role || "patient", "Ended Call", roomId);
+    if (user)
+      logTelehealthSession(
+        user.uid,
+        userProfile?.name || "User",
+        userProfile?.role || "patient",
+        "Ended Call",
+        roomId,
+      );
     try {
       if (roomId) await deleteRoom(roomId);
     } catch (e) {
@@ -218,7 +225,13 @@ export default function TelehealthRoom() {
         createdAt: serverTimestamp(),
       });
       setSaveSuccess(true);
-      if (user) logConsultationSaved(user.uid, userProfile?.name || "Doctor", roomId, patientData?.patientName || "Unknown");
+      if (user)
+        logConsultationSaved(
+          user.uid,
+          userProfile?.name || "Doctor",
+          roomId,
+          patientData?.patientName || "Unknown",
+        );
       setTimeout(() => setSaveSuccess(false), 4000);
     } catch (err) {
       console.error("Failed to save consultation:", err);
@@ -265,7 +278,14 @@ export default function TelehealthRoom() {
             onClick={() => {
               setHasJoined(true);
               startCall();
-              if (user) logTelehealthSession(user.uid, userProfile?.name || "User", userProfile?.role || "patient", "Joined Call", roomId);
+              if (user)
+                logTelehealthSession(
+                  user.uid,
+                  userProfile?.name || "User",
+                  userProfile?.role || "patient",
+                  "Joined Call",
+                  roomId,
+                );
             }}
             className="w-full py-4 bg-blue-600 rounded-2xl font-bold text-lg text-white hover:bg-blue-700 transition-all shadow-lg shadow-blue-200"
           >

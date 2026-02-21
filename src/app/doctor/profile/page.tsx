@@ -72,19 +72,25 @@ export default function DoctorProfile() {
           user?.uid || "",
           userProfile?.name || "",
           "success",
-          "FHIR connection test succeeded"
+          "FHIR connection test succeeded",
         );
       } else {
-        setConnectionResult({ ok: false, message: data.error || "Connection failed" });
+        setConnectionResult({
+          ok: false,
+          message: data.error || "Connection failed",
+        });
         logEmrSync(
           user?.uid || "",
           userProfile?.name || "",
           "failure",
-          `FHIR connection test failed: ${data.error}`
+          `FHIR connection test failed: ${data.error}`,
         );
       }
     } catch (err: any) {
-      setConnectionResult({ ok: false, message: err.message || "Network error" });
+      setConnectionResult({
+        ok: false,
+        message: err.message || "Network error",
+      });
     } finally {
       setTesting(false);
     }
@@ -107,7 +113,7 @@ export default function DoctorProfile() {
         user.uid,
         userProfile?.name || "",
         "success",
-        "EMR credentials saved to Firestore"
+        "EMR credentials saved to Firestore",
       );
     } catch (err) {
       console.error("Error saving EMR config:", err);
@@ -161,7 +167,8 @@ export default function DoctorProfile() {
               EMR Integration Credentials
             </h2>
             <p className="text-sm text-slate-600 mt-1">
-              Configure your FHIR R4 server connection. Default: HAPI Public Test Server (no auth required).
+              Configure your FHIR R4 server connection. Default: HAPI Public
+              Test Server (no auth required).
             </p>
           </div>
           {loadedFromDb && (
@@ -203,7 +210,8 @@ export default function DoctorProfile() {
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
               <label className="block text-sm font-medium text-slate-700 mb-1">
-                Client ID <span className="text-slate-400">(optional for HAPI)</span>
+                Client ID{" "}
+                <span className="text-slate-400">(optional for HAPI)</span>
               </label>
               <input
                 type="text"
@@ -215,7 +223,8 @@ export default function DoctorProfile() {
             </div>
             <div>
               <label className="block text-sm font-medium text-slate-700 mb-1">
-                Client Secret <span className="text-slate-400">(optional for HAPI)</span>
+                Client Secret{" "}
+                <span className="text-slate-400">(optional for HAPI)</span>
               </label>
               <input
                 type="password"

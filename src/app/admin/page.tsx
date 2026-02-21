@@ -32,7 +32,9 @@ const SEVERITY_COLORS: Record<AuditSeverity, string> = {
 };
 
 export default function AdminDashboard() {
-  const { logs: recentLogs, loading: logsLoading } = useAuditLogs({ maxResults: 5 });
+  const { logs: recentLogs, loading: logsLoading } = useAuditLogs({
+    maxResults: 5,
+  });
 
   const STATS = [
     {
@@ -136,18 +138,30 @@ export default function AdminDashboard() {
               {logsLoading ? (
                 <div className="p-8 flex items-center justify-center">
                   <Loader2 size={20} className="text-blue-500 animate-spin" />
-                  <span className="ml-2 text-slate-500 text-sm">Loading audit trail...</span>
+                  <span className="ml-2 text-slate-500 text-sm">
+                    Loading audit trail...
+                  </span>
                 </div>
               ) : recentLogs.length === 0 ? (
                 <div className="p-8 text-center text-slate-400 text-sm">
-                  No audit events yet. Events appear as users interact with the system.
+                  No audit events yet. Events appear as users interact with the
+                  system.
                 </div>
               ) : (
                 recentLogs.map((log) => {
                   const SevIcon = SEVERITY_ICONS[log.severity] || Info;
-                  const sevColor = SEVERITY_COLORS[log.severity] || "bg-blue-50 text-blue-600";
+                  const sevColor =
+                    SEVERITY_COLORS[log.severity] || "bg-blue-50 text-blue-600";
                   const ts = log.timestamp?.toDate
-                    ? log.timestamp.toDate().toLocaleString("en-US", { month: "short", day: "2-digit", hour: "2-digit", minute: "2-digit", hour12: false })
+                    ? log.timestamp
+                        .toDate()
+                        .toLocaleString("en-US", {
+                          month: "short",
+                          day: "2-digit",
+                          hour: "2-digit",
+                          minute: "2-digit",
+                          hour12: false,
+                        })
                     : "—";
                   return (
                     <div
@@ -155,12 +169,18 @@ export default function AdminDashboard() {
                       className="p-5 flex items-center justify-between hover:bg-slate-50 transition-colors"
                     >
                       <div className="flex items-center gap-4">
-                        <div className={`w-10 h-10 rounded-xl flex items-center justify-center ${sevColor}`}>
+                        <div
+                          className={`w-10 h-10 rounded-xl flex items-center justify-center ${sevColor}`}
+                        >
                           <SevIcon size={18} />
                         </div>
                         <div>
-                          <p className="text-sm font-bold text-slate-800">{log.event}</p>
-                          <p className="text-xs text-slate-500 font-medium mt-0.5">{log.userName} &bull; {log.userRole}</p>
+                          <p className="text-sm font-bold text-slate-800">
+                            {log.event}
+                          </p>
+                          <p className="text-xs text-slate-500 font-medium mt-0.5">
+                            {log.userName} &bull; {log.userRole}
+                          </p>
                         </div>
                       </div>
                       <div className="flex items-center gap-2 text-xs text-slate-400 font-medium">

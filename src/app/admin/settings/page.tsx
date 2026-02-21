@@ -25,7 +25,7 @@ export default function AdminSettings() {
   const [icdEngine, setIcdEngine] = useState("Built-in ICD-10 Database");
   const [resendKey, setResendKey] = useState("");
   const [fhirServerUrl, setFhirServerUrl] = useState(
-    "https://hapi.fhir.org/baseR4"
+    "https://hapi.fhir.org/baseR4",
   );
   const [fhirEnabled, setFhirEnabled] = useState(true);
 
@@ -41,9 +41,7 @@ export default function AdminSettings() {
           setAiKey(d.aiKey || "");
           setIcdEngine(d.icdEngine || "Built-in ICD-10 Database");
           setResendKey(d.resendKey || "");
-          setFhirServerUrl(
-            d.fhirServerUrl || "https://hapi.fhir.org/baseR4"
-          );
+          setFhirServerUrl(d.fhirServerUrl || "https://hapi.fhir.org/baseR4");
           setFhirEnabled(d.fhirEnabled !== false);
         }
       } catch (e) {
@@ -75,7 +73,7 @@ export default function AdminSettings() {
       logAdminAction(
         user?.uid || "",
         userProfile?.name || "",
-        "Saved global integration settings"
+        "Saved global integration settings",
       );
     } catch (err) {
       console.error("Error saving settings:", err);
