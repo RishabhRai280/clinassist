@@ -7,7 +7,10 @@ import { motion } from "framer-motion";
 import { Loader2, Mail, Lock, ArrowRight, Shield } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
 import Image from "next/image";
-import { signInWithEmailAndPassword } from "firebase/auth";
+import {
+  signInWithEmailAndPassword,
+  sendPasswordResetEmail,
+} from "firebase/auth";
 import { doc, getDoc } from "firebase/firestore";
 import { auth, db } from "@/lib/firebase";
 
@@ -17,6 +20,7 @@ export default function Login() {
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
+  const [resetMsg, setResetMsg] = useState("");
   const { signInWithGoogle } = useAuth();
 
   const handleGoogleLogin = async () => {
@@ -182,6 +186,13 @@ export default function Login() {
             </div>
           )}
 
+          {resetMsg && (
+            <div className="bg-green-50 text-green-700 border border-green-200 rounded-lg p-3 text-sm mb-6 flex items-center gap-2">
+              <div className="w-1.5 h-1.5 rounded-full bg-green-600" />
+              {resetMsg}
+            </div>
+          )}
+
           <button
             onClick={handleGoogleLogin}
             disabled={loading}
@@ -228,7 +239,23 @@ export default function Login() {
                 </label>
                 <button
                   type="button"
-                  onClick={() => alert("Password reset sent")}
+                  onClick={async () => {
+                    if (!email) {
+                      setError(
+                        "Enter your email first, then click Forgot password.",
+                      );
+                      return;
+                    }
+                    try {
+                      await sendPasswordResetEmail(auth, email);
+                      setResetMsg(
+                        "Password reset link sent! Check your inbox.",
+                      );
+                      setError("");
+                    } catch (err: any) {
+                      setError(err.message || "Failed to send reset email.");
+                    }
+                  }}
                   className="text-xs font-semibold text-blue-600 hover:text-blue-800 transition-colors"
                 >
                   Forgot password?

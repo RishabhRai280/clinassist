@@ -24,6 +24,8 @@ export default function PatientAppointments() {
   const [localUpcoming, setLocalUpcoming] = useState<Appointment[]>([]);
   const [showBookForm, setShowBookForm] = useState(false);
   const [expandedSummary, setExpandedSummary] = useState<number | null>(null);
+  const [formError, setFormError] = useState("");
+  const [cancelApptId, setCancelApptId] = useState<number | null>(null);
 
   if (loading) {
     return (
@@ -50,9 +52,7 @@ export default function PatientAppointments() {
   const past = patient.pastAppointments || [];
 
   const handleCancel = (id: number) => {
-    if (confirm("Are you sure you want to cancel this appointment?")) {
-      setLocalUpcoming((prev) => prev.filter((a) => a.id !== id));
-    }
+    setCancelApptId(id);
   };
 
   const handleBook = (e: React.FormEvent) => {
@@ -65,9 +65,10 @@ export default function PatientAppointments() {
     const reason = (form.elements.namedItem("reason") as HTMLInputElement)
       .value;
     if (!doctor || !date || !time || !reason) {
-      alert("Please fill all fields.");
+      setFormError("Please fill all fields.");
       return;
     }
+    setFormError("");
     setLocalUpcoming((prev) => [
       ...prev,
       {
@@ -121,6 +122,11 @@ export default function PatientAppointments() {
             <h3 className="text-lg font-bold text-slate-900">
               New Appointment
             </h3>
+            {formError && (
+              <div className="bg-red-50 border border-red-200 text-red-700 text-sm font-medium px-4 py-2 rounded-xl">
+                {formError}
+              </div>
+            )}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <input
                 name="doctor"
@@ -301,6 +307,46 @@ export default function PatientAppointments() {
           </section>
         </div>
       </div>
+
+      {/* Cancel Confirmation Modal */}
+      {cancelApptId !== null && (
+        <div
+          className="fixed inset-0 bg-black/40 backdrop-blur-sm z-50 flex items-center justify-center"
+          onClick={() => setCancelApptId(null)}
+        >
+          <div
+            className="bg-white rounded-2xl p-8 w-full max-w-sm shadow-2xl"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <h3 className="text-xl font-bold text-slate-900 mb-2">
+              Cancel Appointment
+            </h3>
+            <p className="text-sm text-slate-500 mb-6">
+              Are you sure you want to cancel this appointment? This action
+              cannot be undone.
+            </p>
+            <div className="flex gap-3">
+              <button
+                onClick={() => {
+                  setLocalUpcoming((prev) =>
+                    prev.filter((a) => a.id !== cancelApptId),
+                  );
+                  setCancelApptId(null);
+                }}
+                className="flex-1 py-3 bg-red-600 text-white rounded-xl font-bold hover:bg-red-700 transition-colors"
+              >
+                Yes, Cancel
+              </button>
+              <button
+                onClick={() => setCancelApptId(null)}
+                className="px-6 py-3 bg-slate-100 text-slate-600 rounded-xl font-bold hover:bg-slate-200 transition-colors"
+              >
+                Go Back
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

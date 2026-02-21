@@ -53,6 +53,26 @@ export default function PatientCarePlan() {
     carePlan?.emergencyNote ||
     "If your fever exceeds 101°F, please contact our emergency triage line immediately.";
 
+  // Static Tailwind class map — dynamic interpolation (e.g. `text-${color}-600`) is not JIT-safe
+  const colorTextMap: Record<string, string> = {
+    blue: "text-blue-600",
+    green: "text-green-600",
+    amber: "text-amber-600",
+    red: "text-red-600",
+    indigo: "text-indigo-600",
+    emerald: "text-emerald-600",
+    purple: "text-purple-600",
+  };
+  const colorBgMap: Record<string, string> = {
+    blue: "bg-blue-500",
+    green: "bg-green-500",
+    amber: "bg-amber-500",
+    red: "bg-red-500",
+    indigo: "bg-indigo-500",
+    emerald: "bg-emerald-500",
+    purple: "bg-purple-500",
+  };
+
   return (
     <div className="p-4 sm:p-6 lg:p-8 bg-[#f8fafc] min-h-screen">
       <div className="max-w-5xl mx-auto space-y-8">
@@ -197,13 +217,15 @@ export default function PatientCarePlan() {
                   <div key={idx}>
                     <div className="flex justify-between text-xs font-bold uppercase tracking-widest text-slate-400 mb-2">
                       <span>{item.label}</span>
-                      <span className={`text-${item.color}-600`}>
+                      <span
+                        className={`${colorTextMap[item.color] || "text-blue-600"}`}
+                      >
                         {item.value}%
                       </span>
                     </div>
                     <div className="h-2 w-full bg-slate-100 rounded-full overflow-hidden">
                       <div
-                        className={`h-full bg-${item.color}-500 rounded-full`}
+                        className={`h-full ${colorBgMap[item.color] || "bg-blue-500"} rounded-full`}
                         style={{ width: `${item.value}%` }}
                       />
                     </div>

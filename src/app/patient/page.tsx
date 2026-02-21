@@ -12,6 +12,7 @@ import {
   ArrowUpRight,
   Clock,
   Star,
+  CheckCircle2,
 } from "lucide-react";
 import Link from "next/link";
 import { motion } from "framer-motion";
@@ -19,6 +20,7 @@ import { motion } from "framer-motion";
 export default function PatientDashboard() {
   const { patient, loading, error } = usePatientData();
   const [activeView, setActiveView] = useState<"today" | "history">("today");
+  const [toastMsg, setToastMsg] = useState<string | null>(null);
 
   if (loading) {
     return (
@@ -59,6 +61,13 @@ export default function PatientDashboard() {
 
   return (
     <div className="relative min-h-screen">
+      {/* Toast notification */}
+      {toastMsg && (
+        <div className="fixed top-6 right-6 z-[100] bg-slate-900 text-white text-sm font-bold px-5 py-3 rounded-2xl shadow-2xl flex items-center gap-3 animate-pulse max-w-sm">
+          <CheckCircle2 size={18} className="text-emerald-400 shrink-0" />
+          {toastMsg}
+        </div>
+      )}
       <div className="absolute top-[-10%] right-[-5%] w-[500px] h-[500px] bg-emerald-500/10 rounded-full blur-[120px] pointer-events-none" />
       <div className="absolute top-[20%] left-[-10%] w-[400px] h-[400px] bg-blue-500/10 rounded-full blur-[120px] pointer-events-none" />
 
@@ -271,11 +280,12 @@ export default function PatientDashboard() {
                   to your health coordinator.
                 </p>
                 <button
-                  onClick={() =>
-                    alert(
+                  onClick={() => {
+                    setToastMsg(
                       "Secure chat feature coming soon. Your messages will be end-to-end encrypted.",
-                    )
-                  }
+                    );
+                    setTimeout(() => setToastMsg(null), 4000);
+                  }}
                   className="w-full py-3 bg-white text-slate-900 rounded-xl text-sm font-bold hover:bg-slate-50 transition-colors shadow-sm"
                 >
                   Start Secure Chat

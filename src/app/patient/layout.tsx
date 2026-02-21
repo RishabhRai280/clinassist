@@ -8,6 +8,7 @@ import {
   TrendingUp,
   FileText,
   Pill,
+  UserCircle,
 } from "lucide-react";
 import DashboardLayoutWrapper from "@/components/layout/DashboardLayoutWrapper";
 import { useAuth } from "@/context/AuthContext";
@@ -49,6 +50,11 @@ const patientSidebarItems = [
     label: "Care Plans",
     href: "/patient/care-plan",
     icon: <HeartPulse className="w-5 h-5" />,
+  },
+  {
+    label: "Profile Settings",
+    href: "/patient/profile",
+    icon: <UserCircle className="w-5 h-5" />,
   },
 ];
 

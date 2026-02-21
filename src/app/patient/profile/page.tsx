@@ -26,6 +26,7 @@ export default function PatientProfile() {
   const [activeTab, setActiveTab] = useState(0);
   const [saved, setSaved] = useState(false);
   const [saving, setSaving] = useState(false);
+  const [saveError, setSaveError] = useState("");
   const [avatarPreview, setAvatarPreview] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
@@ -47,6 +48,7 @@ export default function PatientProfile() {
   const handleSave = async () => {
     if (!user) return;
     setSaving(true);
+    setSaveError("");
     try {
       const docRef = doc(db, "users", user.uid);
       await updateDoc(docRef, {
@@ -59,7 +61,7 @@ export default function PatientProfile() {
       setTimeout(() => setSaved(false), 3000);
     } catch (err) {
       console.error("Failed to save profile:", err);
-      alert("Failed to save profile. Please try again.");
+      setSaveError("Failed to save profile. Please try again.");
     } finally {
       setSaving(false);
     }
@@ -317,6 +319,11 @@ export default function PatientProfile() {
             {saved && (
               <div className="bg-green-50 border border-green-200 text-green-700 px-4 py-3 rounded-2xl text-sm font-bold">
                 ✓ Profile changes saved successfully.
+              </div>
+            )}
+            {saveError && (
+              <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-2xl text-sm font-bold">
+                {saveError}
               </div>
             )}
             <div className="flex gap-4">

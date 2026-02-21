@@ -228,7 +228,8 @@ export function useDoctorPrescriptions(): UseDoctorPrescriptionsReturn {
   const sendReminder = useCallback((prescriptionId: string) => {
     // In production, this would call the API to send a reminder email
     console.log(`[CAVISTA] Sending reminder for prescription: ${prescriptionId}`);
-    alert(`Reminder sent for prescription ${prescriptionId}`);
+    // Returns the message so the calling component can display a toast
+    return `Reminder sent for prescription ${prescriptionId}`;
   }, []);
 
   return {

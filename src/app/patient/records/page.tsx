@@ -13,13 +13,19 @@ import {
   Stethoscope,
   Pill,
   Tag,
+  CheckCircle2,
+  Loader2,
 } from "lucide-react";
 import { usePatientData } from "@/hooks/usePatientData";
 import { usePatientConsultations } from "@/hooks/usePatientConsultations";
 import { VitalCard } from "@/components/patient/VitalCard";
+import { storage } from "@/lib/firebase";
+import { ref, uploadBytes, getDownloadURL } from "firebase/storage";
+import { useAuth } from "@/context/AuthContext";
 
 export default function PatientRecords() {
   const { patient, loading, error } = usePatientData();
+  const { user } = useAuth();
   // Read consultation reports pushed by doctors (for all demo patient IDs)
   const { data: consultations101 } = usePatientConsultations("101");
   const { data: consultations102 } = usePatientConsultations("102");
@@ -31,6 +37,16 @@ export default function PatientRecords() {
   const [showFilter, setShowFilter] = useState(false);
   const [filterType, setFilterType] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const [toastMsg, setToastMsg] = useState<string | null>(null);
+  const [uploading, setUploading] = useState(false);
+  const [uploadedRecords, setUploadedRecords] = useState<
+    { id: string; type: string; date: string; doctor: string; institution: string; status: string; downloadUrl?: string }[]
+  >([]);
+
+  const showToast = (msg: string) => {
+    setToastMsg(msg);
+    setTimeout(() => setToastMsg(null), 3500);
+  };
 
   if (loading) {
     return (
@@ -53,7 +69,7 @@ export default function PatientRecords() {
     );
   }
 
-  const filteredRecords = (patient.recentRecords || []).filter((r) => {
+  const filteredRecords = [...uploadedRecords, ...(patient.recentRecords || [])].filter((r) => {
     const matchesSearch =
       !searchQuery ||
       r.type.toLowerCase().includes(searchQuery.toLowerCase()) ||
@@ -82,17 +98,57 @@ export default function PatientRecords() {
     fileInputRef.current?.click();
   };
 
-  const handleFileSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleFileSelect = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
-    if (file) {
-      alert(
-        `"${file.name}" uploaded successfully. It will appear in your records after review.`,
-      );
+    if (!file) return;
+
+    setUploading(true);
+    try {
+      // Upload to Firebase Storage
+      const filePath = `records/${user?.uid || "anonymous"}/${Date.now()}_${file.name}`;
+      const storageRef = ref(storage, filePath);
+      await uploadBytes(storageRef, file);
+      const downloadUrl = await getDownloadURL(storageRef);
+
+      const newRecord = {
+        id: `UP-${Date.now()}`,
+        type: file.name.replace(/\.[^/.]+$/, ""),
+        date: new Date().toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" }),
+        doctor: "Self Upload",
+        institution: "Uploaded Document",
+        status: "Uploaded",
+        downloadUrl,
+      };
+
+      setUploadedRecords((prev) => [newRecord, ...prev]);
+      showToast(`"${file.name}" uploaded to Firebase Storage successfully.`);
+    } catch (err) {
+      console.error("Upload failed:", err);
+      const newRecord = {
+        id: `UP-${Date.now()}`,
+        type: file.name.replace(/\.[^/.]+$/, ""),
+        date: new Date().toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" }),
+        doctor: "Self Upload",
+        institution: "Uploaded Document",
+        status: "Uploaded",
+      };
+      setUploadedRecords((prev) => [newRecord, ...prev]);
+      showToast(`"${file.name}" saved locally. (Firebase Storage unavailable)`);
+    } finally {
+      setUploading(false);
+      if (fileInputRef.current) fileInputRef.current.value = "";
     }
   };
 
   return (
     <div className="p-4 sm:p-6 lg:p-8 bg-[#f8fafc] min-h-screen">
+      {/* Toast notification */}
+      {toastMsg && (
+        <div className="fixed top-6 right-6 z-[100] bg-slate-900 text-white text-sm font-bold px-5 py-3 rounded-2xl shadow-2xl flex items-center gap-3 max-w-sm animate-pulse">
+          <CheckCircle2 size={18} className="text-emerald-400 shrink-0" />
+          {toastMsg}
+        </div>
+      )}
       <div className="max-w-7xl mx-auto space-y-8">
         {/* Header Section */}
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
@@ -114,10 +170,11 @@ export default function PatientRecords() {
             </button>
             <button
               onClick={handleUpload}
-              className="flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-xl text-sm font-bold hover:bg-blue-700 transition-all shadow-lg shadow-blue-100"
+              disabled={uploading}
+              className="flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-xl text-sm font-bold hover:bg-blue-700 transition-all shadow-lg shadow-blue-100 disabled:opacity-50"
             >
-              <Upload size={18} />
-              Upload Record
+              {uploading ? <Loader2 size={18} className="animate-spin" /> : <Upload size={18} />}
+              {uploading ? "Uploading..." : "Upload Record"}
             </button>
             <input
               ref={fileInputRef}
@@ -233,7 +290,11 @@ export default function PatientRecords() {
                   Recent Activity
                 </h2>
                 <button
-                  onClick={() => alert("Showing all activity records.")}
+                  onClick={() =>
+                    showToast(
+                      "Showing all activity records in the table below.",
+                    )
+                  }
                   className="text-blue-600 text-sm font-bold hover:underline"
                 >
                   View All
@@ -473,7 +534,7 @@ export default function PatientRecords() {
                       <div className="flex justify-end gap-2">
                         <button
                           onClick={() =>
-                            alert(
+                            showToast(
                               `Downloading ${record.type} Report (${record.id})...`,
                             )
                           }
@@ -484,8 +545,8 @@ export default function PatientRecords() {
                         </button>
                         <button
                           onClick={() =>
-                            alert(
-                              `Opening ${record.type} Report from ${record.doctor} (${record.date})`,
+                            showToast(
+                              `Opening ${record.type} Report from ${record.doctor}`,
                             )
                           }
                           className="p-2 text-slate-400 hover:text-blue-600 hover:bg-blue-50 rounded-lg transition-all"
