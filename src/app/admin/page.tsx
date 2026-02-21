@@ -13,7 +13,7 @@ export default function AdminDashboard() {
     ];
 
     const RECENT_LOGS = [
-        { id: 'LOG-001', time: '2023-11-20 14:32:01', user: 'Dr. John Smith', event: 'Accessed Patient Record (ID: 101)', status: 'Success' },
+        { id: 'LOG-001', time: '2023-11-20 14:32:01', user: 'Dr. Sakshi Deshmukh', event: 'Accessed Patient Record (ID: 101)', status: 'Success' },
         { id: 'LOG-002', time: '2023-11-20 14:15:22', user: 'System (Suki AI)', event: 'Generated Treatment Plan (ID: T-001)', status: 'Success' },
         { id: 'LOG-003', time: '2023-11-20 13:58:10', user: 'Admin User', event: 'Approved Doctor Registration (DR-002)', status: 'Success' },
     ];

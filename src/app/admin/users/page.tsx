@@ -12,10 +12,11 @@ interface User {
 
 export default function AdminUsers() {
     const [users, setUsers] = useState<User[]>([
-        { id: 'DR-001', name: 'Dr. John Smith', role: 'Doctor', special: 'General Practice', status: 'Active' },
-        { id: 'DR-002', name: 'Dr. Sarah Connor', role: 'Doctor', special: 'Neurology', status: 'Pending Approval' },
-        { id: 'PT-101', name: 'Alice Walker', role: 'Patient', special: '-', status: 'Active' },
+        { id: 'DR-001', name: 'Dr. Sakshi Deshmukh', role: 'Doctor', special: 'General Practice', status: 'Active' },
+        { id: 'DR-002', name: 'Dr. Rishabh Rai', role: 'Doctor', special: 'Neurology', status: 'Pending Approval' },
+        { id: 'PT-101', name: 'Ranjeet Choudhary', role: 'Patient', special: '-', status: 'Active' },
     ]);
+
     const [showAddForm, setShowAddForm] = useState(false);
     const [editingId, setEditingId] = useState<string | null>(null);
     const [editName, setEditName] = useState('');

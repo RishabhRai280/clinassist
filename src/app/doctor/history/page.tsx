@@ -3,10 +3,11 @@ import { useState } from 'react';
 
 export default function DoctorHistory() {
     const [history, setHistory] = useState([
-        { id: 'T-001', date: '2023-11-20', patient: 'Clara Oswald', condition: 'Anxiety Assessment', status: 'Pending Sync' },
-        { id: 'T-002', date: '2023-11-19', patient: 'Bob Chen', condition: 'Asthma Follow-up', status: 'Synced' },
-        { id: 'T-003', date: '2023-11-18', patient: 'Alice Walker', condition: 'Routine Checkup', status: 'Synced' },
+        { id: 'T-001', date: '2023-11-20', patient: 'Rishabh Rai', condition: 'Anxiety Assessment', status: 'Pending Sync' },
+        { id: 'T-002', date: '2023-11-19', patient: 'Pratik Bhopi', condition: 'Asthma Follow-up', status: 'Synced' },
+        { id: 'T-003', date: '2023-11-18', patient: 'Sakshi Deshmukh', condition: 'Routine Checkup', status: 'Synced' },
     ]);
+
 
     const handleSync = (id: string) => {
         setHistory(prev => prev.map(item =>

@@ -31,11 +31,11 @@ export default function DoctorProfile() {
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <div>
                         <label className="block text-sm font-medium text-slate-700 mb-1">Full Name</label>
-                        <input type="text" defaultValue="Dr. John Smith" className="w-full border-slate-300 rounded-md shadow-sm border p-2 bg-slate-50 text-slate-600" disabled />
+                        <input type="text" defaultValue="Dr. Sakshi Deshmukh" className="w-full border-slate-300 rounded-md shadow-sm border p-2 bg-slate-50 text-slate-600" disabled />
                     </div>
                     <div>
                         <label className="block text-sm font-medium text-slate-700 mb-1">Specialty</label>
-                        <input type="text" defaultValue="General Practice" className="w-full border-slate-300 rounded-md shadow-sm border p-2 bg-slate-50 text-slate-600" disabled />
+                        <input type="text" defaultValue="Cardiologist" className="w-full border-slate-300 rounded-md shadow-sm border p-2 bg-slate-50 text-slate-600" disabled />
                     </div>
                 </div>
             </div>
