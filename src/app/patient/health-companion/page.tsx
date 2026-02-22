@@ -71,18 +71,27 @@ export default function HealthCompanionPage() {
     }
   };
 
-  const handleSend = async () => {
-    if (!input.trim() || isLoading) return;
+  const handleQuickAction = (prompt: string) => {
+    setInput(prompt);
+    // Auto-send if it's a specific request
+    setTimeout(() => {
+      handleSend(prompt);
+    }, 100);
+  };
+
+  const handleSend = async (overrideInput?: string) => {
+    const messageText = overrideInput || input;
+    if (!messageText.trim() || isLoading) return;
 
     const userMessage: Message = {
       id: Date.now().toString(),
       role: 'user',
-      content: input,
+      content: messageText,
       timestamp: new Date()
     };
 
     setMessages((prev: Message[]) => [...prev, userMessage]);
-    setInput('');
+    if (!overrideInput) setInput('');
     setIsLoading(true);
 
     try {
@@ -91,7 +100,7 @@ export default function HealthCompanionPage() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           patient_id: patient?.id || 'patient_123',
-          message: input
+          message: messageText
         })
       }).catch(() => null);
 
@@ -126,9 +135,9 @@ export default function HealthCompanionPage() {
   };
 
   const quickActions = [
-    { icon: <BookOpen size={16} />, label: 'Explain a term', prompt: 'Can you explain what hypertension means?' },
-    { icon: <Lightbulb size={16} />, label: 'Health tip', prompt: 'Give me a health tip for today' },
-    { icon: <Heart size={16} />, label: 'Medication help', prompt: 'How should I take my medications?' }
+    { icon: <BookOpen size={16} />, label: 'Explain a term', prompt: 'Choose a medical term you want me to explain, like "peripheral edema" or "hypertension".' },
+    { icon: <Lightbulb size={16} />, label: 'Get Health Tip', prompt: 'Give me a personalized health tip for today.' },
+    { icon: <Heart size={16} />, label: 'Medication Help', prompt: 'How can I stay consistent with my medications?' }
   ];
 
   return (
@@ -142,14 +151,33 @@ export default function HealthCompanionPage() {
 
         {/* Header Section - Modern Floated Style */}
         <div className="pt-10 md:pt-10 p-6 lg:px-10 bg-white/80 backdrop-blur-md border-b border-slate-200 shrink-0 z-20">
-          <div className="flex items-center gap-3">
-            <div className="w-12 h-12 bg-gradient-to-br from-emerald-500 to-emerald-600 rounded-2xl flex items-center justify-center shadow-lg shadow-emerald-500/30">
-              <Sparkles className="text-white" size={24} />
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-3">
+              <div className="w-12 h-12 bg-gradient-to-br from-emerald-500 to-emerald-600 rounded-2xl flex items-center justify-center shadow-lg shadow-emerald-500/30">
+                <Sparkles className="text-white" size={24} />
+              </div>
+              <div>
+                <h1 className="text-2xl font-black text-slate-900">Health Companion</h1>
+                <p className="text-sm text-slate-500 font-medium tracking-tight">Your personal clinical assistant</p>
+              </div>
             </div>
-            <div>
-              <h1 className="text-2xl font-black text-slate-900">Health Companion</h1>
-              <p className="text-sm text-slate-500 font-medium tracking-tight">Your personal clinical assistant</p>
-            </div>
+
+            {/* Daily Tip Widget - Sub-header */}
+            {dailyTip && (
+              <motion.div
+                initial={{ opacity: 0, x: 20 }}
+                animate={{ opacity: 1, x: 0 }}
+                className="hidden lg:flex items-center gap-3 bg-emerald-50 border border-emerald-100 p-3 rounded-2xl max-w-md shadow-sm"
+              >
+                <div className="w-10 h-10 bg-emerald-500/20 rounded-xl flex items-center justify-center shrink-0">
+                  <Lightbulb size={20} className="text-emerald-600" />
+                </div>
+                <div className="overflow-hidden">
+                  <p className="text-[10px] uppercase font-black text-emerald-600 tracking-wider">Health Tip of the Day</p>
+                  <p className="text-xs font-bold text-slate-700 truncate">{dailyTip}</p>
+                </div>
+              </motion.div>
+            )}
           </div>
         </div>
 
@@ -158,33 +186,54 @@ export default function HealthCompanionPage() {
           ref={messagesContainerRef}
           className="flex-1 overflow-y-auto p-6 space-y-4"
         >
-          {/* AI VIDEO CALL ENTRY POINT (Moved here to be scrollable) */}
-          <motion.div
-            initial={{ opacity: 0, scale: 0.95 }}
-            animate={{ opacity: 1, scale: 1 }}
-            className="mb-6 bg-gradient-to-r from-emerald-600 to-teal-700 p-6 rounded-3xl text-white shadow-xl shadow-emerald-500/20 relative overflow-hidden group border border-emerald-400/20"
-          >
-            <div className="absolute top-0 right-0 p-4 opacity-10 group-hover:rotate-12 transition-transform duration-700">
-              <Video size={80} />
-            </div>
-            <div className="relative z-10 flex flex-col sm:flex-row items-center justify-between gap-4">
-              <div className="flex items-center gap-4">
-                <div className="w-12 h-12 bg-white/20 rounded-xl flex items-center justify-center backdrop-blur-md border border-white/20">
-                  <Video size={24} className="text-white" />
-                </div>
-                <div>
-                  <h2 className="text-lg font-black tracking-tight uppercase">AI Video Call</h2>
-                  <p className="text-emerald-50/80 text-xs font-bold leading-tight uppercase tracking-wider">Start autonomous medical intake</p>
-                </div>
+          {/* AI VIDEO CALL & DAILY TIP COMBO */}
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
+            <motion.div
+              initial={{ opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              className="md:col-span-2 bg-gradient-to-r from-emerald-600 to-teal-700 p-6 rounded-3xl text-white shadow-xl shadow-emerald-500/20 relative overflow-hidden group border border-emerald-400/20"
+            >
+              <div className="absolute top-0 right-0 p-4 opacity-10 group-hover:rotate-12 transition-transform duration-700">
+                <Video size={80} />
               </div>
-              <Link
-                href={`/patient/teleconsultation/${patient?.id || 'qa8nYqfXbUdWfteq7qJxiljP4u72'}`}
-                className="px-6 py-3 bg-white text-emerald-800 rounded-xl font-black hover:bg-emerald-50 transition-all shadow-lg shadow-black/10 active:scale-95 flex items-center gap-2 whitespace-nowrap text-sm"
-              >
-                Start Now <ArrowUpRight size={16} />
-              </Link>
-            </div>
-          </motion.div>
+              <div className="relative z-10 flex flex-col sm:flex-row items-center justify-between h-full gap-4">
+                <div className="flex items-center gap-4">
+                  <div className="w-12 h-12 bg-white/20 rounded-xl flex items-center justify-center backdrop-blur-md border border-white/20">
+                    <Video size={24} className="text-white" />
+                  </div>
+                  <div>
+                    <h2 className="text-lg font-black tracking-tight uppercase">AI Video Call</h2>
+                    <p className="text-emerald-50/80 text-xs font-bold leading-tight uppercase tracking-wider">Start autonomous medical intake</p>
+                  </div>
+                </div>
+                <Link
+                  href={`/patient/teleconsultation/${patient?.id || 'qa8nYqfXbUdWfteq7qJxiljP4u72'}`}
+                  className="px-6 py-3 bg-white text-emerald-800 rounded-xl font-black hover:bg-emerald-50 transition-all shadow-lg shadow-black/10 active:scale-95 flex items-center gap-2 whitespace-nowrap text-sm"
+                >
+                  Start Now <ArrowUpRight size={16} />
+                </Link>
+              </div>
+            </motion.div>
+
+            {/* Mobile/Small Screen Tip */}
+            <motion.div
+              initial={{ opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 0.1 }}
+              className="bg-white border border-slate-200 p-6 rounded-3xl shadow-sm flex flex-col justify-between"
+            >
+              <div className="flex items-center gap-2 mb-3">
+                <div className="w-8 h-8 bg-emerald-100 rounded-lg flex items-center justify-center">
+                  <Lightbulb size={16} className="text-emerald-600" />
+                </div>
+                <h3 className="text-sm font-black text-slate-800 uppercase tracking-tight">Your Daily Tip</h3>
+              </div>
+              <p className="text-xs font-bold text-slate-600 italic leading-relaxed">
+                "{dailyTip || 'Fetching your personalized health tip...'}"
+              </p>
+            </motion.div>
+          </div>
+
           <AnimatePresence>
             {messages.map((message) => (
               <motion.div
@@ -233,7 +282,7 @@ export default function HealthCompanionPage() {
               {quickActions.map((action, idx) => (
                 <button
                   key={idx}
-                  onClick={() => setInput(action.prompt)}
+                  onClick={() => handleQuickAction(action.prompt)}
                   className="flex items-center gap-2 px-4 py-2.5 bg-slate-50 hover:bg-emerald-50 hover:text-emerald-700 hover:border-emerald-200 border border-slate-200 rounded-xl text-xs font-bold font-sans text-slate-600 transition-all whitespace-nowrap shadow-sm"
                 >
                   {action.icon}
@@ -254,7 +303,7 @@ export default function HealthCompanionPage() {
                 disabled={isLoading}
               />
               <button
-                onClick={handleSend}
+                onClick={() => handleSend()}
                 disabled={!input.trim() || isLoading}
                 className="px-6 py-4 bg-emerald-600 text-white rounded-2xl font-bold hover:bg-emerald-700 transition-all disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2 shadow-lg shadow-emerald-600/20 active:scale-95"
               >
