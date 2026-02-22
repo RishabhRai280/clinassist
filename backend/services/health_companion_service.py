@@ -1,4 +1,7 @@
+import json
+import re
 import google.generativeai as genai
+from datetime import datetime, timezone
 from typing import Dict, Any, List
 from config import settings
 from prompts import HEALTH_COMPANION_PROMPT
@@ -64,7 +67,7 @@ class HealthCompanionService:
             return {
                 "success": True,
                 "message": response.text.strip(),
-                "timestamp": None
+                "timestamp": datetime.now(timezone.utc).isoformat()
             }
             
         except Exception as e:
@@ -178,6 +181,65 @@ class HealthCompanionService:
         
         return "; ".join(parts) if parts else ""
     
+    def generate_medication_reminders(self, medications: list, patient_context: Dict[str, Any] = None) -> Dict[str, Any]:
+        """
+        Generate friendly reminder messages for a patient's medication list
+
+        Args:
+            medications: List of medication names
+            patient_context: Optional patient health data for context
+
+        Returns:
+            Dictionary with reminders list
+        """
+        try:
+            context_info = ""
+            if patient_context:
+                context_info = self._format_patient_context(patient_context)
+
+            meds_list = "\n".join(f"- {m}" for m in medications[:20])
+            prompt = f"""You are a friendly healthcare assistant. For the following list of medications, generate a short, encouraging reminder message for each one (1–2 sentences max). Keep the tone warm and easy to understand.
+
+Medications:
+{meds_list}
+{f'Patient context: {context_info}' if context_info else ''}
+
+Respond ONLY with a JSON array like:
+[
+  {{"medication": "MedName", "reminder": "Your reminder message here."}},
+  ...
+]"""
+
+            response = self.model.generate_content(
+                prompt,
+                generation_config=genai.types.GenerationConfig(
+                    temperature=0.6,
+                    top_p=0.95,
+                    max_output_tokens=1024,
+                )
+            )
+
+            raw = response.text.strip()
+            # Strip markdown fences if present
+            raw = re.sub(r"^```json?\s*", "", raw)
+            raw = re.sub(r"```\s*$", "", raw)
+            reminders = json.loads(raw.strip())
+
+            return {
+                "success": True,
+                "reminders": reminders
+            }
+
+        except Exception as e:
+            return {
+                "success": False,
+                "error": str(e),
+                "reminders": [
+                    {"medication": m, "reminder": f"Remember to take your {m} as prescribed. Consistency is key to your health! 💊"}
+                    for m in medications
+                ]
+            }
+
     def clear_chat_history(self, patient_id: str):
         """Clear chat history for a patient"""
         if patient_id in self.chat_sessions:

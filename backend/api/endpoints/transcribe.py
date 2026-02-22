@@ -1,10 +1,14 @@
 import uuid
 from fastapi import APIRouter, UploadFile, File, HTTPException
+from pydantic import BaseModel, Field
 from services.aws_service import upload_to_s3, transcribe_audio_file, delete_from_s3
 from services.gemini_service import GeminiService
 from schemas.emr_schemas import TranscriptRequest
 
 router = APIRouter()
+
+class InsightsRequest(BaseModel):
+    transcript: str = Field(..., min_length=10, max_length=50000)
 
 @router.post("/transcribe/")
 async def transcribe_audio(file: UploadFile = File(...)):
@@ -33,7 +37,7 @@ async def transcribe_audio(file: UploadFile = File(...)):
         raise HTTPException(status_code=500, detail=str(e))
 
 @router.post("/transcribe_insights/")
-async def get_transcribe_insights(request: TranscriptRequest):
+async def get_transcribe_insights(request: InsightsRequest):
     """
     Directly extracts symptoms and diseases from a provided transcript text 
     using a dedicated Gemini prompt.

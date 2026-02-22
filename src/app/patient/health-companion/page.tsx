@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState, useRef, useEffect } from 'react';
-import { Send, Sparkles, Heart, Lightbulb, BookOpen, Loader2, Video, ArrowUpRight } from 'lucide-react';
+import { Send, Sparkles, Heart, Lightbulb, BookOpen, Loader2, Video, ArrowUpRight, Bell } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import Link from 'next/link';
 import { usePatientData } from '@/hooks/usePatientData';
@@ -128,7 +128,8 @@ export default function HealthCompanionPage() {
   const quickActions = [
     { icon: <BookOpen size={16} />, label: 'Explain a term', prompt: 'Can you explain what hypertension means?' },
     { icon: <Lightbulb size={16} />, label: 'Health tip', prompt: 'Give me a health tip for today' },
-    { icon: <Heart size={16} />, label: 'Medication help', prompt: 'How should I take my medications?' }
+    { icon: <Heart size={16} />, label: 'Medication help', prompt: 'How should I take my medications?' },
+    { icon: <Bell size={16} />, label: 'Medication reminders', prompt: 'Can you give me reminders for my current medications?' }
   ];
 
   return (
