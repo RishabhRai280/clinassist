@@ -2,26 +2,35 @@
 
 import React, { useState } from "react";
 import {
-  Pill,
   Activity,
-  CheckCircle2,
   AlertCircle,
   Info,
   Calendar,
   ArrowRight,
   Star,
+  CheckCircle2,
+  Droplets,
+  Utensils,
+  Wind,
+  Moon,
+  Clock,
 } from "lucide-react";
 import { usePatientData } from "@/hooks/usePatientData";
 import Link from "next/link";
 
 export default function PatientCarePlan() {
   const { patient, loading, error } = usePatientData();
-  const [checkedMeds, setCheckedMeds] = useState<number[]>([]);
+  const [wellnessTasks, setWellnessTasks] = useState([
+    { id: 1, label: "Stay Hydrated (2-3L)", icon: <Droplets size={18} />, completed: false },
+    { id: 2, label: "Balanced Low-Sodium Meals", icon: <Utensils size={18} />, completed: true },
+    { id: 3, label: "Deep Breathing Exercises", icon: <Wind size={18} />, completed: false },
+    { id: 4, label: "Rest & Recovery (8h Sleep)", icon: <Moon size={18} />, completed: false },
+  ]);
 
-  const toggleMed = (id: number) => {
-    setCheckedMeds((prev) =>
-      prev.includes(id) ? prev.filter((mid) => mid !== id) : [...prev, id],
-    );
+  const toggleTask = (id: number) => {
+    setWellnessTasks(prev => prev.map(task =>
+      task.id === id ? { ...task, completed: !task.completed } : task
+    ));
   };
 
   if (loading) {
@@ -46,14 +55,6 @@ export default function PatientCarePlan() {
   }
 
   const carePlan = patient.carePlan;
-  // Deduplicate medications by id (and fallback by name+dose) to avoid rendering duplicates
-  const rawMedications = carePlan?.medications || [];
-  const medications = rawMedications.filter(
-    (med, idx, arr) =>
-      arr.findIndex(
-        (m) => m.id === med.id || (m.name === med.name && m.dose === med.dose),
-      ) === idx,
-  );
   const recoveryProgress = carePlan?.recoveryProgress || [];
   const actionSteps = carePlan?.actionSteps || [];
   const emergencyNote =
@@ -98,25 +99,6 @@ export default function PatientCarePlan() {
               Personalized Care Plan
             </h1>
           </div>
-          <div className="flex items-center gap-3 bg-white p-2 rounded-2xl border border-slate-100 shadow-sm">
-            <div className="bg-green-100 p-2 rounded-xl">
-              <Calendar className="text-green-600 w-5 h-5" />
-            </div>
-            <div className="pr-4">
-              <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">
-                Last Update
-              </p>
-              <p className="text-sm font-bold text-slate-800">
-                {carePlan?.lastUpdate
-                  ? new Date(carePlan.lastUpdate).toLocaleDateString("en-US", {
-                      month: "short",
-                      day: "numeric",
-                      year: "numeric",
-                    })
-                  : "N/A"}
-              </p>
-            </div>
-          </div>
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
@@ -144,73 +126,73 @@ export default function PatientCarePlan() {
               </div>
             </div>
 
-            {/* Medications Section */}
-            <div className="space-y-4">
-              <div className="flex items-center justify-between px-1">
-                <h2 className="text-xl font-bold text-slate-800">
-                  Prescription Tracking
-                </h2>
-                <span className="text-xs font-bold text-slate-400 uppercase tracking-widest">
-                  Click to log dosage
-                </span>
+            {/* Wellness Checklist */}
+            <div className="bg-white p-8 rounded-3xl border border-slate-100 shadow-sm relative overflow-hidden group">
+              <div className="flex items-center justify-between mb-6">
+                <div>
+                  <h2 className="text-xl font-bold text-slate-900 tracking-tight">Daily Wellness Checklist</h2>
+                  <p className="text-sm text-slate-500 font-medium">Daily habits to accelerate your recovery</p>
+                </div>
+                <div className="bg-emerald-100 text-emerald-700 text-[10px] font-black px-3 py-1 rounded-full uppercase">
+                  {wellnessTasks.filter(t => t.completed).length}/{wellnessTasks.length} Completed
+                </div>
               </div>
-              <div className="grid gap-4">
-                {medications.map((med) => (
-                  <div
-                    key={med.id}
-                    onClick={() => toggleMed(med.id)}
-                    className={`p-6 rounded-2xl border transition-all cursor-pointer group ${
-                      checkedMeds.includes(med.id)
-                        ? "bg-green-50 border-green-200 shadow-inner"
-                        : "bg-white border-slate-100 shadow-sm hover:border-teal-200 hover:shadow-md"
-                    }`}
+
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                {wellnessTasks.map((task) => (
+                  <button
+                    key={task.id}
+                    onClick={() => toggleTask(task.id)}
+                    className={`flex items-center justify-between p-4 rounded-2xl border transition-all ${task.completed
+                      ? "bg-emerald-50 border-emerald-100 shadow-inner"
+                      : "bg-slate-50 border-slate-100 hover:border-emerald-200 hover:bg-white hover:shadow-md"
+                      }`}
                   >
-                    <div className="flex justify-between items-center">
-                      <div className="flex gap-4">
-                        <div
-                          className={`p-3 rounded-xl transition-colors ${
-                            checkedMeds.includes(med.id)
-                              ? "bg-green-100 text-green-600"
-                              : "bg-teal-50 text-teal-600 group-hover:bg-teal-100"
-                          }`}
-                        >
-                          <Pill size={24} />
-                        </div>
-                        <div>
-                          <h3
-                            className={`font-bold transition-all ${checkedMeds.includes(med.id) ? "text-green-800 line-through" : "text-slate-900"}`}
-                          >
-                            {med.name} {med.dose}
-                          </h3>
-                          <p className="text-xs text-slate-500 font-medium mt-1">
-                            {med.category} • {med.frequency}
-                          </p>
-                        </div>
+                    <div className="flex items-center gap-3">
+                      <div className={`p-2 rounded-lg ${task.completed ? "bg-emerald-500 text-white" : "bg-white text-slate-400 border border-slate-100"}`}>
+                        {task.icon}
                       </div>
-                      <div className="flex items-center gap-3">
-                        <div
-                          className={`w-8 h-8 rounded-full border-2 flex items-center justify-center transition-all ${
-                            checkedMeds.includes(med.id)
-                              ? "bg-green-500 border-green-500"
-                              : "border-slate-200 group-hover:border-teal-500"
-                          }`}
-                        >
-                          {checkedMeds.includes(med.id) && (
-                            <CheckCircle2 className="text-white w-5 h-5" />
-                          )}
-                        </div>
-                      </div>
+                      <span className={`text-sm font-bold tracking-tight ${task.completed ? "text-emerald-900 line-through opacity-60" : "text-slate-700"}`}>
+                        {task.label}
+                      </span>
                     </div>
-                  </div>
+                    {task.completed && <CheckCircle2 size={18} className="text-emerald-500" />}
+                  </button>
                 ))}
-                {medications.length === 0 && (
-                  <div className="p-6 rounded-2xl bg-slate-50 border border-slate-100 text-center text-slate-500 font-medium">
-                    No active medications in your care plan.
+              </div>
+            </div>
+
+            {/* Health Tips & Recommendations */}
+            <div className="space-y-4">
+              <h2 className="text-xl font-bold text-slate-900 px-1">Smart Health Recommendations</h2>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div className="bg-blue-50/50 p-6 rounded-3xl border border-blue-100/50 hover:shadow-lg transition-all">
+                  <div className="flex items-center gap-3 mb-3">
+                    <div className="bg-blue-600 text-white p-2 rounded-xl">
+                      <Wind size={20} />
+                    </div>
+                    <h3 className="font-bold text-blue-900">Breathing Tech</h3>
                   </div>
-                )}
+                  <p className="text-sm text-blue-800/70 font-medium leading-relaxed">
+                    Practice the 4-7-8 breathing technique twice daily to reduce heart rate and anxiety levels.
+                  </p>
+                </div>
+
+                <div className="bg-emerald-50/50 p-6 rounded-3xl border border-emerald-100/50 hover:shadow-lg transition-all">
+                  <div className="flex items-center gap-3 mb-3">
+                    <div className="bg-emerald-600 text-white p-2 rounded-xl">
+                      <Clock size={20} />
+                    </div>
+                    <h3 className="font-bold text-emerald-900">Activity Window</h3>
+                  </div>
+                  <p className="text-sm text-emerald-800/70 font-medium leading-relaxed">
+                    Light walking for 10 mins after meals is recommended. Avoid strenuous exercise before 6 PM.
+                  </p>
+                </div>
               </div>
             </div>
           </div>
+
 
           {/* Right Column: Steps & Monitoring */}
           <div className="space-y-8">
