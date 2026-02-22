@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useRef } from "react";
+import React, { useState, useRef, useEffect } from "react";
 import {
   FileText,
   Upload,
@@ -12,9 +12,17 @@ import {
   Loader2,
 } from "lucide-react";
 import { usePatientData } from "@/hooks/usePatientData";
-import { storage } from "@/lib/firebase";
-import { ref, uploadBytes, getDownloadURL } from "firebase/storage";
+import { db } from "@/lib/firebase";
+import {
+  collection,
+  addDoc,
+  query,
+  where,
+  onSnapshot,
+  serverTimestamp,
+} from "firebase/firestore";
 import { useAuth } from "@/context/AuthContext";
+import { logDocumentUpload } from "@/lib/audit";
 
 const ICD_REFERENCE = [
   {
@@ -38,7 +46,8 @@ interface UploadedDoc {
   date: string;
   doctor: string;
   icdCodes: string[];
-  downloadUrl?: string;
+  dataUrl: string;
+  mimeType?: string;
 }
 
 export default function DocumentsPage() {
@@ -50,62 +59,96 @@ export default function DocumentsPage() {
   const [uploadedDocs, setUploadedDocs] = useState<UploadedDoc[]>([]);
   const [uploading, setUploading] = useState(false);
 
+  // ── Load persisted uploads from Firestore ──
+  useEffect(() => {
+    if (!user) return;
+    const q = query(
+      collection(db, "uploaded_documents"),
+      where("userId", "==", user.uid),
+    );
+    const unsub = onSnapshot(q, (snap) => {
+      const docs: UploadedDoc[] = snap.docs.map((d) => ({
+        id: d.id,
+        name: d.data().name,
+        type: d.data().type,
+        size: d.data().size,
+        date: d.data().date,
+        doctor: d.data().doctor,
+        icdCodes: d.data().icdCodes || [],
+        dataUrl: d.data().dataUrl || "",
+        mimeType: d.data().mimeType,
+      }));
+      setUploadedDocs(docs);
+    });
+    return () => unsub();
+  }, [user]);
+
   const showToast = (msg: string) => {
     setToastMsg(msg);
     setTimeout(() => setToastMsg(null), 3500);
   };
 
+  /** Read file as base64 data URL */
+  const readFileAsDataUrl = (file: File): Promise<string> =>
+    new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(reader.result as string);
+      reader.onerror = () => reject(reader.error);
+      reader.readAsDataURL(file);
+    });
+
   const handleUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
 
+    // Firestore doc limit ~1 MB; base64 adds ~33% overhead → cap at 700 KB
+    if (file.size > 700 * 1024) {
+      showToast("File too large (max 700 KB). Please choose a smaller file.");
+      if (fileInputRef.current) fileInputRef.current.value = "";
+      return;
+    }
+
     setUploading(true);
     try {
-      // Upload to Firebase Storage
-      const filePath = `documents/${user?.uid || "anonymous"}/${Date.now()}_${file.name}`;
-      const storageRef = ref(storage, filePath);
-      await uploadBytes(storageRef, file);
-      const downloadUrl = await getDownloadURL(storageRef);
+      // Read file as base64 data URL and store directly in Firestore
+      const dataUrl = await readFileAsDataUrl(file);
 
       // Format file size
       const sizeKb = Math.round(file.size / 1024);
-      const sizeStr = sizeKb > 1024 ? `${(sizeKb / 1024).toFixed(1)} MB` : `${sizeKb} KB`;
+      const sizeStr =
+        sizeKb > 1024 ? `${(sizeKb / 1024).toFixed(1)} MB` : `${sizeKb} KB`;
 
-      // Add to local state for immediate display
-      const newDoc: UploadedDoc = {
-        id: `UP-${Date.now()}`,
+      // Persist file + metadata to Firestore
+      await addDoc(collection(db, "uploaded_documents"), {
+        userId: user?.uid || "anonymous",
         name: file.name,
-        type: file.type.includes("pdf") ? "PDF" : file.type.includes("image") ? "Image" : "Document",
+        mimeType: file.type,
+        type: file.type.includes("pdf")
+          ? "PDF"
+          : file.type.includes("image")
+            ? "Image"
+            : "Document",
         size: sizeStr,
-        date: new Date().toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" }),
+        fileSize: file.size,
+        date: new Date().toLocaleDateString("en-US", {
+          month: "short",
+          day: "numeric",
+          year: "numeric",
+        }),
         doctor: "Self Upload",
         icdCodes: [],
-        downloadUrl,
-      };
+        dataUrl,
+        createdAt: serverTimestamp(),
+      });
 
-      setUploadedDocs((prev) => [newDoc, ...prev]);
-      showToast(`"${file.name}" uploaded to Firebase Storage successfully.`);
+      if (user)
+        logDocumentUpload(user.uid, patient?.name || "Patient", file.name);
+      showToast(`"${file.name}" uploaded successfully!`);
     } catch (err) {
       console.error("Upload failed:", err);
-      // Still add to UI as local record even if Storage fails
-      const sizeKb = Math.round(file.size / 1024);
-      const sizeStr = sizeKb > 1024 ? `${(sizeKb / 1024).toFixed(1)} MB` : `${sizeKb} KB`;
-
-      const newDoc: UploadedDoc = {
-        id: `UP-${Date.now()}`,
-        name: file.name,
-        type: file.type.includes("pdf") ? "PDF" : file.type.includes("image") ? "Image" : "Document",
-        size: sizeStr,
-        date: new Date().toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" }),
-        doctor: "Self Upload",
-        icdCodes: [],
-      };
-
-      setUploadedDocs((prev) => [newDoc, ...prev]);
-      showToast(`"${file.name}" saved locally. (Firebase Storage unavailable)`);
+      showToast("Upload failed. Please check your connection and try again.");
     } finally {
       setUploading(false);
-      // Reset file input so same file can be re-uploaded
       if (fileInputRef.current) fileInputRef.current.value = "";
     }
   };
@@ -168,7 +211,11 @@ export default function DocumentsPage() {
             disabled={uploading}
             className="flex items-center gap-2 px-5 py-3 bg-teal-600 text-white rounded-2xl text-sm font-bold hover:bg-teal-700 transition-all shadow-lg shadow-teal-100 disabled:opacity-50"
           >
-            {uploading ? <Loader2 size={18} className="animate-spin" /> : <Upload size={18} />}
+            {uploading ? (
+              <Loader2 size={18} className="animate-spin" />
+            ) : (
+              <Upload size={18} />
+            )}
             {uploading ? "Uploading..." : "Upload Document"}
           </button>
           <input
@@ -233,10 +280,17 @@ export default function DocumentsPage() {
                     </div>
                     <button
                       onClick={() => {
-                        if ((doc as UploadedDoc).downloadUrl) {
-                          window.open((doc as UploadedDoc).downloadUrl, "_blank");
+                        const uploaded = doc as UploadedDoc;
+                        if (uploaded.dataUrl) {
+                          // Trigger real file download from the stored base64
+                          const a = document.createElement("a");
+                          a.href = uploaded.dataUrl;
+                          a.download = uploaded.name || "document";
+                          document.body.appendChild(a);
+                          a.click();
+                          document.body.removeChild(a);
                         } else {
-                          showToast(`Downloading ${doc.name}...`);
+                          showToast(`No downloadable file for "${doc.name}".`);
                         }
                       }}
                       className="p-2 text-slate-400 hover:text-teal-600 hover:bg-teal-50 rounded-lg transition-all shrink-0"

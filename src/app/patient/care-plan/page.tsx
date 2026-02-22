@@ -46,7 +46,14 @@ export default function PatientCarePlan() {
   }
 
   const carePlan = patient.carePlan;
-  const medications = carePlan?.medications || [];
+  // Deduplicate medications by id (and fallback by name+dose) to avoid rendering duplicates
+  const rawMedications = carePlan?.medications || [];
+  const medications = rawMedications.filter(
+    (med, idx, arr) =>
+      arr.findIndex(
+        (m) => m.id === med.id || (m.name === med.name && m.dose === med.dose),
+      ) === idx,
+  );
   const recoveryProgress = carePlan?.recoveryProgress || [];
   const actionSteps = carePlan?.actionSteps || [];
   const emergencyNote =

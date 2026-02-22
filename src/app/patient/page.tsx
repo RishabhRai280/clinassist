@@ -17,16 +17,29 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import { motion } from "framer-motion";
-import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts';
+import {
+  LineChart,
+  Line,
+  XAxis,
+  YAxis,
+  CartesianGrid,
+  Tooltip,
+  ResponsiveContainer,
+  BarChart,
+  Bar,
+  PieChart,
+  Pie,
+  Cell,
+} from "recharts";
 
 const healthData = [
-  { name: 'Mon', score: 82 },
-  { name: 'Tue', score: 85 },
-  { name: 'Wed', score: 84 },
-  { name: 'Thu', score: 88 },
-  { name: 'Fri', score: 91 },
-  { name: 'Sat', score: 94 },
-  { name: 'Sun', score: 93 },
+  { name: "Mon", score: 82 },
+  { name: "Tue", score: 85 },
+  { name: "Wed", score: 84 },
+  { name: "Thu", score: 88 },
+  { name: "Fri", score: 91 },
+  { name: "Sat", score: 94 },
+  { name: "Sun", score: 93 },
 ];
 
 export default function PatientDashboard() {
@@ -135,26 +148,199 @@ export default function PatientDashboard() {
             <div className="bg-white p-8 rounded-3xl border border-slate-100 shadow-sm">
               <h2 className="text-xl font-bold text-slate-900 mb-6 flex items-center gap-3">
                 <div className="bg-emerald-50 p-2 rounded-xl">
-                  <svg className="w-5 h-5 text-emerald-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6" />
+                  <svg
+                    className="w-5 h-5 text-emerald-600"
+                    fill="none"
+                    viewBox="0 0 24 24"
+                    stroke="currentColor"
+                  >
+                    <path
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      strokeWidth={2}
+                      d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"
+                    />
                   </svg>
                 </div>
                 Health Trends
               </h2>
               <div className="h-72 w-full mt-4">
                 <ResponsiveContainer width="100%" height="100%">
-                  <LineChart data={healthData} margin={{ top: 5, right: 20, bottom: 5, left: -20 }}>
-                    <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#f1f5f9" />
-                    <XAxis dataKey="name" axisLine={false} tickLine={false} tick={{ fill: '#94a3b8', fontSize: 12 }} dy={10} />
-                    <YAxis axisLine={false} tickLine={false} tick={{ fill: '#94a3b8', fontSize: 12 }} />
-                    <Tooltip
-                      contentStyle={{ borderRadius: '12px', border: 'none', boxShadow: '0 4px 6px -1px rgb(0 0 0 / 0.1)' }}
-                      cursor={{ stroke: '#f1f5f9', strokeWidth: 2 }}
+                  <LineChart
+                    data={healthData}
+                    margin={{ top: 5, right: 20, bottom: 5, left: -20 }}
+                  >
+                    <CartesianGrid
+                      strokeDasharray="3 3"
+                      vertical={false}
+                      stroke="#f1f5f9"
                     />
-                    <Line type="monotone" dataKey="score" stroke="#059669" strokeWidth={3} dot={{ r: 4, fill: '#059669', strokeWidth: 2, stroke: '#fff' }} activeDot={{ r: 6 }} />
+                    <XAxis
+                      dataKey="name"
+                      axisLine={false}
+                      tickLine={false}
+                      tick={{ fill: "#94a3b8", fontSize: 12 }}
+                      dy={10}
+                    />
+                    <YAxis
+                      axisLine={false}
+                      tickLine={false}
+                      tick={{ fill: "#94a3b8", fontSize: 12 }}
+                    />
+                    <Tooltip
+                      contentStyle={{
+                        borderRadius: "12px",
+                        border: "none",
+                        boxShadow: "0 4px 6px -1px rgb(0 0 0 / 0.1)",
+                      }}
+                      cursor={{ stroke: "#f1f5f9", strokeWidth: 2 }}
+                    />
+                    <Line
+                      type="monotone"
+                      dataKey="score"
+                      stroke="#059669"
+                      strokeWidth={3}
+                      dot={{
+                        r: 4,
+                        fill: "#059669",
+                        strokeWidth: 2,
+                        stroke: "#fff",
+                      }}
+                      activeDot={{ r: 6 }}
+                    />
                   </LineChart>
                 </ResponsiveContainer>
               </div>
+            </div>
+
+            {/* Analytics Summary Row */}
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+              {/* Lab Results Summary */}
+              {patient.labResults && patient.labResults.length > 0 && (
+                <div className="bg-white p-6 rounded-3xl border border-slate-100 shadow-sm">
+                  <h2 className="text-lg font-bold text-slate-900 mb-4 flex items-center gap-3">
+                    <div className="bg-amber-50 p-2 rounded-xl">
+                      <svg
+                        className="w-5 h-5 text-amber-600"
+                        fill="none"
+                        viewBox="0 0 24 24"
+                        stroke="currentColor"
+                      >
+                        <path
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                          strokeWidth={2}
+                          d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"
+                        />
+                      </svg>
+                    </div>
+                    Lab Results
+                  </h2>
+                  <div className="space-y-3">
+                    {patient.labResults.map((lab, idx) => (
+                      <div
+                        key={idx}
+                        className="flex items-center justify-between p-3 bg-slate-50 rounded-xl"
+                      >
+                        <div>
+                          <p className="text-sm font-bold text-slate-800">
+                            {lab.name}
+                          </p>
+                          <p className="text-xs text-slate-500">{lab.value}</p>
+                        </div>
+                        <span
+                          className={`text-[10px] font-black px-2.5 py-1 rounded-full uppercase ${
+                            lab.status === "Normal"
+                              ? "bg-green-100 text-green-700"
+                              : lab.status === "Borderline"
+                                ? "bg-amber-100 text-amber-700"
+                                : "bg-red-100 text-red-700"
+                          }`}
+                        >
+                          {lab.status}
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {/* Vitals Breakdown */}
+              {patient.vitals && patient.vitals.length > 0 && (
+                <div className="bg-white p-6 rounded-3xl border border-slate-100 shadow-sm">
+                  <h2 className="text-lg font-bold text-slate-900 mb-4 flex items-center gap-3">
+                    <div className="bg-teal-50 p-2 rounded-xl">
+                      <svg
+                        className="w-5 h-5 text-teal-600"
+                        fill="none"
+                        viewBox="0 0 24 24"
+                        stroke="currentColor"
+                      >
+                        <path
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                          strokeWidth={2}
+                          d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"
+                        />
+                      </svg>
+                    </div>
+                    Vitals Overview
+                  </h2>
+                  <div className="h-48 w-full">
+                    <ResponsiveContainer width="100%" height="100%">
+                      <BarChart
+                        data={patient.vitals.slice(0, 4).map((v) => ({
+                          name: v.name
+                            .replace("Blood ", "BP ")
+                            .replace("Heart ", "HR ")
+                            .replace("Oxygen ", "O₂ ")
+                            .replace(" Level", ""),
+                          value: parseFloat(v.value) || 0,
+                          status: v.status,
+                        }))}
+                      >
+                        <CartesianGrid
+                          strokeDasharray="3 3"
+                          vertical={false}
+                          stroke="#f1f5f9"
+                        />
+                        <XAxis
+                          dataKey="name"
+                          axisLine={false}
+                          tickLine={false}
+                          tick={{ fill: "#94a3b8", fontSize: 10 }}
+                        />
+                        <YAxis
+                          axisLine={false}
+                          tickLine={false}
+                          tick={{ fill: "#94a3b8", fontSize: 10 }}
+                        />
+                        <Tooltip
+                          contentStyle={{
+                            borderRadius: "12px",
+                            border: "none",
+                            boxShadow: "0 4px 6px -1px rgb(0 0 0 / 0.1)",
+                          }}
+                        />
+                        <Bar dataKey="value" radius={[8, 8, 0, 0]}>
+                          {patient.vitals.slice(0, 4).map((v, i) => (
+                            <Cell
+                              key={i}
+                              fill={
+                                v.status === "normal"
+                                  ? "#059669"
+                                  : v.status === "caution"
+                                    ? "#d97706"
+                                    : "#dc2626"
+                              }
+                            />
+                          ))}
+                        </Bar>
+                      </BarChart>
+                    </ResponsiveContainer>
+                  </div>
+                </div>
+              )}
             </div>
 
             <div className="bg-gradient-to-br from-emerald-50/50 to-white p-8 rounded-3xl border border-emerald-100/50 shadow-sm shadow-slate-200/50 relative overflow-hidden group flex flex-col md:flex-row justify-between items-center gap-8">
@@ -172,20 +358,25 @@ export default function PatientDashboard() {
                 </p>
 
                 <div className="flex flex-wrap gap-4">
-                  {patient.carePlan?.medications?.[0] ? (
-                    <div className="flex-1 min-w-[200px] p-4 bg-white rounded-2xl border border-emerald-100 shadow-sm">
-                      <div className="text-xs font-bold text-emerald-600 uppercase tracking-widest mb-2 flex items-center gap-2">
-                        <div className="w-1.5 h-1.5 rounded-full bg-emerald-500" />{" "}
-                        Medication
+                  {patient.carePlan?.medications &&
+                  patient.carePlan.medications.length > 0 ? (
+                    patient.carePlan.medications.map((med, idx) => (
+                      <div
+                        key={med.id || idx}
+                        className="flex-1 min-w-[200px] p-4 bg-white rounded-2xl border border-emerald-100 shadow-sm"
+                      >
+                        <div className="text-xs font-bold text-emerald-600 uppercase tracking-widest mb-2 flex items-center gap-2">
+                          <div className="w-1.5 h-1.5 rounded-full bg-emerald-500" />{" "}
+                          {med.category || "Medication"}
+                        </div>
+                        <p className="font-bold text-slate-800 text-sm mb-1">
+                          {med.name} {med.dose}
+                        </p>
+                        <p className="text-xs text-slate-500 font-medium">
+                          {med.instructions}
+                        </p>
                       </div>
-                      <p className="font-bold text-slate-800 text-sm mb-1">
-                        {patient.carePlan.medications[0].name}{" "}
-                        {patient.carePlan.medications[0].dose}
-                      </p>
-                      <p className="text-xs text-slate-500 font-medium">
-                        {patient.carePlan.medications[0].instructions}
-                      </p>
-                    </div>
+                    ))
                   ) : (
                     <div className="flex-1 min-w-[200px] p-4 bg-white rounded-2xl border border-emerald-100 shadow-sm">
                       <div className="text-xs font-bold text-emerald-600 uppercase tracking-widest mb-2 flex items-center gap-2">
@@ -255,7 +446,11 @@ export default function PatientDashboard() {
                 if (!nextAppt) {
                   return (
                     <div className="p-6 bg-slate-50 rounded-2xl border border-slate-100 mb-6 flex flex-col items-center justify-center text-center space-y-3">
-                      <img src="/waiting.svg" alt="Waiting" className="w-20 h-20 opacity-80" />
+                      <img
+                        src="/waiting.svg"
+                        alt="Waiting"
+                        className="w-20 h-20 opacity-80"
+                      />
                       <p className="text-sm text-slate-500 font-medium">
                         No upcoming appointments
                       </p>

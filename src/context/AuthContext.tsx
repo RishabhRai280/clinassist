@@ -17,6 +17,10 @@ export interface UserProfile {
   name: string;
   email: string;
   phone?: string;
+  specialty?: string;
+  licenseNumber?: string;
+  hospital?: string;
+  experience?: string;
 }
 
 interface AuthContextType {

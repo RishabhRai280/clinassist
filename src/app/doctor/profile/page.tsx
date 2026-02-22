@@ -1,6 +1,6 @@
 "use client";
 import { useState, useEffect } from "react";
-import { doc, getDoc, setDoc } from "firebase/firestore";
+import { doc, getDoc, setDoc, updateDoc } from "firebase/firestore";
 import { db } from "@/lib/firebase";
 import { useAuth } from "@/context/AuthContext";
 import { logEmrSync } from "@/lib/audit";
@@ -8,6 +8,18 @@ import { logEmrSync } from "@/lib/audit";
 export default function DoctorProfile() {
   const { user, userProfile } = useAuth();
 
+  // Personal info state
+  const [fullName, setFullName] = useState("");
+  const [email, setEmail] = useState("");
+  const [phone, setPhone] = useState("");
+  const [specialty, setSpecialty] = useState("");
+  const [licenseNumber, setLicenseNumber] = useState("");
+  const [hospital, setHospital] = useState("");
+  const [experience, setExperience] = useState("");
+  const [savingProfile, setSavingProfile] = useState(false);
+  const [profileSaved, setProfileSaved] = useState(false);
+
+  // EMR state
   const [emrProvider, setEmrProvider] = useState("HAPI FHIR (Public Test)");
   const [apiUrl, setApiUrl] = useState("https://hapi.fhir.org/baseR4");
   const [clientId, setClientId] = useState("");
@@ -22,6 +34,18 @@ export default function DoctorProfile() {
   } | null>(null);
   const [validationError, setValidationError] = useState("");
   const [loadedFromDb, setLoadedFromDb] = useState(false);
+
+  // Load profile data from Firestore
+  useEffect(() => {
+    if (!userProfile) return;
+    setFullName(userProfile.name || "");
+    setEmail(userProfile.email || user?.email || "");
+    setPhone(userProfile.phone || "");
+    setSpecialty(userProfile.specialty || "");
+    setLicenseNumber(userProfile.licenseNumber || "");
+    setHospital(userProfile.hospital || "");
+    setExperience(userProfile.experience || "");
+  }, [userProfile, user]);
 
   // Load saved EMR config from Firestore on mount
   useEffect(() => {
@@ -42,6 +66,30 @@ export default function DoctorProfile() {
       }
     })();
   }, [user]);
+
+  // Save personal profile to Firestore
+  const handleSaveProfile = async () => {
+    if (!user) return;
+    setSavingProfile(true);
+    try {
+      const docRef = doc(db, "users", user.uid);
+      await updateDoc(docRef, {
+        name: fullName,
+        email,
+        phone,
+        specialty,
+        licenseNumber,
+        hospital,
+        experience,
+      });
+      setProfileSaved(true);
+      setTimeout(() => setProfileSaved(false), 3000);
+    } catch (err) {
+      console.error("Error saving profile:", err);
+    } finally {
+      setSavingProfile(false);
+    }
+  };
 
   // Test Connection — hits real FHIR /metadata
   const handleTestConnection = async () => {
@@ -140,9 +188,9 @@ export default function DoctorProfile() {
             </label>
             <input
               type="text"
-              value={userProfile?.name || "—"}
-              className="w-full border-slate-300 rounded-md shadow-sm border p-2 bg-slate-50 text-slate-600"
-              disabled
+              value={fullName}
+              onChange={(e) => setFullName(e.target.value)}
+              className="w-full border-slate-300 rounded-md shadow-sm border p-2 text-slate-700 focus:ring-2 focus:ring-teal-500/20 focus:border-teal-500 outline-none"
             />
           </div>
           <div>
@@ -150,12 +198,95 @@ export default function DoctorProfile() {
               Email
             </label>
             <input
-              type="text"
-              value={user?.email || "—"}
-              className="w-full border-slate-300 rounded-md shadow-sm border p-2 bg-slate-50 text-slate-600"
-              disabled
+              type="email"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              className="w-full border-slate-300 rounded-md shadow-sm border p-2 text-slate-700 focus:ring-2 focus:ring-teal-500/20 focus:border-teal-500 outline-none"
             />
           </div>
+          <div>
+            <label className="block text-sm font-medium text-slate-700 mb-1">
+              Phone Number
+            </label>
+            <input
+              type="tel"
+              value={phone}
+              onChange={(e) => setPhone(e.target.value)}
+              placeholder="+91-9876543211"
+              className="w-full border-slate-300 rounded-md shadow-sm border p-2 text-slate-700 focus:ring-2 focus:ring-teal-500/20 focus:border-teal-500 outline-none"
+            />
+          </div>
+          <div>
+            <label className="block text-sm font-medium text-slate-700 mb-1">
+              Specialty
+            </label>
+            <select
+              value={specialty}
+              onChange={(e) => setSpecialty(e.target.value)}
+              className="w-full border-slate-300 rounded-md shadow-sm border p-2 text-slate-700 focus:ring-2 focus:ring-teal-500/20 focus:border-teal-500 outline-none"
+            >
+              <option value="">Select Specialty</option>
+              <option>Cardiologist</option>
+              <option>General Physician</option>
+              <option>Pulmonologist</option>
+              <option>Dermatologist</option>
+              <option>Neurologist</option>
+              <option>Orthopedic Surgeon</option>
+              <option>Pediatrician</option>
+              <option>Psychiatrist</option>
+            </select>
+          </div>
+          <div>
+            <label className="block text-sm font-medium text-slate-700 mb-1">
+              License Number
+            </label>
+            <input
+              type="text"
+              value={licenseNumber}
+              onChange={(e) => setLicenseNumber(e.target.value)}
+              placeholder="MH-2024-98765"
+              className="w-full border-slate-300 rounded-md shadow-sm border p-2 text-slate-700 focus:ring-2 focus:ring-teal-500/20 focus:border-teal-500 outline-none"
+            />
+          </div>
+          <div>
+            <label className="block text-sm font-medium text-slate-700 mb-1">
+              Hospital / Clinic
+            </label>
+            <input
+              type="text"
+              value={hospital}
+              onChange={(e) => setHospital(e.target.value)}
+              placeholder="CAVISTA General Hospital"
+              className="w-full border-slate-300 rounded-md shadow-sm border p-2 text-slate-700 focus:ring-2 focus:ring-teal-500/20 focus:border-teal-500 outline-none"
+            />
+          </div>
+          <div>
+            <label className="block text-sm font-medium text-slate-700 mb-1">
+              Experience
+            </label>
+            <input
+              type="text"
+              value={experience}
+              onChange={(e) => setExperience(e.target.value)}
+              placeholder="12 years"
+              className="w-full border-slate-300 rounded-md shadow-sm border p-2 text-slate-700 focus:ring-2 focus:ring-teal-500/20 focus:border-teal-500 outline-none"
+            />
+          </div>
+        </div>
+        {profileSaved && (
+          <div className="mt-4 bg-green-50 border border-green-200 text-green-700 px-4 py-2 rounded-md text-sm font-medium">
+            ✓ Profile saved successfully.
+          </div>
+        )}
+        <div className="flex gap-3 mt-4">
+          <button
+            type="button"
+            onClick={handleSaveProfile}
+            disabled={savingProfile}
+            className="bg-slate-900 hover:bg-slate-800 text-white font-medium py-2 px-5 rounded-md transition-colors disabled:opacity-50 shadow-sm"
+          >
+            {savingProfile ? "Saving…" : "Save Profile"}
+          </button>
         </div>
       </div>
 
