@@ -341,7 +341,7 @@ export default function ConsultationRoom({
         collection(db, "consultations"),
         consultationData,
       );
-      console.log(`[CAVISTA] Consultation saved: ${consultRef.id}`);
+      console.log(`[ClinAssist] Consultation saved: ${consultRef.id}`);
 
       // 2. Try to push a summary document to the patient's user record
       //    This uses the demo patient email mapping to find the Firestore user doc
@@ -405,9 +405,9 @@ export default function ConsultationRoom({
             });
           });
 
-          console.log("[CAVISTA] Patient consultation record updated");
+          console.log("[ClinAssist] Patient consultation record updated");
         } catch (innerErr) {
-          console.warn("[CAVISTA] Could not update patient record:", innerErr);
+          console.warn("[ClinAssist] Could not update patient record:", innerErr);
           // Not a fatal error — consultation was still saved
         }
       }
@@ -415,7 +415,7 @@ export default function ConsultationRoom({
       setSoapSaved(true);
       setTimeout(() => setSoapSaved(false), 5000);
     } catch (err) {
-      console.error("[CAVISTA] Firestore save error:", err);
+      console.error("[ClinAssist] Firestore save error:", err);
       setSaveError("Failed to save — check console for details.");
     } finally {
       setIsSaving(false);
@@ -604,18 +604,18 @@ export default function ConsultationRoom({
           {/* Right 1/3 — Clinical Observations + Patient Context */}
           <div className="col-span-1 flex flex-col gap-5 overflow-y-auto">
             {/* NEW: Live AI Feed Card */}
-            <div className="bg-slate-900 rounded-2xl shadow-xl border border-white/5 p-5 text-white overflow-hidden relative group">
+            <div className="bg-gradient-to-br from-emerald-600 to-teal-700 rounded-2xl shadow-xl border border-white/20 p-5 text-white overflow-hidden relative group">
               <div className="absolute top-0 right-0 p-4 opacity-10 group-hover:rotate-12 transition-transform duration-700">
                 <BrainCircuit size={80} />
               </div>
 
               <h3 className="text-sm font-black uppercase tracking-wider mb-4 flex items-center justify-between">
                 <div className="flex items-center gap-2">
-                  <Sparkles className="text-emerald-400" size={16} />
+                  <Sparkles className="text-white" size={16} />
                   Live AI Intake Feed
                 </div>
                 {liveTranscript.length > 0 && (
-                  <span className="flex items-center gap-1 bg-red-500/20 text-red-500 px-2 py-0.5 rounded-full text-[8px] animate-pulse">
+                  <span className="flex items-center gap-1 bg-white/20 text-white px-2 py-0.5 rounded-full text-[8px] animate-pulse">
                     <Activity size={8} /> LIVE
                   </span>
                 )}
@@ -623,17 +623,17 @@ export default function ConsultationRoom({
 
               <div className="space-y-3 h-64 overflow-y-auto pr-2 custom-scrollbar-dark mb-4">
                 {liveTranscript.length === 0 ? (
-                  <div className="h-full flex flex-col items-center justify-center text-center opacity-40 py-10">
+                  <div className="h-full flex flex-col items-center justify-center text-center opacity-60 py-10">
                     <Activity size={32} className="mb-2" />
-                    <p className="text-[10px] font-bold">Awaiting autonomous session start...</p>
+                    <p className="text-[10px] font-bold">Awaiting session data...</p>
                   </div>
                 ) : (
-                  liveTranscript.slice(-5).map((msg, i) => (
-                    <div key={i} className={`p-2 rounded-lg text-[11px] ${msg.role === 'user' ? 'bg-white/5 border border-white/5' : 'bg-emerald-500/10 border border-emerald-500/10'}`}>
-                      <span className={`font-black uppercase text-[8px] mr-2 ${msg.role === 'user' ? 'text-slate-400' : 'text-emerald-400'}`}>
+                  liveTranscript.slice(-10).map((msg, i) => (
+                    <div key={i} className={`p-2 rounded-lg text-[11px] ${msg.role === 'user' ? 'bg-white/10 border border-white/10' : 'bg-emerald-400/20 border border-white/10'}`}>
+                      <span className={`font-black uppercase text-[8px] mr-2 ${msg.role === 'user' ? 'text-emerald-100' : 'text-white'}`}>
                         {msg.role === 'user' ? 'Patient' : 'Aria'}
                       </span>
-                      <span className="text-slate-200">{msg.text}</span>
+                      <p className="text-white/90 mt-0.5">{msg.text}</p>
                     </div>
                   ))
                 )}

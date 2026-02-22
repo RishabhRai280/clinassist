@@ -146,7 +146,7 @@ export default function Login() {
               <Shield className="w-5 h-5 text-blue-400" />
             </div>
             <span className="text-2xl font-bold tracking-tight text-white">
-              CAVISTA
+              ClinAssist
             </span>
           </Link>
         </div>
@@ -167,7 +167,7 @@ export default function Login() {
         </div>
 
         <div className="relative z-10 text-sm text-slate-500">
-          © {new Date().getFullYear()} CAVISTA Smart Systems.
+          © {new Date().getFullYear()} ClinAssist Smart Systems.
         </div>
       </motion.div>
 
@@ -186,7 +186,7 @@ export default function Login() {
             >
               <Shield className="w-6 h-6 text-blue-700" />
               <span className="text-2xl font-bold tracking-tight text-slate-900">
-                CAVISTA
+                ClinAssist
               </span>
             </Link>
             <h1 className="text-2xl font-bold text-slate-900 mb-2">
@@ -326,11 +326,10 @@ export default function Login() {
                       setPassword(acc.pw);
                       setError("");
                     }}
-                    className={`w-full text-left flex items-center justify-between px-2.5 py-1.5 rounded-md border transition-all hover:shadow-sm ${
-                      email === acc.email
+                    className={`w-full text-left flex items-center justify-between px-2.5 py-1.5 rounded-md border transition-all hover:shadow-sm ${email === acc.email
                         ? "border-blue-400 bg-blue-50 text-blue-800"
                         : "border-slate-200 bg-white text-slate-700 hover:border-slate-300"
-                    }`}
+                      }`}
                   >
                     <span className="font-semibold">{acc.label}</span>
                     <span className="text-[10px] font-mono text-slate-400">

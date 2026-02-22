@@ -40,7 +40,7 @@ export default function FollowUpRevisitPage() {
           onClick={() => router.push("/")}
           className="w-full px-6 py-3 bg-white border border-slate-200 text-slate-700 rounded-xl font-bold hover:bg-slate-50 transition-colors"
         >
-          Go to CAVISTA Home
+          Go to ClinAssist Home
         </button>
       </div>
     </div>

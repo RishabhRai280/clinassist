@@ -26,14 +26,23 @@ export default function HealthCompanionPage() {
   const [input, setInput] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const [dailyTip, setDailyTip] = useState<string>('');
-  const messagesEndRef = useRef<HTMLDivElement>(null);
+  const messagesContainerRef = useRef<HTMLDivElement>(null);
 
-  const scrollToBottom = () => {
-    messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
+  const scrollToBottom = (behavior: ScrollBehavior = 'smooth') => {
+    if (messagesContainerRef.current) {
+      const { scrollHeight, clientHeight } = messagesContainerRef.current;
+      messagesContainerRef.current.scrollTo({
+        top: scrollHeight - clientHeight,
+        behavior
+      });
+    }
   };
 
   useEffect(() => {
-    scrollToBottom();
+    // Only scroll if we have more than the initial message
+    if (messages.length > 1) {
+      scrollToBottom();
+    }
   }, [messages]);
 
   useEffect(() => {
@@ -128,12 +137,12 @@ export default function HealthCompanionPage() {
       <div className="absolute top-[-10%] right-[-5%] w-[500px] h-[500px] bg-emerald-500/10 rounded-full blur-[120px] pointer-events-none" />
       <div className="absolute bottom-[-10%] left-[-5%] w-[400px] h-[400px] bg-teal-500/10 rounded-full blur-[120px] pointer-events-none" />
 
-      {/* Sidebar Spacing / Header Padding Adjustment */}
+      {/* Main Container */}
       <div className="flex-1 flex flex-col min-h-0 relative z-10 overflow-hidden">
 
-        {/* Header Section */}
-        <div className="pt-16 md:pt-20 p-6 lg:px-10 bg-white/80 backdrop-blur-sm border-b border-slate-200 shrink-0">
-          <div className="flex items-center gap-3 mb-2">
+        {/* Header Section - Modern Floated Style */}
+        <div className="pt-10 md:pt-10 p-6 lg:px-10 bg-white/80 backdrop-blur-md border-b border-slate-200 shrink-0 z-20">
+          <div className="flex items-center gap-3">
             <div className="w-12 h-12 bg-gradient-to-br from-emerald-500 to-emerald-600 rounded-2xl flex items-center justify-center shadow-lg shadow-emerald-500/30">
               <Sparkles className="text-white" size={24} />
             </div>
@@ -142,12 +151,18 @@ export default function HealthCompanionPage() {
               <p className="text-sm text-slate-500 font-medium tracking-tight">Your personal clinical assistant</p>
             </div>
           </div>
+        </div>
 
-          {/* AI VIDEO CALL ENTRY POINT */}
+        {/* Messages Scrolling Area */}
+        <div
+          ref={messagesContainerRef}
+          className="flex-1 overflow-y-auto p-6 space-y-4"
+        >
+          {/* AI VIDEO CALL ENTRY POINT (Moved here to be scrollable) */}
           <motion.div
             initial={{ opacity: 0, scale: 0.95 }}
             animate={{ opacity: 1, scale: 1 }}
-            className="mt-6 mb-2 bg-gradient-to-r from-emerald-600 to-teal-700 p-6 rounded-3xl text-white shadow-xl shadow-emerald-500/20 relative overflow-hidden group border border-emerald-400/20"
+            className="mb-6 bg-gradient-to-r from-emerald-600 to-teal-700 p-6 rounded-3xl text-white shadow-xl shadow-emerald-500/20 relative overflow-hidden group border border-emerald-400/20"
           >
             <div className="absolute top-0 right-0 p-4 opacity-10 group-hover:rotate-12 transition-transform duration-700">
               <Video size={80} />
@@ -170,10 +185,6 @@ export default function HealthCompanionPage() {
               </Link>
             </div>
           </motion.div>
-        </div>
-
-        {/* Messages Scrolling Area */}
-        <div className="flex-1 overflow-y-auto p-6 space-y-4">
           <AnimatePresence>
             {messages.map((message) => (
               <motion.div
@@ -212,8 +223,6 @@ export default function HealthCompanionPage() {
               </div>
             </motion.div>
           )}
-
-          <div ref={messagesEndRef} />
         </div>
 
         {/* Input & Quick Actions (STICKY BOTTOM) */}

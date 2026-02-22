@@ -83,7 +83,7 @@ export default function AdminDashboard() {
             Admin <span className="text-indigo-600">Dashboard</span>
           </h1>
           <p className="text-slate-500 mt-1 font-medium">
-            System overview and quick actions for CAVISTA administration.
+            System overview and quick actions for ClinAssist administration.
           </p>
         </div>
 
@@ -154,14 +154,14 @@ export default function AdminDashboard() {
                     SEVERITY_COLORS[log.severity] || "bg-blue-50 text-blue-600";
                   const ts = log.timestamp?.toDate
                     ? log.timestamp
-                        .toDate()
-                        .toLocaleString("en-US", {
-                          month: "short",
-                          day: "2-digit",
-                          hour: "2-digit",
-                          minute: "2-digit",
-                          hour12: false,
-                        })
+                      .toDate()
+                      .toLocaleString("en-US", {
+                        month: "short",
+                        day: "2-digit",
+                        hour: "2-digit",
+                        minute: "2-digit",
+                        hour12: false,
+                      })
                     : "—";
                   return (
                     <div

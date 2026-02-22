@@ -1,5 +1,5 @@
 /**
- * FHIR Client Library for CAVISTA
+ * FHIR Client Library for ClinAssist
  *
  * Uses the HAPI FHIR Public Test Server (R4) for demonstration.
  * In production, this would connect to Epic, Cerner, or another EHR.
@@ -95,7 +95,7 @@ export async function testFhirConnection(
 }
 
 /**
- * Create a FHIR Patient resource from CAVISTA patient data.
+ * Create a FHIR Patient resource from ClinAssist patient data.
  */
 export function buildPatientResource(patient: {
     name: string;

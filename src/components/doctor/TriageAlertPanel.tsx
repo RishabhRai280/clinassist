@@ -63,7 +63,7 @@ export const TriageAlertPanel: React.FC<{ alerts: TriageAlert[] }> = ({ alerts }
             </div>
 
             <div className="p-4 bg-slate-50 border-t border-slate-100">
-                <p className="text-[10px] text-center text-slate-400 font-bold uppercase tracking-widest">Processed by CAVISTA Clinical AI</p>
+                <p className="text-[10px] text-center text-slate-400 font-bold uppercase tracking-widest">Processed by ClinAssist Clinical AI</p>
             </div>
         </div>
     );

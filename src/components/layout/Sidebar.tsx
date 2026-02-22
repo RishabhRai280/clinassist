@@ -37,7 +37,7 @@ export default function Sidebar({
   isMobile,
   onClose,
   roleLabel,
-  userName = "CAVISTA User",
+  userName = "ClinAssist User",
 }: SidebarProps) {
   const pathname = usePathname();
   const router = useRouter();

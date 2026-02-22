@@ -1,4 +1,4 @@
-// Resend Email Utility for CAVISTA Follow-up System
+// Resend Email Utility for ClinAssist Follow-up System
 // Install: npm install resend @react-email/components
 
 import { Resend } from "resend";
@@ -70,7 +70,7 @@ export async function sendFollowUpEmail({
       
       <!-- Header -->
       <div style="background: linear-gradient(135deg, #059669, #10b981); padding: 32px; text-align: center;">
-        <h1 style="margin: 0; color: white; font-size: 24px; font-weight: 800;">CAVISTA</h1>
+        <h1 style="margin: 0; color: white; font-size: 24px; font-weight: 800;">ClinAssist</h1>
         <p style="margin: 8px 0 0; color: rgba(255,255,255,0.9); font-size: 14px;">Smart EMR & Diagnostic Assistant</p>
       </div>
 
@@ -126,9 +126,9 @@ export async function sendFollowUpEmail({
       <!-- Footer -->
       <div style="background: #f8fafc; padding: 20px 32px; border-top: 1px solid #f1f5f9;">
         <p style="margin: 0; color: #94a3b8; font-size: 11px; text-align: center; line-height: 1.6;">
-          This is an automated follow-up from CAVISTA Smart EMR.<br/>
+          This is an automated follow-up from ClinAssist Smart EMR.<br/>
           If you have any concerns, please contact your healthcare provider directly.<br/><br/>
-          © ${new Date().getFullYear()} CAVISTA Health Team
+          © ${new Date().getFullYear()} ClinAssist Health Team
         </p>
       </div>
     </div>
@@ -139,21 +139,21 @@ export async function sendFollowUpEmail({
 
   try {
     const { data, error } = await resend.emails.send({
-      from: `CAVISTA Health <${FROM_EMAIL}>`,
+      from: `ClinAssist Health <${FROM_EMAIL}>`,
       to: [patientEmail],
       subject: "Follow-up: Your treatment is complete — How are you feeling?",
       html: htmlBody,
     });
 
     if (error) {
-      console.error("[CAVISTA Email] Failed to send follow-up:", error);
+      console.error("[ClinAssist Email] Failed to send follow-up:", error);
       return { success: false, error };
     }
 
-    console.log("[CAVISTA Email] Follow-up sent successfully:", data?.id);
+    console.log("[ClinAssist Email] Follow-up sent successfully:", data?.id);
     return { success: true, emailId: data?.id };
   } catch (err) {
-    console.error("[CAVISTA Email] Exception sending follow-up:", err);
+    console.error("[ClinAssist Email] Exception sending follow-up:", err);
     return { success: false, error: err };
   }
 }

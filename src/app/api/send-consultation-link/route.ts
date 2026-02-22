@@ -4,7 +4,7 @@ export async function POST(req: Request) {
     try {
         const { email, patientName, meetingUrl, id } = await req.json();
 
-        console.log(`[CAVISTA EMAIL MOCK] Sending meeting invite to ${email}`);
+        console.log(`[ClinAssist EMAIL MOCK] Sending meeting invite to ${email}`);
         console.log(`Link: ${meetingUrl}`);
 
         // This is a mock implementation for the hackathon. 
