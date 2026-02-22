@@ -35,13 +35,12 @@ function generateDoseLog(
   while (current <= end && current <= today) {
     const key = current.toISOString().split("T")[0];
     if (key === todayKey) {
-      // Today: pending (blank) by default
       log[key] = "pending";
     } else {
-      // Past dates: simulate some taken/missed pattern
+      // Past dates: mostly taken in mock data
       const dayNum = current.getDate();
       const rand = ((dayNum * 7 + current.getMonth() * 13) % 10) / 10;
-      log[key] = rand > 0.3 ? "taken" : "missed";
+      log[key] = rand > 0.2 ? "taken" : "missed";
     }
     current.setDate(current.getDate() + 1);
   }
@@ -246,104 +245,70 @@ export default function MedicationTrackerCalendar({
           const { doses, isCurrentMonth, isToday, isFuture, startingMeds } =
             getDayData(date);
           const hasDoses = doses.length > 0;
-          const allTaken =
-            hasDoses && !isFuture && doses.every((d) => d.status === "taken");
-          const anyMissed =
-            hasDoses && !isFuture && doses.some((d) => d.status === "missed");
-          const allPending =
-            hasDoses &&
-            !isFuture &&
-            doses.every(
-              (d) => d.status === "pending" || d.status === "upcoming",
-            );
-          // Show nothing (blank) if all doses are pending
+          const anyMissed = hasDoses && doses.some(d => d.status === "missed");
+          const allTaken = hasDoses && doses.every(d => d.status === "taken");
+          const anyTaken = hasDoses && doses.some(d => d.status === "taken");
 
           return (
             <div
               key={idx}
-              className={`relative p-1 border border-transparent text-center min-h-[44px] flex flex-col items-center justify-start gap-0.5
+              className={`relative p-1 border border-transparent text-center min-h-[48px] flex flex-col items-center justify-start gap-1
                 ${!isCurrentMonth ? "opacity-30" : ""}
-                ${isToday ? "bg-emerald-600 rounded-lg text-white" : ""}
+                ${isToday ? "bg-emerald-600 rounded-xl text-white shadow-lg shadow-emerald-200" : ""}
+                ${hasDoses && !isToday ? "bg-slate-50/50 rounded-xl" : ""}
               `}
             >
               {/* Date number */}
               <span
-                className={`text-xs font-semibold leading-none
-                  ${isToday ? "text-white" : isCurrentMonth ? "text-slate-700" : "text-slate-300"}
+                className={`text-[10px] font-bold leading-none mt-1
+                  ${isToday ? "text-white" : isCurrentMonth ? "text-slate-600" : "text-slate-300"}
                 `}
               >
                 {date.getDate()}
               </span>
 
-              {/* Starting medication names (only on start day, inside Today cell) */}
-              {isToday && startingMeds.length > 0 && (
-                <div className="flex flex-col gap-0 mt-0.5">
-                  {startingMeds.map((name, i) => (
-                    <div
-                      key={i}
-                      className="flex items-center gap-0.5 text-[7px] font-medium text-white/90 leading-tight"
-                    >
-                      <Check size={7} className="text-green-300 shrink-0" />
-                      <span className="truncate max-w-[40px]">{name}</span>
-                    </div>
-                  ))}
+              {/* Status indicator */}
+              {hasDoses && (
+                <div className="flex flex-col items-center justify-center flex-1 w-full pb-1">
+                  {anyMissed ? (
+                    <X size={12} className={isToday ? "text-red-200" : "text-red-500"} strokeWidth={3} />
+                  ) : allTaken ? (
+                    <Check size={12} className={isToday ? "text-green-200" : "text-emerald-500"} strokeWidth={3} />
+                  ) : (
+                    /* Default state: Dose scheduled but not yet missed or fully taken */
+                    <div className={`w-1.5 h-1.5 rounded-full ${isToday ? 'bg-white/60' : 'bg-slate-300'}`} />
+                  )}
                 </div>
               )}
-
-              {/* Dose status indicator */}
-              {hasDoses &&
-                !isFuture &&
-                !isToday &&
-                isCurrentMonth &&
-                !allPending && (
-                  <div className="mt-0.5">
-                    {allTaken ? (
-                      <Check
-                        size={14}
-                        className="text-emerald-500"
-                        strokeWidth={3}
-                      />
-                    ) : anyMissed ? (
-                      <X size={14} className="text-red-500" strokeWidth={3} />
-                    ) : null}
-                  </div>
-                )}
-
-              {/* Today cell status indicators */}
-              {isToday &&
-                hasDoses &&
-                !isFuture &&
-                startingMeds.length === 0 &&
-                !allPending && (
-                  <div className="mt-0.5">
-                    {allTaken ? (
-                      <Check
-                        size={14}
-                        className="text-green-200"
-                        strokeWidth={3}
-                      />
-                    ) : anyMissed ? (
-                      <X size={14} className="text-red-200" strokeWidth={3} />
-                    ) : null}
-                  </div>
-                )}
             </div>
           );
         })}
       </div>
 
       {/* Legend */}
-      <div className="flex items-center gap-6 mt-4 pt-3 border-t border-slate-100">
-        <div className="flex items-center gap-1.5">
-          <Check size={14} className="text-emerald-500" strokeWidth={3} />
-          <span className="text-xs text-slate-500 font-medium">
+      <div className="grid grid-cols-2 gap-3 mt-4 pt-4 border-t border-slate-100">
+        <div className="flex items-center gap-2">
+          <div className="bg-emerald-50 p-1.5 rounded-lg">
+            <Check size={12} className="text-emerald-600" strokeWidth={3} />
+          </div>
+          <span className="text-[10px] text-slate-500 font-bold uppercase tracking-wider">
             Doses Taken
           </span>
         </div>
-        <div className="flex items-center gap-1.5">
-          <X size={14} className="text-red-500" strokeWidth={3} />
-          <span className="text-xs text-slate-500 font-medium">
+        <div className="flex items-center gap-2">
+          <div className="bg-red-50 p-1.5 rounded-lg">
+            <X size={12} className="text-red-600" strokeWidth={3} />
+          </div>
+          <span className="text-[10px] text-slate-500 font-bold uppercase tracking-wider">
             Doses Missed
+          </span>
+        </div>
+        <div className="flex items-center gap-2">
+          <div className="bg-slate-50 p-1.5 rounded-lg flex items-center justify-center">
+            <div className="w-1.5 h-1.5 rounded-full bg-slate-400" />
+          </div>
+          <span className="text-[10px] text-slate-500 font-bold uppercase tracking-wider">
+            Scheduled
           </span>
         </div>
       </div>
