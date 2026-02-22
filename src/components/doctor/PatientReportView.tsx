@@ -1,6 +1,7 @@
 "use client";
 
 import React from "react";
+import Image from "next/image";
 import {
   Heart,
   Smile,
@@ -22,8 +23,11 @@ export default function PatientReportView({
   return (
     <div className="space-y-6">
       {/* Friendly header */}
-      <div className="bg-gradient-to-r from-indigo-500 to-purple-500 text-white rounded-2xl p-6">
-        <div className="flex items-center gap-3 mb-2">
+      <div className="bg-gradient-to-r from-indigo-500 to-purple-500 text-white rounded-2xl p-6 relative overflow-hidden">
+        <div className="absolute top-0 right-0 p-4 opacity-20">
+          <Image src="/LOGO.png" alt="ClinAssist Logo" width={64} height={64} className="grayscale brightness-0 invert" />
+        </div>
+        <div className="flex items-center gap-3 mb-2 relative z-10">
           <Heart className="w-6 h-6" />
           <h2 className="text-lg font-black tracking-tight">
             Your Visit Summary
@@ -171,11 +175,10 @@ function Card({
 }) {
   return (
     <div
-      className={`rounded-2xl border p-5 ${
-        variant === "warn"
+      className={`rounded-2xl border p-5 ${variant === "warn"
           ? "bg-red-50/50 border-red-200"
           : "bg-white border-slate-100"
-      }`}
+        }`}
     >
       <div className="flex items-center gap-2 mb-3">
         {icon}

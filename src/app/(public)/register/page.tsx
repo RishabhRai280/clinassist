@@ -2,6 +2,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
+import Image from "next/image";
 import { motion } from "framer-motion";
 import {
   Loader2,
@@ -218,9 +219,13 @@ export default function Register() {
             href="/"
             className="flex items-center gap-3 w-fit hover:opacity-80 transition-opacity"
           >
-            <div className="h-10 w-10 rounded-lg bg-teal-600/20 border border-teal-500/30 grid place-items-center">
-              <Shield className="w-5 h-5 text-teal-400" />
-            </div>
+            <Image
+              src="/LOGO.png"
+              alt="ClinAssist Logo"
+              width={40}
+              height={40}
+              className="rounded-lg object-contain"
+            />
             <span className="text-2xl font-bold tracking-tight text-white">
               ClinAssist
             </span>
@@ -260,7 +265,13 @@ export default function Register() {
               href="/"
               className="lg:hidden inline-flex items-center gap-2 mb-8"
             >
-              <Shield className="w-6 h-6 text-teal-700" />
+              <Image
+                src="/LOGO.png"
+                alt="ClinAssist Logo"
+                width={32}
+                height={32}
+                className="rounded-lg object-contain"
+              />
               <span className="text-2xl font-bold tracking-tight text-slate-900">
                 ClinAssist
               </span>

@@ -2,6 +2,7 @@
 import { useState, useEffect } from "react";
 import { doc, getDoc, setDoc, updateDoc } from "firebase/firestore";
 import { db } from "@/lib/firebase";
+import Image from "next/image";
 import { useAuth } from "@/context/AuthContext";
 import { logEmrSync } from "@/lib/audit";
 
@@ -172,9 +173,14 @@ export default function DoctorProfile() {
 
   return (
     <div className="max-w-4xl mx-auto space-y-6">
-      <h1 className="text-2xl font-bold text-slate-800">
-        Doctor Profile & Settings
-      </h1>
+      <div className="flex items-center gap-4 mb-2">
+        <div className="bg-white p-2 rounded-xl shadow-sm border border-slate-100">
+          <Image src="/LOGO.png" alt="ClinAssist" width={32} height={32} className="object-contain" />
+        </div>
+        <h1 className="text-2xl font-bold text-slate-800">
+          Doctor Profile & Settings
+        </h1>
+      </div>
 
       {/* Personal Information */}
       <div className="bg-white rounded-lg shadow-sm p-6 border">
@@ -370,11 +376,10 @@ export default function DoctorProfile() {
           {/* Connection Test Result */}
           {connectionResult && (
             <div
-              className={`px-4 py-3 rounded-md text-sm font-medium ${
-                connectionResult.ok
-                  ? "bg-green-50 border border-green-200 text-green-700"
-                  : "bg-red-50 border border-red-200 text-red-700"
-              }`}
+              className={`px-4 py-3 rounded-md text-sm font-medium ${connectionResult.ok
+                ? "bg-green-50 border border-green-200 text-green-700"
+                : "bg-red-50 border border-red-200 text-red-700"
+                }`}
             >
               {connectionResult.ok ? "✓ " : "✗ "}
               {connectionResult.message}

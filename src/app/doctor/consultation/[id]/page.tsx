@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState, useRef, useCallback, useEffect } from "react";
+import Image from "next/image";
 import {
   Mic,
   MicOff,
@@ -20,12 +21,14 @@ import {
   Volume2,
   CheckCircle2,
   BrainCircuit,
+  Plus,
+  X,
 } from "lucide-react";
 import { getPatient } from "@/types/consultation";
 import type { DoctorReport, PatientReport } from "@/types/consultation";
 import DoctorReportView from "@/components/doctor/DoctorReportView";
 import PatientReportView from "@/components/doctor/PatientReportView";
-import { AIAgentAvatar } from "@/components/shared/AIAgentAvatar";
+// AIAgentAvatar removed from header per UI cleanup
 import { db } from "@/lib/firebase";
 import {
   collection,
@@ -106,10 +109,12 @@ export default function ConsultationRoom({
   const [saveError, setSaveError] = useState<string | null>(null);
   const [isSaving, setIsSaving] = useState(false);
   const [isMeetingActive, setIsMeetingActive] = useState(false);
-  const [liveTranscript, setLiveTranscript] = useState<Array<{ role: string, text: string }>>([]);
+  const [liveTranscript, setLiveTranscript] = useState<
+    Array<{ role: string; text: string }>
+  >([]);
   const [isWatchingLive, setIsWatchingLive] = useState(false);
   const [isEmailSending, setIsEmailSending] = useState(false);
-  const meetingUrl = `https://meet.jit.si/Cavista-Consult-${id}-${patient.name.replace(/\s+/g, '-')}`;
+  const meetingUrl = `https://meet.jit.si/Cavista-Consult-${id}-${patient.name.replace(/\s+/g, "-")}`;
 
   // ── ICD search state ──
   const [icdQuery, setIcdQuery] = useState("");
@@ -122,6 +127,14 @@ export default function ConsultationRoom({
     }>
   >([]);
   const [isSearchingICD, setIsSearchingICD] = useState(false);
+  const [selectedICDCodes, setSelectedICDCodes] = useState<
+    Array<{
+      code: string;
+      description: string;
+      category: string;
+      suggestedTreatments: string[];
+    }>
+  >([]);
 
   /* ── Web Speech API: toggle listening ── */
   const toggleListening = useCallback(() => {
@@ -199,16 +212,19 @@ export default function ConsultationRoom({
   // Real-time listener for AI Intake
   useEffect(() => {
     if (!id) return;
-    const unsub = onSnapshot(doc(db, "active-ai-consultations", id), (docSnap) => {
-      if (docSnap.exists()) {
-        const data = docSnap.data();
-        if (data.transcript) {
-          setLiveTranscript(data.transcript);
-          // Auto-copy the transcript to the main text area if desired
-          // setTranscript(data.transcript.map(t => `${t.role}: ${t.text}`).join('\n'));
+    const unsub = onSnapshot(
+      doc(db, "active-ai-consultations", id),
+      (docSnap) => {
+        if (docSnap.exists()) {
+          const data = docSnap.data();
+          if (data.transcript) {
+            setLiveTranscript(data.transcript);
+            // Auto-copy the transcript to the main text area if desired
+            // setTranscript(data.transcript.map(t => `${t.role}: ${t.text}`).join('\n'));
+          }
         }
-      }
-    });
+      },
+    );
     return () => unsub();
   }, [id]);
 
@@ -218,7 +234,10 @@ export default function ConsultationRoom({
     const utterance = new SpeechSynthesisUtterance(text);
     const voices = synth.getVoices();
     // Try to find a more natural voice
-    const naturalVoice = voices.find(v => v.name.includes('Google') || v.name.includes('Premium')) || voices[0];
+    const naturalVoice =
+      voices.find(
+        (v) => v.name.includes("Google") || v.name.includes("Premium"),
+      ) || voices[0];
     utterance.voice = naturalVoice;
     utterance.rate = 0.9;
     utterance.pitch = 1.0;
@@ -230,18 +249,20 @@ export default function ConsultationRoom({
     setIsEmailSending(true);
     try {
       // Mock API call to send email
-      const response = await fetch('/api/send-consultation-link', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+      const response = await fetch("/api/send-consultation-link", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           email: patient.email,
           patientName: patient.name,
           meetingUrl: meetingUrl,
-          id: id
-        })
+          id: id,
+        }),
       });
       setIsMeetingActive(true);
-      speak(`Initializing video consultation with ${patient.name}. The invite link has been sent to their email.`);
+      speak(
+        `Initializing video consultation with ${patient.name}. The invite link has been sent to their email.`,
+      );
     } catch (error) {
       console.error("Failed to send meeting link", error);
       // Still start meeting even if email fails in this demo
@@ -407,7 +428,10 @@ export default function ConsultationRoom({
 
           console.log("[ClinAssist] Patient consultation record updated");
         } catch (innerErr) {
-          console.warn("[ClinAssist] Could not update patient record:", innerErr);
+          console.warn(
+            "[ClinAssist] Could not update patient record:",
+            innerErr,
+          );
           // Not a fatal error — consultation was still saved
         }
       }
@@ -431,11 +455,22 @@ export default function ConsultationRoom({
     <div className="h-full flex flex-col gap-5 pt-12 md:pt-16">
       {/* ─── Header ─── */}
       <div className="bg-white rounded-2xl shadow-sm border border-slate-100 p-5 flex flex-wrap items-center justify-between gap-4">
-        <div>
-          <h1 className="text-xl font-black text-slate-900 tracking-tight">
-            Consultation Room
-          </h1>
-          <p className="text-sm text-slate-500 mt-0.5">Session #{id}</p>
+        <div className="flex items-center gap-3">
+          <div className="bg-slate-50 p-2 rounded-xl border border-slate-100">
+            <Image
+              src="/LOGO.png"
+              alt="ClinAssist"
+              width={32}
+              height={32}
+              className="object-contain"
+            />
+          </div>
+          <div>
+            <h1 className="text-xl font-black text-slate-900 tracking-tight">
+              Consultation Room
+            </h1>
+            <p className="text-sm text-slate-500 mt-0.5">Session #{id}</p>
+          </div>
         </div>
         <div className="flex items-center gap-4">
           {/* Patient pill */}
@@ -452,19 +487,16 @@ export default function ConsultationRoom({
           </div>
           {/* Status badge */}
           <span
-            className={`text-xs px-3 py-1 rounded-full font-bold ${patient.status === "Critical"
-              ? "bg-red-100 text-red-700"
-              : patient.status === "Follow-up"
-                ? "bg-amber-100 text-amber-700"
-                : "bg-green-100 text-green-700"
-              }`}
+            className={`text-xs px-3 py-1 rounded-full font-bold ${
+              patient.status === "Critical"
+                ? "bg-red-100 text-red-700"
+                : patient.status === "Follow-up"
+                  ? "bg-amber-100 text-amber-700"
+                  : "bg-green-100 text-green-700"
+            }`}
           >
             {patient.status}
           </span>
-
-          <div className="ml-4 pl-4 border-l border-slate-100 hidden sm:block">
-            <AIAgentAvatar state={isExtracting ? 'speaking' : 'idle'} size="sm" />
-          </div>
         </div>
       </div>
 
@@ -477,8 +509,9 @@ export default function ConsultationRoom({
               <div className="flex justify-between items-center mb-4">
                 <h2 className="text-base font-black text-slate-800 flex items-center gap-2">
                   <span
-                    className={`w-3 h-3 rounded-full ${isListening ? "bg-red-500 animate-pulse" : "bg-slate-300"
-                      }`}
+                    className={`w-3 h-3 rounded-full ${
+                      isListening ? "bg-red-500 animate-pulse" : "bg-slate-300"
+                    }`}
                   />
                   Live Dictation
                   <span className="text-xs font-medium text-slate-400 ml-1">
@@ -488,10 +521,11 @@ export default function ConsultationRoom({
                 <div className="flex gap-2">
                   <button
                     onClick={handleStartMeeting}
-                    className={`flex items-center gap-2 px-4 py-2.5 rounded-xl font-bold text-sm text-white transition-all shadow-sm ${isMeetingActive
-                      ? "bg-slate-700 hover:bg-slate-800"
-                      : "bg-indigo-600 hover:bg-indigo-700 shadow-indigo-200"
-                      }`}
+                    className={`flex items-center gap-2 px-4 py-2.5 rounded-xl font-bold text-sm text-white transition-all shadow-sm ${
+                      isMeetingActive
+                        ? "bg-slate-700 hover:bg-slate-800"
+                        : "bg-indigo-600 hover:bg-indigo-700 shadow-indigo-200"
+                    }`}
                   >
                     {isEmailSending ? (
                       <Loader2 className="w-4 h-4 animate-spin" />
@@ -502,10 +536,11 @@ export default function ConsultationRoom({
                   </button>
                   <button
                     onClick={toggleListening}
-                    className={`flex items-center gap-2 px-5 py-2.5 rounded-xl font-bold text-sm text-white transition-all shadow-sm ${isListening
-                      ? "bg-red-600 hover:bg-red-700 shadow-red-200"
-                      : "bg-teal-600 hover:bg-teal-700 shadow-teal-200"
-                      }`}
+                    className={`flex items-center gap-2 px-5 py-2.5 rounded-xl font-bold text-sm text-white transition-all shadow-sm ${
+                      isListening
+                        ? "bg-red-600 hover:bg-red-700 shadow-red-200"
+                        : "bg-teal-600 hover:bg-teal-700 shadow-teal-200"
+                    }`}
                   >
                     {isListening ? (
                       <>
@@ -574,10 +609,11 @@ export default function ConsultationRoom({
                 <button
                   onClick={handleExtractEMR}
                   disabled={isExtracting || !transcript.trim()}
-                  className={`flex items-center gap-2 px-5 py-2.5 rounded-xl font-bold text-sm text-white transition-all shadow-sm ${isExtracting || !transcript.trim()
-                    ? "bg-slate-300 cursor-not-allowed"
-                    : "bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 shadow-emerald-200"
-                    }`}
+                  className={`flex items-center gap-2 px-5 py-2.5 rounded-xl font-bold text-sm text-white transition-all shadow-sm ${
+                    isExtracting || !transcript.trim()
+                      ? "bg-slate-300 cursor-not-allowed"
+                      : "bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 shadow-emerald-200"
+                  }`}
                 >
                   {isExtracting ? (
                     <>
@@ -603,17 +639,17 @@ export default function ConsultationRoom({
 
           {/* Right 1/3 — Clinical Observations + Patient Context */}
           <div className="col-span-1 flex flex-col gap-5 overflow-y-auto">
-            {/* NEW: Live AI Feed Card */}
+            {/* Live AI Feed Card */}
             <div className="bg-gradient-to-br from-emerald-600 to-teal-700 rounded-2xl shadow-xl border border-white/20 p-5 text-white overflow-hidden relative group">
               <div className="absolute top-0 right-0 p-4 opacity-10 group-hover:rotate-12 transition-transform duration-700">
                 <BrainCircuit size={80} />
               </div>
 
-              <h3 className="text-sm font-black uppercase tracking-wider mb-4 flex items-center justify-between">
-                <div className="flex items-center gap-2">
-                  <Sparkles className="text-white" size={16} />
+              <h3 className="text-xs font-black uppercase tracking-widest mb-4 flex items-center justify-between">
+                <span className="flex items-center gap-2">
+                  <Sparkles className="text-white" size={14} />
                   Live AI Intake Feed
-                </div>
+                </span>
                 {liveTranscript.length > 0 && (
                   <span className="flex items-center gap-1 bg-white/20 text-white px-2 py-0.5 rounded-full text-[8px] animate-pulse">
                     <Activity size={8} /> LIVE
@@ -625,13 +661,20 @@ export default function ConsultationRoom({
                 {liveTranscript.length === 0 ? (
                   <div className="h-full flex flex-col items-center justify-center text-center opacity-60 py-10">
                     <Activity size={32} className="mb-2" />
-                    <p className="text-[10px] font-bold">Awaiting session data...</p>
+                    <p className="text-[10px] font-bold">
+                      Awaiting session data...
+                    </p>
                   </div>
                 ) : (
                   liveTranscript.slice(-10).map((msg, i) => (
-                    <div key={i} className={`p-2 rounded-lg text-[11px] ${msg.role === 'user' ? 'bg-white/10 border border-white/10' : 'bg-emerald-400/20 border border-white/10'}`}>
-                      <span className={`font-black uppercase text-[8px] mr-2 ${msg.role === 'user' ? 'text-emerald-100' : 'text-white'}`}>
-                        {msg.role === 'user' ? 'Patient' : 'Aria'}
+                    <div
+                      key={i}
+                      className={`p-2 rounded-lg text-[11px] ${msg.role === "user" ? "bg-white/10 border border-white/10" : "bg-emerald-400/20 border border-white/10"}`}
+                    >
+                      <span
+                        className={`font-black uppercase text-[8px] mr-2 ${msg.role === "user" ? "text-emerald-100" : "text-white"}`}
+                      >
+                        {msg.role === "user" ? "Patient" : "Aria"}
                       </span>
                       <p className="text-white/90 mt-0.5">{msg.text}</p>
                     </div>
@@ -642,7 +685,9 @@ export default function ConsultationRoom({
               {liveTranscript.length > 0 && (
                 <button
                   onClick={() => {
-                    const fullText = liveTranscript.map(m => `${m.role.toUpperCase()}: ${m.text}`).join('\n\n');
+                    const fullText = liveTranscript
+                      .map((m) => `${m.role.toUpperCase()}: ${m.text}`)
+                      .join("\n\n");
                     setTranscript(fullText);
                   }}
                   className="w-full py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-black transition-all flex items-center justify-center gap-2 shadow-lg shadow-emerald-900/40"
@@ -754,8 +799,38 @@ export default function ConsultationRoom({
             {/* ICD-10 Quick Lookup */}
             <div className="bg-white rounded-2xl shadow-sm border border-slate-100 p-5">
               <h3 className="text-sm font-black text-slate-800 uppercase tracking-wider mb-3 flex items-center gap-2">
-                <Search className="w-4 h-4" /> ICD-10 Lookup
+                <Search className="w-4 h-4" /> ICD-10 Lookup & Select
               </h3>
+
+              {/* Selected ICD Codes */}
+              {selectedICDCodes.length > 0 && (
+                <div className="mb-3 space-y-1.5">
+                  <p className="text-[9px] font-black text-emerald-600 uppercase tracking-widest">
+                    Selected Codes ({selectedICDCodes.length})
+                  </p>
+                  <div className="flex flex-wrap gap-1.5">
+                    {selectedICDCodes.map((c) => (
+                      <span
+                        key={c.code}
+                        className="inline-flex items-center gap-1 bg-emerald-100 text-emerald-800 text-[10px] font-bold px-2 py-1 rounded-lg border border-emerald-200"
+                      >
+                        <code className="font-mono">{c.code}</code>
+                        <button
+                          onClick={() =>
+                            setSelectedICDCodes((prev) =>
+                              prev.filter((s) => s.code !== c.code),
+                            )
+                          }
+                          className="ml-0.5 hover:text-red-600 transition-colors"
+                        >
+                          <X size={10} />
+                        </button>
+                      </span>
+                    ))}
+                  </div>
+                </div>
+              )}
+
               <div className="flex gap-2 mb-3">
                 <input
                   type="text"
@@ -779,41 +854,63 @@ export default function ConsultationRoom({
               </div>
               {icdResults.length > 0 && (
                 <div className="space-y-2 max-h-[240px] overflow-y-auto">
-                  {icdResults.map((r, i) => (
-                    <div
-                      key={i}
-                      className="bg-emerald-50 rounded-lg p-2.5 border border-emerald-100"
-                    >
-                      <div className="flex items-center gap-2 mb-1">
-                        <code className="text-[10px] font-mono bg-white px-1.5 py-0.5 rounded border text-emerald-700 font-bold">
-                          {r.code}
-                        </code>
-                        <span className="text-xs font-bold text-slate-800 line-clamp-1">
-                          {r.description}
-                        </span>
-                      </div>
-                      {r.suggestedTreatments?.length > 0 && (
-                        <div className="mt-1.5">
-                          <p className="text-[9px] font-black text-emerald-500 uppercase tracking-widest mb-0.5">
-                            Treatments
-                          </p>
-                          {r.suggestedTreatments.slice(0, 3).map((t, ti) => (
-                            <p
-                              key={ti}
-                              className="text-[10px] text-slate-600 leading-snug"
-                            >
-                              • {t}
-                            </p>
-                          ))}
-                          {r.suggestedTreatments.length > 3 && (
-                            <p className="text-[10px] text-slate-400 italic">
-                              +{r.suggestedTreatments.length - 3} more...
-                            </p>
-                          )}
+                  {icdResults.map((r, i) => {
+                    const isSelected = selectedICDCodes.some(
+                      (s) => s.code === r.code,
+                    );
+                    return (
+                      <div
+                        key={i}
+                        className={`rounded-lg p-2.5 border transition-all ${isSelected ? "bg-emerald-100 border-emerald-300 ring-1 ring-emerald-400/30" : "bg-emerald-50 border-emerald-100"}`}
+                      >
+                        <div className="flex items-center gap-2 mb-1">
+                          <code className="text-[10px] font-mono bg-white px-1.5 py-0.5 rounded border text-emerald-700 font-bold">
+                            {r.code}
+                          </code>
+                          <span className="text-xs font-bold text-slate-800 line-clamp-1 flex-1">
+                            {r.description}
+                          </span>
+                          <button
+                            onClick={() => {
+                              if (isSelected) {
+                                setSelectedICDCodes((prev) =>
+                                  prev.filter((s) => s.code !== r.code),
+                                );
+                              } else {
+                                setSelectedICDCodes((prev) => [...prev, r]);
+                              }
+                            }}
+                            className={`shrink-0 p-1 rounded-md transition-all ${isSelected ? "bg-red-100 text-red-600 hover:bg-red-200" : "bg-emerald-200 text-emerald-700 hover:bg-emerald-300"}`}
+                            title={
+                              isSelected ? "Remove" : "Select this ICD code"
+                            }
+                          >
+                            {isSelected ? <X size={12} /> : <Plus size={12} />}
+                          </button>
                         </div>
-                      )}
-                    </div>
-                  ))}
+                        {r.suggestedTreatments?.length > 0 && (
+                          <div className="mt-1.5">
+                            <p className="text-[9px] font-black text-emerald-500 uppercase tracking-widest mb-0.5">
+                              Treatments
+                            </p>
+                            {r.suggestedTreatments.slice(0, 3).map((t, ti) => (
+                              <p
+                                key={ti}
+                                className="text-[10px] text-slate-600 leading-snug"
+                              >
+                                • {t}
+                              </p>
+                            ))}
+                            {r.suggestedTreatments.length > 3 && (
+                              <p className="text-[10px] text-slate-400 italic">
+                                +{r.suggestedTreatments.length - 3} more...
+                              </p>
+                            )}
+                          </div>
+                        )}
+                      </div>
+                    );
+                  })}
                 </div>
               )}
             </div>
@@ -840,7 +937,7 @@ export default function ConsultationRoom({
             />
 
             <button
-              onClick={() => speak(patientReport?.whatWeFound || '')}
+              onClick={() => speak(patientReport?.whatWeFound || "")}
               className="flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-bold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 transition-all border border-emerald-200"
             >
               <Volume2 className="w-4 h-4" />
@@ -860,12 +957,13 @@ export default function ConsultationRoom({
               <button
                 onClick={handleSaveToFirestore}
                 disabled={soapSaved || isSaving}
-                className={`flex items-center gap-2 px-4 py-2 text-xs font-bold rounded-xl transition-colors ${soapSaved
-                  ? "bg-green-700 text-white cursor-default"
-                  : isSaving
-                    ? "bg-slate-300 text-white cursor-wait"
-                    : "bg-green-600 text-white hover:bg-green-700"
-                  }`}
+                className={`flex items-center gap-2 px-4 py-2 text-xs font-bold rounded-xl transition-colors ${
+                  soapSaved
+                    ? "bg-green-700 text-white cursor-default"
+                    : isSaving
+                      ? "bg-slate-300 text-white cursor-wait"
+                      : "bg-green-600 text-white hover:bg-green-700"
+                }`}
               >
                 {soapSaved ? (
                   <>
@@ -932,10 +1030,11 @@ function TabButton({
   return (
     <button
       onClick={onClick}
-      className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-bold transition-all ${active
-        ? "bg-slate-900 text-white shadow-sm"
-        : "text-slate-500 hover:bg-slate-100"
-        }`}
+      className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-bold transition-all ${
+        active
+          ? "bg-slate-900 text-white shadow-sm"
+          : "text-slate-500 hover:bg-slate-100"
+      }`}
     >
       {icon}
       {label}

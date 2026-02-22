@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
+import Image from "next/image";
 import { useDoctorData } from "@/hooks/useDoctorData";
 import { DoctorStatCard } from "@/components/doctor/DoctorStatCard";
 import { TriageAlertPanel } from "@/components/doctor/TriageAlertPanel";
@@ -68,18 +69,29 @@ export default function DoctorDashboard() {
       <div className="max-w-7xl mx-auto space-y-8 relative z-10">
         {/* 1. Header Section */}
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
-          <div>
-            <h1 className="text-3xl font-black text-slate-900 tracking-tight">
-              Good morning,{" "}
-              <span className="text-emerald-700">{doctor.name}</span>
-            </h1>
-            <p className="text-slate-500 mt-1 font-medium">
-              You have{" "}
-              <strong className="text-emerald-700">
-                {doctor.upcoming.length} patients
-              </strong>{" "}
-              scheduled for today.
-            </p>
+          <div className="flex items-center gap-4">
+            <div className="bg-white p-2.5 rounded-2xl shadow-sm border border-slate-200/60 transition-transform hover:scale-105">
+              <Image
+                src="/LOGO.png"
+                alt="ClinAssist Logo"
+                width={40}
+                height={40}
+                className="object-contain"
+              />
+            </div>
+            <div>
+              <h1 className="text-3xl font-black text-slate-900 tracking-tight">
+                Good morning,{" "}
+                <span className="text-emerald-700">{doctor.name}</span>
+              </h1>
+              <p className="text-slate-500 mt-1 font-medium">
+                You have{" "}
+                <strong className="text-emerald-700">
+                  {doctor.upcoming.length} patients
+                </strong>{" "}
+                scheduled for today.
+              </p>
+            </div>
           </div>
 
           <div className="flex items-center gap-4">

@@ -2,6 +2,7 @@
 
 import React from "react";
 import Link from "next/link";
+import Image from "next/image";
 import {
   Users,
   Activity,
@@ -78,13 +79,24 @@ export default function AdminDashboard() {
     <div className="p-4 sm:p-6 lg:p-8 bg-[#f8fafc] min-h-screen">
       <div className="max-w-7xl mx-auto space-y-8">
         {/* Header */}
-        <div>
-          <h1 className="text-3xl font-black text-slate-900 tracking-tight">
-            Admin <span className="text-indigo-600">Dashboard</span>
-          </h1>
-          <p className="text-slate-500 mt-1 font-medium">
-            System overview and quick actions for ClinAssist administration.
-          </p>
+        <div className="flex items-center gap-4">
+          <div className="bg-white p-2.5 rounded-2xl shadow-sm border border-slate-100">
+            <Image
+              src="/LOGO.png"
+              alt="ClinAssist Logo"
+              width={40}
+              height={40}
+              className="object-contain"
+            />
+          </div>
+          <div>
+            <h1 className="text-3xl font-black text-slate-900 tracking-tight">
+              Admin <span className="text-indigo-600">Dashboard</span>
+            </h1>
+            <p className="text-slate-500 mt-1 font-medium">
+              System overview and quick actions for ClinAssist administration.
+            </p>
+          </div>
         </div>
 
         {/* Stats Grid */}

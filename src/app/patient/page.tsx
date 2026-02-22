@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
+import Image from "next/image";
 import { usePatientData } from "@/hooks/usePatientData";
 import { VitalCard } from "@/components/patient/VitalCard";
 import { HealthScore } from "@/components/patient/HealthScore";
@@ -99,17 +100,28 @@ export default function PatientDashboard() {
       <div className="space-y-8 max-w-7xl mx-auto relative z-10 pb-12">
         {/* 1. Welcome Header */}
         <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-6">
-          <div>
-            <h1 className="text-4xl font-black text-slate-900 tracking-tight">
-              Welcome back,{" "}
-              <span className="text-emerald-700">
-                {patient.name.split(" ")[0]}
-              </span>
-              .
-            </h1>
-            <p className="text-slate-500 mt-1 font-medium text-lg">
-              Your health dashboard is up to date.
-            </p>
+          <div className="flex items-center gap-5">
+            <div className="bg-white p-3 rounded-2xl shadow-sm border border-slate-100 transition-transform hover:scale-105">
+              <Image
+                src="/LOGO.png"
+                alt="ClinAssist Logo"
+                width={48}
+                height={48}
+                className="object-contain"
+              />
+            </div>
+            <div>
+              <h1 className="text-4xl font-black text-slate-900 tracking-tight">
+                Welcome back,{" "}
+                <span className="text-emerald-700">
+                  {patient.name.split(" ")[0]}
+                </span>
+                .
+              </h1>
+              <p className="text-slate-500 mt-1 font-medium text-lg">
+                Your health dashboard is up to date.
+              </p>
+            </div>
           </div>
           <div className="flex bg-white p-1 rounded-2xl border border-slate-100 shadow-sm">
             <button
@@ -249,13 +261,12 @@ export default function PatientDashboard() {
                           <p className="text-xs text-slate-500">{lab.value}</p>
                         </div>
                         <span
-                          className={`text-[10px] font-black px-2.5 py-1 rounded-full uppercase ${
-                            lab.status === "Normal"
-                              ? "bg-green-100 text-green-700"
-                              : lab.status === "Borderline"
-                                ? "bg-amber-100 text-amber-700"
-                                : "bg-red-100 text-red-700"
-                          }`}
+                          className={`text-[10px] font-black px-2.5 py-1 rounded-full uppercase ${lab.status === "Normal"
+                            ? "bg-green-100 text-green-700"
+                            : lab.status === "Borderline"
+                              ? "bg-amber-100 text-amber-700"
+                              : "bg-red-100 text-red-700"
+                            }`}
                         >
                           {lab.status}
                         </span>
@@ -359,7 +370,7 @@ export default function PatientDashboard() {
 
                 <div className="flex flex-wrap gap-4">
                   {patient.carePlan?.medications &&
-                  patient.carePlan.medications.length > 0 ? (
+                    patient.carePlan.medications.length > 0 ? (
                     patient.carePlan.medications.map((med, idx) => (
                       <div
                         key={med.id || idx}

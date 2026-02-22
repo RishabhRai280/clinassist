@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
+import Image from "next/image";
 import { useSearchParams, useRouter } from "next/navigation";
 import { CheckCircle2, RefreshCw, Loader2, AlertTriangle } from "lucide-react";
 
@@ -62,6 +63,9 @@ export default function FollowUpRespondPage() {
     return (
       <div className="min-h-screen bg-[#f8fafc] flex items-center justify-center p-6">
         <div className="max-w-md w-full bg-white rounded-2xl shadow-lg border border-slate-100 p-8 text-center space-y-4">
+          <div className="flex justify-center mb-2">
+            <Image src="/LOGO.png" alt="ClinAssist" width={40} height={40} className="object-contain grayscale opacity-50" />
+          </div>
           <div className="w-16 h-16 bg-amber-50 rounded-full flex items-center justify-center mx-auto">
             <AlertTriangle size={32} className="text-amber-600" />
           </div>
@@ -87,6 +91,9 @@ export default function FollowUpRespondPage() {
     return (
       <div className="min-h-screen bg-[#f8fafc] flex items-center justify-center p-6">
         <div className="max-w-md w-full bg-white rounded-2xl shadow-lg border border-slate-100 p-8 text-center space-y-4">
+          <div className="flex justify-center mb-2">
+            <Image src="/LOGO.png" alt="ClinAssist" width={40} height={40} className="object-contain" />
+          </div>
           <div className="w-16 h-16 bg-emerald-50 rounded-full flex items-center justify-center mx-auto">
             <CheckCircle2 size={32} className="text-emerald-600" />
           </div>
@@ -116,6 +123,9 @@ export default function FollowUpRespondPage() {
   return (
     <div className="min-h-screen bg-[#f8fafc] flex items-center justify-center p-6">
       <div className="max-w-md w-full bg-white rounded-2xl shadow-lg border border-slate-100 p-8 text-center space-y-4">
+        <div className="flex justify-center mb-2">
+          <Image src="/LOGO.png" alt="ClinAssist" width={40} height={40} className="object-contain" />
+        </div>
         <div className="w-16 h-16 bg-blue-50 rounded-full flex items-center justify-center mx-auto">
           <RefreshCw size={32} className="text-blue-600" />
         </div>

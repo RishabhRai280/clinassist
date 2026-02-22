@@ -277,7 +277,13 @@ export default function CavistaLandingPage() {
                     <div className="grid grid-cols-1 md:grid-cols-4 gap-12 mb-12">
                         <div className="col-span-1 md:col-span-1">
                             <Link href="/" className="flex items-center gap-3 mb-6">
-                                <Shield className="w-6 h-6 text-emerald-400" />
+                                <Image
+                                    src="/LOGO.png"
+                                    alt="ClinAssist Logo"
+                                    width={32}
+                                    height={32}
+                                    className="rounded-lg object-contain brightness-0 invert"
+                                />
                                 <span className="text-2xl font-bold tracking-tight text-white">ClinAssist</span>
                             </Link>
                             <p className="text-emerald-300/80 text-sm leading-relaxed mb-6">
