@@ -1,6 +1,6 @@
-# CAVISTA - Smart EMR & Diagnostic Assistant
+# ClinAssist - Smart EMR & Diagnostic Assistant
 
-Welcome to the **CAVISTA - Voice-First AI EMR & Diagnostic Assistant**. This application is built as a highly responsive, modern clinical dashboard designed specifically to streamline hospital workflows for Patients, Doctors, and Administrators, backed by a robust AI-powered Medical Entity Recognition engine.
+Welcome to the **ClinAssist - Voice-First AI EMR & Diagnostic Assistant**. This application is built as a highly responsive, modern clinical dashboard designed specifically to streamline hospital workflows for Patients, Doctors, and Administrators, backed by a robust AI-powered Medical Entity Recognition engine.
 
 ## 🌟 Highlights
 

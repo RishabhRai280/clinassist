@@ -1,6 +1,7 @@
 "use client";
 
 import React from "react";
+import Image from "next/image";
 import {
   FileText,
   Stethoscope,
@@ -24,9 +25,23 @@ export default function DoctorReportView({ report }: { report: DoctorReport }) {
     <div className="space-y-6">
       {/* Header */}
       <div className="bg-gradient-to-r from-slate-900 to-slate-800 text-white rounded-2xl p-6">
-        <div className="flex items-center gap-3 mb-3">
-          <FileText className="w-6 h-6 text-blue-400" />
-          <h2 className="text-lg font-black tracking-tight">Clinical Report</h2>
+        <div className="flex items-center justify-between mb-6">
+          <div className="flex items-center gap-3">
+            <div className="bg-blue-500/10 p-2 rounded-xl border border-blue-500/20">
+              <FileText className="w-6 h-6 text-blue-400" />
+            </div>
+            <h2 className="text-xl font-black tracking-tight uppercase">Clinical Report</h2>
+          </div>
+          <div className="flex items-center gap-2 opacity-80 bg-white/5 px-3 py-1.5 rounded-lg border border-white/10">
+            <Image
+              src="/LOGO.png"
+              alt="ClinAssist Logo"
+              width={24}
+              height={24}
+              className="object-contain"
+            />
+            <span className="text-xs font-bold tracking-widest uppercase">ClinAssist</span>
+          </div>
         </div>
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 text-sm">
           <div>
@@ -97,13 +112,12 @@ export default function DoctorReportView({ report }: { report: DoctorReport }) {
             {report.vitalsExtracted.map((v, i) => (
               <div
                 key={i}
-                className={`rounded-xl p-3 border text-center ${
-                  v.status === "critical"
-                    ? "bg-red-50 border-red-200"
-                    : v.status === "caution"
-                      ? "bg-amber-50 border-amber-200"
-                      : "bg-green-50 border-green-200"
-                }`}
+                className={`rounded-xl p-3 border text-center ${v.status === "critical"
+                  ? "bg-red-50 border-red-200"
+                  : v.status === "caution"
+                    ? "bg-amber-50 border-amber-200"
+                    : "bg-green-50 border-green-200"
+                  }`}
               >
                 <p className="text-xs font-bold text-slate-500 uppercase">
                   {v.name}
@@ -139,13 +153,12 @@ export default function DoctorReportView({ report }: { report: DoctorReport }) {
                       {d.condition}
                     </span>
                     <span
-                      className={`text-[10px] font-black px-2 py-0.5 rounded-full uppercase ${
-                        d.confidence === "High"
-                          ? "bg-green-100 text-green-700"
-                          : d.confidence === "Medium"
-                            ? "bg-amber-100 text-amber-700"
-                            : "bg-red-100 text-red-700"
-                      }`}
+                      className={`text-[10px] font-black px-2 py-0.5 rounded-full uppercase ${d.confidence === "High"
+                        ? "bg-green-100 text-green-700"
+                        : d.confidence === "Medium"
+                          ? "bg-amber-100 text-amber-700"
+                          : "bg-red-100 text-red-700"
+                        }`}
                     >
                       {d.confidence}
                     </span>
@@ -171,8 +184,8 @@ export default function DoctorReportView({ report }: { report: DoctorReport }) {
 
                 {/* Treatment suggestions panel */}
                 {d.suggestedTreatments?.length ||
-                d.supportiveCare?.length ||
-                d.recommendedLabOrders?.length ? (
+                  d.supportiveCare?.length ||
+                  d.recommendedLabOrders?.length ? (
                   <div className="border-t border-indigo-100 bg-white/60 p-4 space-y-3">
                     {d.suggestedTreatments &&
                       d.suggestedTreatments.length > 0 && (
@@ -345,11 +358,10 @@ function Section({
 }) {
   return (
     <div
-      className={`bg-white rounded-2xl border p-5 ${
-        variant === "danger"
-          ? "border-red-200 bg-red-50/50"
-          : "border-slate-100"
-      }`}
+      className={`bg-white rounded-2xl border p-5 ${variant === "danger"
+        ? "border-red-200 bg-red-50/50"
+        : "border-slate-100"
+        }`}
     >
       <div className="flex items-center gap-2 mb-3">
         {icon}

@@ -1,13 +1,7 @@
 "use client";
 
 import React, { useState, useEffect, useMemo, useCallback } from "react";
-import {
-  Pill,
-  Clock,
-  Calendar,
-  CheckCircle2,
-  RefreshCw,
-} from "lucide-react";
+import { Pill, Clock, Calendar, CheckCircle2, RefreshCw } from "lucide-react";
 import MedicationTrackerCalendar from "@/components/patient/MedicationTrackerCalendar";
 
 /* ── Prescription data (2025 dates) ───────────────────────────── */
@@ -82,8 +76,8 @@ function buildDoseLog(
   startDate: string,
   endDate: string,
   history: Record<string, string[]>,
-): Record<string, "taken" | "missed"> {
-  const log: Record<string, "taken" | "missed"> = {};
+): Record<string, "taken" | "missed" | "pending"> {
+  const log: Record<string, "taken" | "missed" | "pending"> = {};
   const start = parseDate(startDate);
   if (!start) return log;
 
@@ -92,13 +86,23 @@ function buildDoseLog(
   today.setHours(23, 59, 59, 999);
   const limit = end < today ? end : today;
 
+  const todayKey = new Date().toISOString().split("T")[0];
+
   const current = new Date(start);
   current.setHours(0, 0, 0, 0);
 
   while (current <= limit) {
     const key = current.toISOString().split("T")[0];
     const takenOnDate = history[key] || [];
-    log[key] = takenOnDate.includes(rxId) ? "taken" : "missed";
+    if (takenOnDate.includes(rxId)) {
+      log[key] = "taken";
+    } else if (key === todayKey) {
+      // Today: pending (blank) until patient marks or day ends
+      log[key] = "pending";
+    } else {
+      // Past date not marked: missed
+      log[key] = "missed";
+    }
     current.setDate(current.getDate() + 1);
   }
 
@@ -219,9 +223,7 @@ export default function PrescriptionPage() {
                     Active
                   </p>
                   <p className="text-lg font-bold text-slate-900">
-                    {
-                      PRESCRIPTIONS.filter((p) => p.status === "Active").length
-                    }{" "}
+                    {PRESCRIPTIONS.filter((p) => p.status === "Active").length}{" "}
                     Medications
                   </p>
                 </div>
@@ -293,8 +295,7 @@ export default function PrescriptionPage() {
                         </p>
                         <div className="flex flex-wrap items-center gap-4 mt-2 text-xs text-slate-400">
                           <span className="flex items-center gap-1">
-                            <Calendar size={12} /> {rx.startDate} -{" "}
-                            {rx.endDate}
+                            <Calendar size={12} /> {rx.startDate} - {rx.endDate}
                           </span>
                           <span>{rx.doctor}</span>
                           {rx.status === "Active" && (

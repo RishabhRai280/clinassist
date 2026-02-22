@@ -12,6 +12,7 @@ import {
   UserCircle,
 } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
+import Image from "next/image";
 
 export interface SidebarItem {
   label: string;
@@ -37,7 +38,7 @@ export default function Sidebar({
   isMobile,
   onClose,
   roleLabel,
-  userName = "CAVISTA User",
+  userName = "ClinAssist User",
 }: SidebarProps) {
   const pathname = usePathname();
   const router = useRouter();
@@ -99,6 +100,23 @@ export default function Sidebar({
       shadow-2xl
     `}
     >
+      {/* Sidebar Header with Logo */}
+      <div className={`p-6 border-b border-border/50 flex items-center ${isCollapsed ? "justify-center" : "gap-3"}`}>
+        <Link href="/" className="flex items-center gap-3">
+          <Image
+            src="/LOGO.png"
+            alt="ClinAssist Logo"
+            width={32}
+            height={32}
+            className="rounded-lg object-contain"
+          />
+          {!isCollapsed && (
+            <span className="font-bold text-xl text-primary tracking-tight">
+              ClinAssist
+            </span>
+          )}
+        </Link>
+      </div>
       {/* Mobile Header */}
       {isMobile && (
         <div className="flex justify-end p-4 lg:hidden border-b border-border/50">

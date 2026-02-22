@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useRef } from "react";
+import React, { useState, useRef, useEffect } from "react";
 import {
   FileText,
   Download,
@@ -19,9 +19,28 @@ import {
 import { usePatientData } from "@/hooks/usePatientData";
 import { usePatientConsultations } from "@/hooks/usePatientConsultations";
 import { VitalCard } from "@/components/patient/VitalCard";
-import { storage } from "@/lib/firebase";
-import { ref, uploadBytes, getDownloadURL } from "firebase/storage";
+import { db } from "@/lib/firebase";
+import {
+  collection,
+  addDoc,
+  query,
+  where,
+  onSnapshot,
+  serverTimestamp,
+} from "firebase/firestore";
 import { useAuth } from "@/context/AuthContext";
+import { logRecordAccess, logDocumentUpload } from "@/lib/audit";
+
+interface UploadedRecord {
+  id: string;
+  type: string;
+  date: string;
+  doctor: string;
+  institution: string;
+  status: string;
+  dataUrl: string;
+  fileName: string;
+}
 
 export default function PatientRecords() {
   const { patient, loading, error } = usePatientData();
@@ -39,9 +58,30 @@ export default function PatientRecords() {
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [toastMsg, setToastMsg] = useState<string | null>(null);
   const [uploading, setUploading] = useState(false);
-  const [uploadedRecords, setUploadedRecords] = useState<
-    { id: string; type: string; date: string; doctor: string; institution: string; status: string; downloadUrl?: string }[]
-  >([]);
+  const [uploadedRecords, setUploadedRecords] = useState<UploadedRecord[]>([]);
+
+  // ── Load persisted uploads from Firestore ──
+  useEffect(() => {
+    if (!user) return;
+    const q = query(
+      collection(db, "uploaded_records"),
+      where("userId", "==", user.uid),
+    );
+    const unsub = onSnapshot(q, (snap) => {
+      const docs: UploadedRecord[] = snap.docs.map((d) => ({
+        id: d.id,
+        type: d.data().type,
+        date: d.data().date,
+        doctor: d.data().doctor,
+        institution: d.data().institution,
+        status: d.data().status,
+        dataUrl: d.data().dataUrl || "",
+        fileName: d.data().fileName || d.data().type,
+      }));
+      setUploadedRecords(docs);
+    });
+    return () => unsub();
+  }, [user]);
 
   const showToast = (msg: string) => {
     setToastMsg(msg);
@@ -69,7 +109,10 @@ export default function PatientRecords() {
     );
   }
 
-  const filteredRecords = [...uploadedRecords, ...(patient.recentRecords || [])].filter((r) => {
+  const filteredRecords = [
+    ...uploadedRecords,
+    ...(patient.recentRecords || []),
+  ].filter((r) => {
     const matchesSearch =
       !searchQuery ||
       r.type.toLowerCase().includes(searchQuery.toLowerCase()) ||
@@ -98,42 +141,55 @@ export default function PatientRecords() {
     fileInputRef.current?.click();
   };
 
+  /** Read file as base64 data URL */
+  const readFileAsDataUrl = (file: File): Promise<string> =>
+    new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(reader.result as string);
+      reader.onerror = () => reject(reader.error);
+      reader.readAsDataURL(file);
+    });
+
   const handleFileSelect = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
 
+    // Firestore doc limit ~1 MB; base64 adds ~33% overhead → cap at 700 KB
+    if (file.size > 700 * 1024) {
+      showToast("File too large (max 700 KB). Please choose a smaller file.");
+      if (fileInputRef.current) fileInputRef.current.value = "";
+      return;
+    }
+
     setUploading(true);
     try {
-      // Upload to Firebase Storage
-      const filePath = `records/${user?.uid || "anonymous"}/${Date.now()}_${file.name}`;
-      const storageRef = ref(storage, filePath);
-      await uploadBytes(storageRef, file);
-      const downloadUrl = await getDownloadURL(storageRef);
+      // Read file as base64 and store directly in Firestore
+      const dataUrl = await readFileAsDataUrl(file);
 
-      const newRecord = {
-        id: `UP-${Date.now()}`,
+      await addDoc(collection(db, "uploaded_records"), {
+        userId: user?.uid || "anonymous",
         type: file.name.replace(/\.[^/.]+$/, ""),
-        date: new Date().toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" }),
+        fileName: file.name,
+        mimeType: file.type,
+        fileSize: file.size,
+        date: new Date().toLocaleDateString("en-US", {
+          month: "short",
+          day: "numeric",
+          year: "numeric",
+        }),
         doctor: "Self Upload",
         institution: "Uploaded Document",
         status: "Uploaded",
-        downloadUrl,
-      };
+        dataUrl,
+        createdAt: serverTimestamp(),
+      });
 
-      setUploadedRecords((prev) => [newRecord, ...prev]);
-      showToast(`"${file.name}" uploaded to Firebase Storage successfully.`);
+      if (user)
+        logDocumentUpload(user.uid, patient?.name || "Patient", file.name);
+      showToast(`"${file.name}" uploaded successfully!`);
     } catch (err) {
       console.error("Upload failed:", err);
-      const newRecord = {
-        id: `UP-${Date.now()}`,
-        type: file.name.replace(/\.[^/.]+$/, ""),
-        date: new Date().toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" }),
-        doctor: "Self Upload",
-        institution: "Uploaded Document",
-        status: "Uploaded",
-      };
-      setUploadedRecords((prev) => [newRecord, ...prev]);
-      showToast(`"${file.name}" saved locally. (Firebase Storage unavailable)`);
+      showToast("Upload failed. Please check your connection and try again.");
     } finally {
       setUploading(false);
       if (fileInputRef.current) fileInputRef.current.value = "";
@@ -173,7 +229,11 @@ export default function PatientRecords() {
               disabled={uploading}
               className="flex items-center gap-2 px-4 py-2 bg-teal-600 text-white rounded-xl text-sm font-bold hover:bg-teal-700 transition-all shadow-lg shadow-teal-100 disabled:opacity-50"
             >
-              {uploading ? <Loader2 size={18} className="animate-spin" /> : <Upload size={18} />}
+              {uploading ? (
+                <Loader2 size={18} className="animate-spin" />
+              ) : (
+                <Upload size={18} />
+              )}
               {uploading ? "Uploading..." : "Upload Record"}
             </button>
             <input
@@ -533,22 +593,37 @@ export default function PatientRecords() {
                     <td className="px-6 py-4 text-right">
                       <div className="flex justify-end gap-2">
                         <button
-                          onClick={() =>
-                            showToast(
-                              `Downloading ${record.type} Report (${record.id})...`,
-                            )
-                          }
+                          onClick={() => {
+                            const rec = record as UploadedRecord;
+                            if (rec.dataUrl) {
+                              const a = document.createElement("a");
+                              a.href = rec.dataUrl;
+                              a.download = rec.fileName || `${record.type}.pdf`;
+                              document.body.appendChild(a);
+                              a.click();
+                              document.body.removeChild(a);
+                            } else {
+                              showToast(
+                                `No downloadable file for ${record.type} (${record.id}).`,
+                              );
+                            }
+                          }}
                           className="p-2 text-slate-400 hover:text-teal-600 hover:bg-teal-50 rounded-lg transition-all"
                           title="Download"
                         >
                           <Download size={18} />
                         </button>
                         <button
-                          onClick={() =>
-                            showToast(
-                              `Opening ${record.type} Report from ${record.doctor}`,
-                            )
-                          }
+                          onClick={() => {
+                            const rec = record as UploadedRecord;
+                            if (rec.dataUrl) {
+                              window.open(rec.dataUrl, "_blank");
+                            } else {
+                              showToast(
+                                `Opening ${record.type} Report from ${record.doctor}`,
+                              );
+                            }
+                          }}
                           className="p-2 text-slate-400 hover:text-teal-600 hover:bg-teal-50 rounded-lg transition-all"
                           title="Open"
                         >

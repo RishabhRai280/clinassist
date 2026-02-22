@@ -2,6 +2,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
+import Image from "next/image";
 import { motion } from "framer-motion";
 import {
   Loader2,
@@ -38,7 +39,7 @@ export default function Register() {
     e.preventDefault();
     setError("");
 
-    if (!formData.name || !formData.email || !formData.password) {
+    if (!formData.name || !formData.email || !formData.password || !formData.phone) {
       setError("Please fill in all required fields.");
       return;
     }
@@ -162,7 +163,7 @@ export default function Register() {
         userData.specialty = "General Medicine";
         userData.licenseNumber =
           "MH-2026-" + Math.floor(10000 + Math.random() * 90000);
-        userData.hospital = "CAVISTA General Hospital";
+        userData.hospital = "ClinAssist General Hospital";
         userData.experience = "5 years";
         userData.stats = {
           activePatients: 42,
@@ -218,11 +219,15 @@ export default function Register() {
             href="/"
             className="flex items-center gap-3 w-fit hover:opacity-80 transition-opacity"
           >
-            <div className="h-10 w-10 rounded-lg bg-teal-600/20 border border-teal-500/30 grid place-items-center">
-              <Shield className="w-5 h-5 text-teal-400" />
-            </div>
+            <Image
+              src="/LOGO.png"
+              alt="ClinAssist Logo"
+              width={40}
+              height={40}
+              className="rounded-lg object-contain"
+            />
             <span className="text-2xl font-bold tracking-tight text-white">
-              CAVISTA
+              ClinAssist
             </span>
           </Link>
         </div>
@@ -243,7 +248,7 @@ export default function Register() {
         </div>
 
         <div className="relative z-10 text-sm text-slate-500">
-          © {new Date().getFullYear()} CAVISTA Smart Systems.
+          © {new Date().getFullYear()} ClinAssist Smart Systems.
         </div>
       </motion.div>
 
@@ -260,9 +265,15 @@ export default function Register() {
               href="/"
               className="lg:hidden inline-flex items-center gap-2 mb-8"
             >
-              <Shield className="w-6 h-6 text-teal-700" />
+              <Image
+                src="/LOGO.png"
+                alt="ClinAssist Logo"
+                width={32}
+                height={32}
+                className="rounded-lg object-contain"
+              />
               <span className="text-2xl font-bold tracking-tight text-slate-900">
-                CAVISTA
+                ClinAssist
               </span>
             </Link>
             <h1 className="text-2xl font-bold text-slate-900 mb-2">
@@ -294,11 +305,10 @@ export default function Register() {
               </label>
               <div className="grid grid-cols-2 gap-3">
                 <label
-                  className={`relative rounded-xl p-3 cursor-pointer text-center transition-all border ${
-                    role === "doctor"
-                      ? "border-blue-600 bg-blue-50"
-                      : "border-slate-200 bg-white hover:border-slate-300"
-                  }`}
+                  className={`relative rounded-xl p-3 cursor-pointer text-center transition-all border ${role === "doctor"
+                    ? "border-blue-600 bg-blue-50"
+                    : "border-slate-200 bg-white hover:border-slate-300"
+                    }`}
                   onClick={() => setRole("doctor")}
                 >
                   <input
@@ -319,11 +329,10 @@ export default function Register() {
                   </span>
                 </label>
                 <label
-                  className={`relative rounded-xl p-3 cursor-pointer text-center transition-all border ${
-                    role === "patient"
-                      ? "border-blue-600 bg-blue-50"
-                      : "border-slate-200 bg-white hover:border-slate-300"
-                  }`}
+                  className={`relative rounded-xl p-3 cursor-pointer text-center transition-all border ${role === "patient"
+                    ? "border-blue-600 bg-blue-50"
+                    : "border-slate-200 bg-white hover:border-slate-300"
+                    }`}
                   onClick={() => setRole("patient")}
                 >
                   <input
@@ -379,6 +388,24 @@ export default function Register() {
                   name="email"
                   placeholder="you@hospital.org"
                   value={formData.email}
+                  onChange={handleChange}
+                  required
+                  className="w-full bg-white border border-slate-300 rounded-xl pl-11 pr-4 py-3 text-slate-900 placeholder-slate-400 focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 outline-none transition-all shadow-sm"
+                />
+              </div>
+            </div>
+
+            <div className="space-y-1.5">
+              <label className="text-sm font-semibold text-slate-700">
+                Phone Number <span className="text-red-500">*</span>
+              </label>
+              <div className="relative group">
+                <Phone className="absolute left-3.5 top-3.5 w-5 h-5 text-slate-400 group-focus-within:text-blue-600 transition-colors" />
+                <input
+                  type="tel"
+                  name="phone"
+                  placeholder="+1 (555) 000-0000"
+                  value={formData.phone}
                   onChange={handleChange}
                   required
                   className="w-full bg-white border border-slate-300 rounded-xl pl-11 pr-4 py-3 text-slate-900 placeholder-slate-400 focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 outline-none transition-all shadow-sm"

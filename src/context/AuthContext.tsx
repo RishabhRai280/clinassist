@@ -10,12 +10,17 @@ import {
 } from "firebase/auth";
 import { doc, getDoc, setDoc } from "firebase/firestore";
 import { auth, googleProvider, db } from "@/lib/firebase";
+import { logLogout } from "@/lib/audit";
 
 export interface UserProfile {
   role: "doctor" | "patient" | "admin";
   name: string;
   email: string;
   phone?: string;
+  specialty?: string;
+  licenseNumber?: string;
+  hospital?: string;
+  experience?: string;
 }
 
 interface AuthContextType {
@@ -71,6 +76,13 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     // Cleanup subscription on unmount
     return () => unsubscribe();
   }, []);
+
+  const logOut = async () => {
+    if (user && userProfile) {
+      logLogout(user.uid, userProfile.name, userProfile.role);
+    }
+    await signOut(auth);
+  };
 
   const signInWithGoogle = async (): Promise<UserCredential> => {
     try {
@@ -314,15 +326,6 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       return result;
     } catch (error) {
       console.error("Error signing in with Google", error);
-      throw error;
-    }
-  };
-
-  const logOut = async () => {
-    try {
-      await signOut(auth);
-    } catch (error) {
-      console.error("Error signing out", error);
       throw error;
     }
   };

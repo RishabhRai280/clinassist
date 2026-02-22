@@ -13,7 +13,6 @@ import {
   Check,
   X,
   Clock,
-  Send,
   Calendar,
 } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
@@ -123,6 +122,7 @@ export default function DoctorPrescriptionsPage() {
   const [searchQuery, setSearchQuery] = useState("");
   const [filterStatus, setFilterStatus] = useState<FilterStatus>("All");
   const [expandedRow, setExpandedRow] = useState<string | null>(null);
+  const [historyModal, setHistoryModal] = useState<string | null>(null);
   const [activeTab, setActiveTab] = useState<"prescriptions" | "followups">(
     "prescriptions",
   );
@@ -468,11 +468,10 @@ export default function DoctorPrescriptionsPage() {
                                 Actions
                               </h4>
                               <div className="space-y-2">
-                                <button className="w-full flex items-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-600 text-white text-sm font-bold hover:bg-emerald-700 transition-colors">
-                                  <Send size={14} />
-                                  Send Reminder
-                                </button>
-                                <button className="w-full flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white border border-slate-200 text-slate-700 text-sm font-bold hover:bg-slate-50 transition-colors">
+                                <button
+                                  onClick={() => setHistoryModal(row.id)}
+                                  className="w-full flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white border border-slate-200 text-slate-700 text-sm font-bold hover:bg-slate-50 transition-colors"
+                                >
                                   <Calendar size={14} />
                                   View Full History
                                 </button>
@@ -583,6 +582,155 @@ export default function DoctorPrescriptionsPage() {
           </div>
         )}
       </div>
+
+      {/* Full History Modal */}
+      <AnimatePresence>
+        {historyModal &&
+          (() => {
+            const rx = MOCK_PATIENT_PRESCRIPTIONS.find(
+              (p) => p.id === historyModal,
+            );
+            if (!rx) return null;
+            return (
+              <motion.div
+                key="history-modal"
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+                className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4"
+                onClick={() => setHistoryModal(null)}
+              >
+                <motion.div
+                  initial={{ scale: 0.95, opacity: 0 }}
+                  animate={{ scale: 1, opacity: 1 }}
+                  exit={{ scale: 0.95, opacity: 0 }}
+                  onClick={(e) => e.stopPropagation()}
+                  className="bg-white rounded-2xl shadow-2xl w-full max-w-lg max-h-[80vh] overflow-y-auto"
+                >
+                  <div className="p-6 border-b border-slate-100 flex items-center justify-between">
+                    <div>
+                      <h3 className="text-lg font-bold text-slate-900">
+                        {rx.medication}
+                      </h3>
+                      <p className="text-sm text-slate-500">
+                        {rx.patientName} &bull; {rx.patientId}
+                      </p>
+                    </div>
+                    <button
+                      onClick={() => setHistoryModal(null)}
+                      className="p-2 hover:bg-slate-100 rounded-xl transition-colors"
+                    >
+                      <X size={18} className="text-slate-400" />
+                    </button>
+                  </div>
+                  <div className="p-6 space-y-6">
+                    {/* Summary */}
+                    <div className="grid grid-cols-3 gap-4">
+                      <div className="text-center p-3 bg-slate-50 rounded-xl">
+                        <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-1">
+                          Adherence
+                        </p>
+                        <p
+                          className={`text-xl font-black ${rx.adherence >= 90 ? "text-emerald-600" : rx.adherence >= 70 ? "text-amber-600" : "text-red-600"}`}
+                        >
+                          {rx.adherence}%
+                        </p>
+                      </div>
+                      <div className="text-center p-3 bg-slate-50 rounded-xl">
+                        <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-1">
+                          Doses Taken
+                        </p>
+                        <p className="text-xl font-black text-slate-900">
+                          {rx.dosesTaken}/{rx.totalDoses}
+                        </p>
+                      </div>
+                      <div className="text-center p-3 bg-slate-50 rounded-xl">
+                        <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-1">
+                          Status
+                        </p>
+                        <p
+                          className={`text-sm font-bold ${rx.status === "Active" ? "text-green-600" : "text-slate-500"}`}
+                        >
+                          {rx.status}
+                        </p>
+                      </div>
+                    </div>
+                    {/* Details */}
+                    <div className="space-y-3">
+                      <div className="flex justify-between text-sm">
+                        <span className="text-slate-500 font-medium">
+                          Dosage
+                        </span>
+                        <span className="text-slate-800 font-bold">
+                          {rx.dosage}
+                        </span>
+                      </div>
+                      <div className="flex justify-between text-sm">
+                        <span className="text-slate-500 font-medium">
+                          Course Duration
+                        </span>
+                        <span className="text-slate-800 font-bold">
+                          {rx.courseDuration}
+                        </span>
+                      </div>
+                      <div className="flex justify-between text-sm">
+                        <span className="text-slate-500 font-medium">
+                          Follow-up Response
+                        </span>
+                        <span
+                          className={`font-bold ${rx.followUpResponse === "Feeling Better" ? "text-emerald-600" : rx.followUpResponse === "Needs Revisit" ? "text-red-600" : "text-amber-600"}`}
+                        >
+                          {rx.followUpResponse}
+                        </span>
+                      </div>
+                    </div>
+                    {/* Dose Log */}
+                    {rx.doses.length > 0 && (
+                      <div>
+                        <h4 className="text-sm font-bold text-slate-700 mb-3">
+                          Daily Dose Log
+                        </h4>
+                        <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
+                          {rx.doses.map((dose, i) => (
+                            <div
+                              key={i}
+                              className="bg-slate-50 p-3 rounded-xl border border-slate-100 text-center"
+                            >
+                              <p className="text-xs text-slate-400 font-medium">
+                                {dose.date}
+                              </p>
+                              <div className="flex items-center justify-center gap-1 mt-1">
+                                {dose.taken === dose.total ? (
+                                  <Check
+                                    size={14}
+                                    className="text-emerald-500"
+                                  />
+                                ) : (
+                                  <X size={14} className="text-amber-500" />
+                                )}
+                                <span className="text-sm font-bold text-slate-700">
+                                  {dose.taken}/{dose.total}
+                                </span>
+                              </div>
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+                    )}
+                    {rx.doses.length === 0 && (
+                      <div className="text-center p-6 bg-slate-50 rounded-xl">
+                        <p className="text-sm text-slate-400">
+                          Detailed dose log will be available once the patient
+                          starts logging doses.
+                        </p>
+                      </div>
+                    )}
+                  </div>
+                </motion.div>
+              </motion.div>
+            );
+          })()}
+      </AnimatePresence>
     </div>
   );
 }

@@ -80,7 +80,7 @@ export default function CavistaLandingPage() {
                                 </h1>
 
                                 <p className="text-lg text-slate-600 mb-10 leading-relaxed max-w-xl">
-                                    CAVISTA streamlines clinical workflows. Focus entirely on the patient while our platform securely handles dictation, extracts vital symptoms, and precisely codes ICD-10 suggestions.
+                                    ClinAssist streamlines clinical workflows. Focus entirely on the patient while our platform securely handles dictation, extracts vital symptoms, and precisely codes ICD-10 suggestions.
                                 </p>
 
                                 <div className="flex flex-col sm:flex-row gap-4">
@@ -154,7 +154,7 @@ export default function CavistaLandingPage() {
                                     Speak naturally. <br />We handle the documentation.
                                 </h2>
                                 <p className="text-lg text-slate-600 mb-8 leading-relaxed">
-                                    CAVISTA safely structures your clinical note by differentiating you from your patient in real-time. Conduct your consultation without staring at a screen.
+                                    ClinAssist safely structures your clinical note by differentiating you from your patient in real-time. Conduct your consultation without staring at a screen.
                                 </p>
                                 <ul className="space-y-4">
                                     <li className="flex items-start gap-4 p-4 rounded-xl border border-slate-100 bg-slate-50/50">
@@ -277,8 +277,14 @@ export default function CavistaLandingPage() {
                     <div className="grid grid-cols-1 md:grid-cols-4 gap-12 mb-12">
                         <div className="col-span-1 md:col-span-1">
                             <Link href="/" className="flex items-center gap-3 mb-6">
-                                <Shield className="w-6 h-6 text-emerald-400" />
-                                <span className="text-2xl font-bold tracking-tight text-white">CAVISTA</span>
+                                <Image
+                                    src="/LOGO.png"
+                                    alt="ClinAssist Logo"
+                                    width={32}
+                                    height={32}
+                                    className="rounded-lg object-contain brightness-0 invert"
+                                />
+                                <span className="text-2xl font-bold tracking-tight text-white">ClinAssist</span>
                             </Link>
                             <p className="text-emerald-300/80 text-sm leading-relaxed mb-6">
                                 Next-generation clinical assistant empowering healthcare professionals with voice-first workflows and smart queue management.
@@ -327,7 +333,7 @@ export default function CavistaLandingPage() {
                     </div>
 
                     <div className="pt-8 border-t border-emerald-900 flex flex-col md:flex-row justify-between items-center gap-4 text-emerald-600 text-sm font-medium">
-                        <p suppressHydrationWarning>&copy; {new Date().getFullYear()} CAVISTA Smart Systems. All rights reserved.</p>
+                        <p suppressHydrationWarning>&copy; {new Date().getFullYear()} ClinAssist Smart Systems. All rights reserved.</p>
                         <div className="flex items-center gap-2">
                             <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
                             All systems operational

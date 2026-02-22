@@ -1,5 +1,5 @@
 /**
- * CAVISTA Firebase Seed Script
+ * ClinAssist Firebase Seed Script
  * 
  * Creates 3 sample users (patient, doctor, admin) in Firebase Auth + Firestore.
  * 
@@ -44,7 +44,8 @@ const SAMPLE_USERS = [
     profile: {
       name: "Ranjeet Choudhary",
       email: "patient@cavista.com",
-      phone: "+91-9876543210",
+      phone: "+91-9370434363",
+      countryCode: "+91",
       role: "patient",
       createdAt: new Date().toISOString(),
       authProvider: "email",
@@ -116,12 +117,13 @@ const SAMPLE_USERS = [
     profile: {
       name: "Dr. Sakshi Deshmukh",
       email: "doctor@cavista.com",
-      phone: "+91-9876543211",
+      phone: "+91-8329301151",
+      countryCode: "+91",
       role: "doctor",
       createdAt: new Date().toISOString(),
       specialty: "Cardiologist",
       licenseNumber: "MH-2024-98765",
-      hospital: "CAVISTA General Hospital",
+      hospital: "ClinAssist General Hospital",
       experience: "12 years",
       stats: {
         activePatients: 124,
@@ -138,6 +140,7 @@ const SAMPLE_USERS = [
       name: "System Admin",
       email: "admin@cavista.com",
       phone: "+91-9876543212",
+      countryCode: "+91",
       role: "admin",
       createdAt: new Date().toISOString(),
       department: "IT Administration",
@@ -197,7 +200,7 @@ async function seedUser(userData) {
 
 async function main() {
   console.log("╔══════════════════════════════════════════╗");
-  console.log("║     CAVISTA Firebase Seed Script         ║");
+  console.log("║     ClinAssist Firebase Seed Script         ║");
   console.log("╚══════════════════════════════════════════╝");
   console.log("");
 

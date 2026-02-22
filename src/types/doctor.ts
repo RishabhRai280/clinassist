@@ -9,7 +9,7 @@ export interface UpcomingAppointment {
     id: string;
     patientName: string;
     time: string;
-    type: 'Emergency' | 'Follow-up' | 'Consultation' | 'Routine';
+    type: 'Emergency' | 'Follow-up' | 'Consultation' | 'Routine' | 'Telehealth';
     priority: 'High' | 'Medium' | 'Low';
     status: 'Waiting' | 'In Progress' | 'Completed';
     room?: string;

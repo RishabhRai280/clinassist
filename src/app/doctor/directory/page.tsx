@@ -230,9 +230,7 @@ export default function PatientDirectory() {
                     <td className="px-6 py-6 text-right">
                       <div className="flex items-center justify-end gap-3 transition-all relative">
                         <button
-                          onClick={() =>
-                            router.push(`/doctor/consultation/${p.id}`)
-                          }
+                          onClick={() => router.push(`/doctor/chart/${p.id}`)}
                           className="flex items-center gap-1.5 px-4 py-2 bg-slate-900 text-white rounded-xl text-xs font-bold hover:bg-slate-800 transition-colors shadow-lg shadow-slate-200"
                         >
                           View Chart

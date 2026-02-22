@@ -13,6 +13,7 @@ import {
 } from "firebase/auth";
 import { doc, getDoc } from "firebase/firestore";
 import { auth, db } from "@/lib/firebase";
+import { logLogin } from "@/lib/audit";
 
 export default function Login() {
   const router = useRouter();
@@ -33,6 +34,12 @@ export default function Login() {
       const userDoc = await getDoc(doc(db, "users", result.user.uid));
       if (userDoc.exists()) {
         const userData = userDoc.data();
+        logLogin(
+          result.user.uid,
+          userData.name || result.user.displayName || "User",
+          userData.role || "patient",
+          "Google OAuth",
+        );
         if (userData.role === "doctor") {
           router.push("/doctor");
         } else if (userData.role === "admin") {
@@ -41,7 +48,12 @@ export default function Login() {
           router.push("/patient");
         }
       } else {
-        // Fallback — new Google users default to patient
+        logLogin(
+          result.user.uid,
+          result.user.displayName || "New User",
+          "patient",
+          "Google OAuth",
+        );
         router.push("/patient");
       }
     } catch (err: any) {
@@ -76,6 +88,12 @@ export default function Login() {
 
       if (userDoc.exists()) {
         const userData = userDoc.data();
+        logLogin(
+          user.uid,
+          userData.name || email,
+          userData.role || "patient",
+          "Email/Password",
+        );
         if (userData.role === "doctor") {
           router.push("/doctor");
         } else if (userData.role === "admin") {
@@ -84,7 +102,7 @@ export default function Login() {
           router.push("/patient");
         }
       } else {
-        // Default fallback if document missing
+        logLogin(user.uid, email, "patient", "Email/Password");
         router.push("/patient");
       }
     } catch (err: any) {
@@ -124,11 +142,15 @@ export default function Login() {
             href="/"
             className="flex items-center gap-3 w-fit hover:opacity-80 transition-opacity"
           >
-            <div className="h-10 w-10 rounded-lg bg-blue-600/20 border border-blue-500/30 grid place-items-center">
-              <Shield className="w-5 h-5 text-blue-400" />
-            </div>
+            <Image
+              src="/LOGO.png"
+              alt="ClinAssist Logo"
+              width={40}
+              height={40}
+              className="rounded-lg object-contain"
+            />
             <span className="text-2xl font-bold tracking-tight text-white">
-              CAVISTA
+              ClinAssist
             </span>
           </Link>
         </div>
@@ -149,7 +171,7 @@ export default function Login() {
         </div>
 
         <div className="relative z-10 text-sm text-slate-500">
-          © {new Date().getFullYear()} CAVISTA Smart Systems.
+          © {new Date().getFullYear()} ClinAssist Smart Systems.
         </div>
       </motion.div>
 
@@ -166,9 +188,15 @@ export default function Login() {
               href="/"
               className="lg:hidden inline-flex items-center gap-2 mb-8"
             >
-              <Shield className="w-6 h-6 text-blue-700" />
+              <Image
+                src="/LOGO.png"
+                alt="ClinAssist Logo"
+                width={32}
+                height={32}
+                className="rounded-lg object-contain"
+              />
               <span className="text-2xl font-bold tracking-tight text-slate-900">
-                CAVISTA
+                ClinAssist
               </span>
             </Link>
             <h1 className="text-2xl font-bold text-slate-900 mb-2">
@@ -308,11 +336,10 @@ export default function Login() {
                       setPassword(acc.pw);
                       setError("");
                     }}
-                    className={`w-full text-left flex items-center justify-between px-2.5 py-1.5 rounded-md border transition-all hover:shadow-sm ${
-                      email === acc.email
-                        ? "border-blue-400 bg-blue-50 text-blue-800"
-                        : "border-slate-200 bg-white text-slate-700 hover:border-slate-300"
-                    }`}
+                    className={`w-full text-left flex items-center justify-between px-2.5 py-1.5 rounded-md border transition-all hover:shadow-sm ${email === acc.email
+                      ? "border-blue-400 bg-blue-50 text-blue-800"
+                      : "border-slate-200 bg-white text-slate-700 hover:border-slate-300"
+                      }`}
                   >
                     <span className="font-semibold">{acc.label}</span>
                     <span className="text-[10px] font-mono text-slate-400">

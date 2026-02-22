@@ -20,7 +20,7 @@ export default function FollowUpThankYouPage() {
         </p>
         <p className="text-slate-500 text-sm">
           If you need anything in the future, you can always log in to your
-          CAVISTA account or contact your healthcare provider directly.
+          ClinAssist account or contact your healthcare provider directly.
         </p>
         <div className="bg-emerald-50 rounded-xl p-4">
           <p className="text-emerald-800 text-sm font-bold">
@@ -31,7 +31,7 @@ export default function FollowUpThankYouPage() {
           onClick={() => router.push("/")}
           className="w-full px-6 py-3 bg-emerald-600 text-white rounded-xl font-bold hover:bg-emerald-700 transition-colors"
         >
-          Go to CAVISTA Home
+          Go to ClinAssist Home
         </button>
       </div>
     </div>

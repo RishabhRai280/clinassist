@@ -23,6 +23,15 @@ export default function PatientProfile() {
   const { user, userProfile } = useAuth();
   const [language, setLanguage] = useState("English");
   const [notifications, setNotifications] = useState(true);
+  const [emailNotifs, setEmailNotifs] = useState(true);
+  const [smsNotifs, setSmsNotifs] = useState(false);
+  const [appointmentReminders, setAppointmentReminders] = useState(true);
+  const [labResultAlerts, setLabResultAlerts] = useState(true);
+  const [twoFactor, setTwoFactor] = useState(false);
+  const [dataSharing, setDataSharing] = useState(true);
+  const [fontSize, setFontSize] = useState("medium");
+  const [highContrast, setHighContrast] = useState(false);
+  const [screenReader, setScreenReader] = useState(false);
   const [activeTab, setActiveTab] = useState(0);
   const [saved, setSaved] = useState(false);
   const [saving, setSaving] = useState(false);
@@ -201,119 +210,447 @@ export default function PatientProfile() {
 
           {/* Main Form Area */}
           <div className="md:col-span-2 space-y-8">
-            {/* Personal Details Form */}
-            <div className="bg-white p-8 rounded-3xl border border-slate-100 shadow-sm space-y-6">
-              <h2 className="text-xl font-bold text-slate-900 mb-6">
-                Personal Information
-              </h2>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
-                <div className="space-y-2">
-                  <label className="text-xs font-black text-slate-400 uppercase tracking-widest px-1">
-                    Full Name
-                  </label>
-                  <div className="relative">
-                    <User
-                      size={18}
-                      className="absolute left-4 top-3.5 text-slate-400"
-                    />
-                    <input
-                      type="text"
-                      value={fullName}
-                      onChange={(e) => setFullName(e.target.value)}
-                      className="w-full pl-12 pr-4 py-3 bg-slate-50 border border-slate-100 rounded-xl focus:ring-2 focus:ring-teal-500/20 focus:border-teal-500 outline-none transition-all font-medium text-slate-800"
-                    />
+            {/* Tab 0: Personal Details */}
+            {activeTab === 0 && (
+              <>
+                {/* Personal Details Form */}
+                <div className="bg-white p-8 rounded-3xl border border-slate-100 shadow-sm space-y-6">
+                  <h2 className="text-xl font-bold text-slate-900 mb-6">
+                    Personal Information
+                  </h2>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
+                    <div className="space-y-2">
+                      <label className="text-xs font-black text-slate-400 uppercase tracking-widest px-1">
+                        Full Name
+                      </label>
+                      <div className="relative">
+                        <User
+                          size={18}
+                          className="absolute left-4 top-3.5 text-slate-400"
+                        />
+                        <input
+                          type="text"
+                          value={fullName}
+                          onChange={(e) => setFullName(e.target.value)}
+                          className="w-full pl-12 pr-4 py-3 bg-slate-50 border border-slate-100 rounded-xl focus:ring-2 focus:ring-teal-500/20 focus:border-teal-500 outline-none transition-all font-medium text-slate-800"
+                        />
+                      </div>
+                    </div>
+                    <div className="space-y-2">
+                      <label className="text-xs font-black text-slate-400 uppercase tracking-widest px-1">
+                        Email Address
+                      </label>
+                      <div className="relative">
+                        <Mail
+                          size={18}
+                          className="absolute left-4 top-3.5 text-slate-400"
+                        />
+                        <input
+                          type="email"
+                          value={email}
+                          onChange={(e) => setEmail(e.target.value)}
+                          className="w-full pl-12 pr-4 py-3 bg-slate-50 border border-slate-100 rounded-xl focus:ring-2 focus:ring-teal-500/20 focus:border-teal-500 outline-none transition-all font-medium text-slate-800"
+                        />
+                      </div>
+                    </div>
+                    <div className="space-y-2">
+                      <label className="text-xs font-black text-slate-400 uppercase tracking-widest px-1">
+                        Phone Number
+                      </label>
+                      <div className="relative">
+                        <Phone
+                          size={18}
+                          className="absolute left-4 top-3.5 text-slate-400"
+                        />
+                        <input
+                          type="tel"
+                          value={phone}
+                          onChange={(e) => setPhone(e.target.value)}
+                          className="w-full pl-12 pr-4 py-3 bg-slate-50 border border-slate-100 rounded-xl focus:ring-2 focus:ring-teal-500/20 focus:border-teal-500 outline-none transition-all font-medium text-slate-800"
+                        />
+                      </div>
+                    </div>
+                    <div className="space-y-2">
+                      <label className="text-xs font-black text-slate-400 uppercase tracking-widest px-1">
+                        Blood Group
+                      </label>
+                      <div className="relative">
+                        <Shield
+                          size={18}
+                          className="absolute left-4 top-3.5 text-slate-400"
+                        />
+                        <select
+                          value={bloodGroup}
+                          onChange={(e) => setBloodGroup(e.target.value)}
+                          className="w-full pl-12 pr-4 py-3 bg-slate-50 border border-slate-100 rounded-xl focus:ring-2 focus:ring-teal-500/20 focus:border-teal-500 outline-none transition-all font-medium text-slate-800 appearance-none"
+                        >
+                          <option>O Positive (O+)</option>
+                          <option>A Positive (A+)</option>
+                          <option>B Positive (B+)</option>
+                        </select>
+                      </div>
+                    </div>
                   </div>
                 </div>
-                <div className="space-y-2">
-                  <label className="text-xs font-black text-slate-400 uppercase tracking-widest px-1">
-                    Email Address
-                  </label>
-                  <div className="relative">
-                    <Mail
-                      size={18}
-                      className="absolute left-4 top-3.5 text-slate-400"
-                    />
-                    <input
-                      type="email"
-                      value={email}
-                      onChange={(e) => setEmail(e.target.value)}
-                      className="w-full pl-12 pr-4 py-3 bg-slate-50 border border-slate-100 rounded-xl focus:ring-2 focus:ring-teal-500/20 focus:border-teal-500 outline-none transition-all font-medium text-slate-800"
-                    />
-                  </div>
-                </div>
-                <div className="space-y-2">
-                  <label className="text-xs font-black text-slate-400 uppercase tracking-widest px-1">
-                    Phone Number
-                  </label>
-                  <div className="relative">
-                    <Phone
-                      size={18}
-                      className="absolute left-4 top-3.5 text-slate-400"
-                    />
-                    <input
-                      type="tel"
-                      value={phone}
-                      onChange={(e) => setPhone(e.target.value)}
-                      className="w-full pl-12 pr-4 py-3 bg-slate-50 border border-slate-100 rounded-xl focus:ring-2 focus:ring-teal-500/20 focus:border-teal-500 outline-none transition-all font-medium text-slate-800"
-                    />
-                  </div>
-                </div>
-                <div className="space-y-2">
-                  <label className="text-xs font-black text-slate-400 uppercase tracking-widest px-1">
-                    Blood Group
-                  </label>
-                  <div className="relative">
-                    <Shield
-                      size={18}
-                      className="absolute left-4 top-3.5 text-slate-400"
-                    />
-                    <select
-                      value={bloodGroup}
-                      onChange={(e) => setBloodGroup(e.target.value)}
-                      className="w-full pl-12 pr-4 py-3 bg-slate-50 border border-slate-100 rounded-xl focus:ring-2 focus:ring-teal-500/20 focus:border-teal-500 outline-none transition-all font-medium text-slate-800 appearance-none"
-                    >
-                      <option>O Positive (O+)</option>
-                      <option>A Positive (A+)</option>
-                      <option>B Positive (B+)</option>
-                    </select>
-                  </div>
-                </div>
-              </div>
-            </div>
+              </>
+            )}
 
-            {/* Language Preferences */}
-            <div className="bg-white p-8 rounded-3xl border border-slate-100 shadow-sm">
-              <div className="flex items-center justify-between mb-6">
-                <h2 className="text-xl font-bold text-slate-900">
-                  Translation Settings
-                </h2>
-                <Globe className="text-teal-500" />
-              </div>
-              <p className="text-sm text-slate-500 font-medium mb-6 leading-relaxed">
-                Select your preferred language. AI-generated meeting summaries
-                and care instructions will be automatically translated.
-              </p>
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
-                {LANGUAGES.map((lang) => (
-                  <button
-                    key={lang.name}
-                    onClick={() => setLanguage(lang.name)}
-                    className={`flex flex-col items-center gap-2 p-4 rounded-2xl border transition-all ${
-                      language === lang.name
-                        ? "bg-teal-50 border-teal-200 ring-2 ring-teal-500/10"
-                        : "border-slate-100 hover:border-slate-200"
-                    }`}
-                  >
-                    <span className="text-2xl">{lang.flag}</span>
-                    <span
-                      className={`text-xs font-bold ${language === lang.name ? "text-teal-700" : "text-slate-600"}`}
+            {/* Tab 1: Language & Region */}
+            {activeTab === 1 && (
+              <div className="bg-white p-8 rounded-3xl border border-slate-100 shadow-sm">
+                <div className="flex items-center justify-between mb-6">
+                  <h2 className="text-xl font-bold text-slate-900">
+                    Translation Settings
+                  </h2>
+                  <Globe className="text-teal-500" />
+                </div>
+                <p className="text-sm text-slate-500 font-medium mb-6 leading-relaxed">
+                  Select your preferred language. AI-generated meeting summaries
+                  and care instructions will be automatically translated.
+                </p>
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
+                  {LANGUAGES.map((lang) => (
+                    <button
+                      key={lang.name}
+                      onClick={() => setLanguage(lang.name)}
+                      className={`flex flex-col items-center gap-2 p-4 rounded-2xl border transition-all ${
+                        language === lang.name
+                          ? "bg-teal-50 border-teal-200 ring-2 ring-teal-500/10"
+                          : "border-slate-100 hover:border-slate-200"
+                      }`}
                     >
-                      {lang.name}
-                    </span>
-                  </button>
-                ))}
+                      <span className="text-2xl">{lang.flag}</span>
+                      <span
+                        className={`text-xs font-bold ${language === lang.name ? "text-teal-700" : "text-slate-600"}`}
+                      >
+                        {lang.name}
+                      </span>
+                    </button>
+                  ))}
+                </div>
+                <div className="mt-8 p-4 bg-slate-50 rounded-2xl border border-slate-100">
+                  <h3 className="text-sm font-bold text-slate-700 mb-2">
+                    Region & Timezone
+                  </h3>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div className="space-y-2">
+                      <label className="text-xs font-black text-slate-400 uppercase tracking-widest">
+                        Region
+                      </label>
+                      <select className="w-full py-2.5 px-4 bg-white border border-slate-200 rounded-xl text-sm font-medium text-slate-700 focus:ring-2 focus:ring-teal-500/20 focus:border-teal-500 outline-none">
+                        <option>Asia / India (IST)</option>
+                        <option>Americas / US Eastern (EST)</option>
+                        <option>Americas / US Pacific (PST)</option>
+                        <option>Europe / London (GMT)</option>
+                        <option>Africa / Lagos (WAT)</option>
+                      </select>
+                    </div>
+                    <div className="space-y-2">
+                      <label className="text-xs font-black text-slate-400 uppercase tracking-widest">
+                        Date Format
+                      </label>
+                      <select className="w-full py-2.5 px-4 bg-white border border-slate-200 rounded-xl text-sm font-medium text-slate-700 focus:ring-2 focus:ring-teal-500/20 focus:border-teal-500 outline-none">
+                        <option>DD/MM/YYYY</option>
+                        <option>MM/DD/YYYY</option>
+                        <option>YYYY-MM-DD</option>
+                      </select>
+                    </div>
+                  </div>
+                </div>
               </div>
-            </div>
+            )}
+
+            {/* Tab 2: Notifications */}
+            {activeTab === 2 && (
+              <div className="bg-white p-8 rounded-3xl border border-slate-100 shadow-sm space-y-6">
+                <div className="flex items-center justify-between mb-2">
+                  <h2 className="text-xl font-bold text-slate-900">
+                    Notification Preferences
+                  </h2>
+                  <Bell className="text-teal-500" />
+                </div>
+                <p className="text-sm text-slate-500 font-medium leading-relaxed">
+                  Choose how and when you&apos;d like to be notified about your
+                  health updates.
+                </p>
+                <div className="space-y-5 divide-y divide-slate-100">
+                  <div className="flex items-center justify-between pt-4">
+                    <div>
+                      <p className="text-sm font-bold text-slate-800">
+                        Push Notifications
+                      </p>
+                      <p className="text-xs text-slate-500">
+                        Receive in-app push notifications
+                      </p>
+                    </div>
+                    <button
+                      onClick={() => setNotifications(!notifications)}
+                      className={`w-12 h-7 rounded-full transition-colors relative ${notifications ? "bg-teal-600" : "bg-slate-200"}`}
+                    >
+                      <div
+                        className={`w-5 h-5 bg-white rounded-full absolute top-1 transition-all shadow-sm ${notifications ? "left-6" : "left-1"}`}
+                      />
+                    </button>
+                  </div>
+                  <div className="flex items-center justify-between pt-4">
+                    <div>
+                      <p className="text-sm font-bold text-slate-800">
+                        Email Notifications
+                      </p>
+                      <p className="text-xs text-slate-500">
+                        Get updates via email
+                      </p>
+                    </div>
+                    <button
+                      onClick={() => setEmailNotifs(!emailNotifs)}
+                      className={`w-12 h-7 rounded-full transition-colors relative ${emailNotifs ? "bg-teal-600" : "bg-slate-200"}`}
+                    >
+                      <div
+                        className={`w-5 h-5 bg-white rounded-full absolute top-1 transition-all shadow-sm ${emailNotifs ? "left-6" : "left-1"}`}
+                      />
+                    </button>
+                  </div>
+                  <div className="flex items-center justify-between pt-4">
+                    <div>
+                      <p className="text-sm font-bold text-slate-800">
+                        SMS Alerts
+                      </p>
+                      <p className="text-xs text-slate-500">
+                        Receive SMS for urgent updates
+                      </p>
+                    </div>
+                    <button
+                      onClick={() => setSmsNotifs(!smsNotifs)}
+                      className={`w-12 h-7 rounded-full transition-colors relative ${smsNotifs ? "bg-teal-600" : "bg-slate-200"}`}
+                    >
+                      <div
+                        className={`w-5 h-5 bg-white rounded-full absolute top-1 transition-all shadow-sm ${smsNotifs ? "left-6" : "left-1"}`}
+                      />
+                    </button>
+                  </div>
+                  <div className="flex items-center justify-between pt-4">
+                    <div>
+                      <p className="text-sm font-bold text-slate-800">
+                        Appointment Reminders
+                      </p>
+                      <p className="text-xs text-slate-500">
+                        Get reminded 24h and 1h before appointments
+                      </p>
+                    </div>
+                    <button
+                      onClick={() =>
+                        setAppointmentReminders(!appointmentReminders)
+                      }
+                      className={`w-12 h-7 rounded-full transition-colors relative ${appointmentReminders ? "bg-teal-600" : "bg-slate-200"}`}
+                    >
+                      <div
+                        className={`w-5 h-5 bg-white rounded-full absolute top-1 transition-all shadow-sm ${appointmentReminders ? "left-6" : "left-1"}`}
+                      />
+                    </button>
+                  </div>
+                  <div className="flex items-center justify-between pt-4">
+                    <div>
+                      <p className="text-sm font-bold text-slate-800">
+                        Lab Result Alerts
+                      </p>
+                      <p className="text-xs text-slate-500">
+                        Notify when new lab results are available
+                      </p>
+                    </div>
+                    <button
+                      onClick={() => setLabResultAlerts(!labResultAlerts)}
+                      className={`w-12 h-7 rounded-full transition-colors relative ${labResultAlerts ? "bg-teal-600" : "bg-slate-200"}`}
+                    >
+                      <div
+                        className={`w-5 h-5 bg-white rounded-full absolute top-1 transition-all shadow-sm ${labResultAlerts ? "left-6" : "left-1"}`}
+                      />
+                    </button>
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {/* Tab 3: Privacy & Security */}
+            {activeTab === 3 && (
+              <div className="bg-white p-8 rounded-3xl border border-slate-100 shadow-sm space-y-6">
+                <div className="flex items-center justify-between mb-2">
+                  <h2 className="text-xl font-bold text-slate-900">
+                    Privacy & Security
+                  </h2>
+                  <Shield className="text-teal-500" />
+                </div>
+                <p className="text-sm text-slate-500 font-medium leading-relaxed">
+                  Manage your security settings and data privacy preferences.
+                </p>
+                <div className="space-y-5 divide-y divide-slate-100">
+                  <div className="flex items-center justify-between pt-4">
+                    <div>
+                      <p className="text-sm font-bold text-slate-800">
+                        Two-Factor Authentication
+                      </p>
+                      <p className="text-xs text-slate-500">
+                        Add an extra layer of security to your account
+                      </p>
+                    </div>
+                    <button
+                      onClick={() => setTwoFactor(!twoFactor)}
+                      className={`w-12 h-7 rounded-full transition-colors relative ${twoFactor ? "bg-teal-600" : "bg-slate-200"}`}
+                    >
+                      <div
+                        className={`w-5 h-5 bg-white rounded-full absolute top-1 transition-all shadow-sm ${twoFactor ? "left-6" : "left-1"}`}
+                      />
+                    </button>
+                  </div>
+                  <div className="flex items-center justify-between pt-4">
+                    <div>
+                      <p className="text-sm font-bold text-slate-800">
+                        Data Sharing with Providers
+                      </p>
+                      <p className="text-xs text-slate-500">
+                        Allow your care team to view your health records
+                      </p>
+                    </div>
+                    <button
+                      onClick={() => setDataSharing(!dataSharing)}
+                      className={`w-12 h-7 rounded-full transition-colors relative ${dataSharing ? "bg-teal-600" : "bg-slate-200"}`}
+                    >
+                      <div
+                        className={`w-5 h-5 bg-white rounded-full absolute top-1 transition-all shadow-sm ${dataSharing ? "left-6" : "left-1"}`}
+                      />
+                    </button>
+                  </div>
+                  <div className="pt-4">
+                    <p className="text-sm font-bold text-slate-800 mb-1">
+                      Change Password
+                    </p>
+                    <p className="text-xs text-slate-500 mb-3">
+                      Update your account password
+                    </p>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                      <input
+                        type="password"
+                        placeholder="Current password"
+                        className="w-full py-2.5 px-4 bg-slate-50 border border-slate-100 rounded-xl text-sm font-medium text-slate-700 focus:ring-2 focus:ring-teal-500/20 focus:border-teal-500 outline-none"
+                      />
+                      <input
+                        type="password"
+                        placeholder="New password"
+                        className="w-full py-2.5 px-4 bg-slate-50 border border-slate-100 rounded-xl text-sm font-medium text-slate-700 focus:ring-2 focus:ring-teal-500/20 focus:border-teal-500 outline-none"
+                      />
+                    </div>
+                  </div>
+                  <div className="pt-4">
+                    <p className="text-sm font-bold text-slate-800 mb-1">
+                      Active Sessions
+                    </p>
+                    <p className="text-xs text-slate-500 mb-3">
+                      Devices where you&apos;re currently logged in
+                    </p>
+                    <div className="space-y-2">
+                      <div className="flex items-center justify-between p-3 bg-slate-50 rounded-xl">
+                        <div className="flex items-center gap-3">
+                          <div className="w-8 h-8 bg-teal-100 rounded-lg flex items-center justify-center">
+                            <MapPin size={14} className="text-teal-600" />
+                          </div>
+                          <div>
+                            <p className="text-xs font-bold text-slate-800">
+                              Current Device
+                            </p>
+                            <p className="text-[10px] text-slate-400">
+                              Active now
+                            </p>
+                          </div>
+                        </div>
+                        <span className="text-[10px] font-bold text-green-600 bg-green-50 px-2 py-0.5 rounded-full">
+                          Active
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {/* Tab 4: Accessibility */}
+            {activeTab === 4 && (
+              <div className="bg-white p-8 rounded-3xl border border-slate-100 shadow-sm space-y-6">
+                <div className="flex items-center justify-between mb-2">
+                  <h2 className="text-xl font-bold text-slate-900">
+                    Accessibility Settings
+                  </h2>
+                  <Eye className="text-teal-500" />
+                </div>
+                <p className="text-sm text-slate-500 font-medium leading-relaxed">
+                  Customize the interface to suit your accessibility needs.
+                </p>
+                <div className="space-y-6">
+                  <div>
+                    <p className="text-sm font-bold text-slate-800 mb-3">
+                      Font Size
+                    </p>
+                    <div className="flex gap-3">
+                      {(["small", "medium", "large"] as const).map((size) => (
+                        <button
+                          key={size}
+                          onClick={() => setFontSize(size)}
+                          className={`flex-1 py-3 px-4 rounded-xl text-sm font-bold transition-all capitalize ${
+                            fontSize === size
+                              ? "bg-teal-600 text-white shadow-lg shadow-teal-100"
+                              : "bg-slate-50 text-slate-600 border border-slate-100 hover:bg-slate-100"
+                          }`}
+                        >
+                          {size}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                  <div className="flex items-center justify-between pt-2">
+                    <div>
+                      <p className="text-sm font-bold text-slate-800">
+                        High Contrast Mode
+                      </p>
+                      <p className="text-xs text-slate-500">
+                        Increase contrast for better visibility
+                      </p>
+                    </div>
+                    <button
+                      onClick={() => setHighContrast(!highContrast)}
+                      className={`w-12 h-7 rounded-full transition-colors relative ${highContrast ? "bg-teal-600" : "bg-slate-200"}`}
+                    >
+                      <div
+                        className={`w-5 h-5 bg-white rounded-full absolute top-1 transition-all shadow-sm ${highContrast ? "left-6" : "left-1"}`}
+                      />
+                    </button>
+                  </div>
+                  <div className="flex items-center justify-between pt-2">
+                    <div>
+                      <p className="text-sm font-bold text-slate-800">
+                        Screen Reader Support
+                      </p>
+                      <p className="text-xs text-slate-500">
+                        Optimize layout for assistive technology
+                      </p>
+                    </div>
+                    <button
+                      onClick={() => setScreenReader(!screenReader)}
+                      className={`w-12 h-7 rounded-full transition-colors relative ${screenReader ? "bg-teal-600" : "bg-slate-200"}`}
+                    >
+                      <div
+                        className={`w-5 h-5 bg-white rounded-full absolute top-1 transition-all shadow-sm ${screenReader ? "left-6" : "left-1"}`}
+                      />
+                    </button>
+                  </div>
+                  <div className="pt-4 p-4 bg-slate-50 rounded-2xl border border-slate-100">
+                    <p className="text-xs text-slate-500 leading-relaxed">
+                      <span className="font-bold text-slate-700">Tip:</span>{" "}
+                      These settings are stored locally and will apply
+                      immediately across all pages. For additional accessibility
+                      options, contact our support team.
+                    </p>
+                  </div>
+                </div>
+              </div>
+            )}
 
             {/* Save Action */}
             {saved && (

@@ -34,7 +34,7 @@ export function AIAgentAvatar({ state, size = "lg", className = "" }: AIAgentAva
     }, [state]);
 
     return (
-        <div className={`relative overflow-hidden group ${size !== 'full' ? 'rounded-3xl border-4 border-emerald-500/20 shadow-2xl' : ''} bg-slate-900 ${sizeClasses[size]} ${className}`}>
+        <div className={`relative overflow-hidden group ${size !== 'full' ? 'rounded-3xl border-4 border-emerald-500/20 shadow-2xl' : ''} bg-emerald-50 ${sizeClasses[size]} ${className}`}>
             {/* Glow Effect */}
             <div className={`absolute inset-0 bg-gradient-to-t from-emerald-500/20 to-transparent transition-opacity duration-500 ${state === 'speaking' ? 'opacity-100' : 'opacity-0'}`} />
 
@@ -47,7 +47,7 @@ export function AIAgentAvatar({ state, size = "lg", className = "" }: AIAgentAva
                 />
             ) : (
                 /* Fallback UI if video is missing */
-                <div className="w-full h-full flex flex-col items-center justify-center bg-gradient-to-br from-slate-800 to-slate-900 p-4 text-center">
+                <div className="w-full h-full flex flex-col items-center justify-center bg-gradient-to-br from-emerald-50 to-teal-100 p-4 text-center">
                     <div className="w-20 h-20 bg-emerald-500/20 rounded-full flex items-center justify-center mb-3 animate-pulse">
                         <UserIcon className="text-emerald-500 w-10 h-10" />
                     </div>
@@ -78,8 +78,8 @@ export function AIAgentAvatar({ state, size = "lg", className = "" }: AIAgentAva
                 )}
             </AnimatePresence>
 
-            <div className="absolute top-3 left-3 bg-slate-900/40 backdrop-blur-md px-3 py-1 rounded-full border border-white/10">
-                <span className="text-[8px] font-black text-white/80 uppercase tracking-tighter">AI Agent</span>
+            <div className="absolute top-3 left-3 bg-white/60 backdrop-blur-md px-3 py-1 rounded-full border border-emerald-500/10 shadow-sm">
+                <span className="text-[8px] font-black text-emerald-800/80 uppercase tracking-tighter">AI Assistant</span>
             </div>
         </div>
     );
