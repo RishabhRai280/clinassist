@@ -1,5 +1,5 @@
 /**
- * CAVISTA Firebase Seed Script
+ * ClinAssist Firebase Seed Script
  * 
  * Creates 3 sample users (patient, doctor, admin) in Firebase Auth + Firestore.
  * 
@@ -121,7 +121,7 @@ const SAMPLE_USERS = [
       createdAt: new Date().toISOString(),
       specialty: "Cardiologist",
       licenseNumber: "MH-2024-98765",
-      hospital: "CAVISTA General Hospital",
+      hospital: "ClinAssist General Hospital",
       experience: "12 years",
       stats: {
         activePatients: 124,
@@ -197,7 +197,7 @@ async function seedUser(userData) {
 
 async function main() {
   console.log("╔══════════════════════════════════════════╗");
-  console.log("║     CAVISTA Firebase Seed Script         ║");
+  console.log("║     ClinAssist Firebase Seed Script         ║");
   console.log("╚══════════════════════════════════════════╝");
   console.log("");
 

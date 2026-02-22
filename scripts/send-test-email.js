@@ -4,10 +4,10 @@ const resend = new Resend("re_4JSr846Q_PgYJGXwLmonU5B2792FSqE4Z");
 
 async function main() {
   const { data, error } = await resend.emails.send({
-    from: "CAVISTA Health <onboarding@resend.dev>",
+    from: "ClinAssist Health <onboarding@resend.dev>",
     to: ["pkbhopi132@gmail.com"],
     subject:
-      "CAVISTA Follow-up: Your treatment is complete — How are you feeling?",
+      "ClinAssist Follow-up: Your treatment is complete — How are you feeling?",
     html: `<!DOCTYPE html>
 <html>
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"></head>
@@ -16,7 +16,7 @@ async function main() {
 <div style="background:white;border-radius:16px;overflow:hidden;box-shadow:0 1px 3px rgba(0,0,0,0.1);">
 
 <div style="background:linear-gradient(135deg,#059669,#10b981);padding:32px;text-align:center;">
-<h1 style="margin:0;color:white;font-size:24px;font-weight:800;">CAVISTA</h1>
+<h1 style="margin:0;color:white;font-size:24px;font-weight:800;">ClinAssist</h1>
 <p style="margin:8px 0 0;color:rgba(255,255,255,0.9);font-size:14px;">Smart EMR &amp; Diagnostic Assistant</p>
 </div>
 
@@ -63,7 +63,7 @@ async function main() {
 </div>
 
 <div style="background:#f8fafc;padding:20px 32px;border-top:1px solid #f1f5f9;">
-<p style="margin:0;color:#94a3b8;font-size:11px;text-align:center;line-height:1.6;">This is an automated follow-up from CAVISTA Smart EMR.<br/>If you have any concerns, please contact your healthcare provider directly.<br/><br/>© 2026 CAVISTA Health Team</p>
+<p style="margin:0;color:#94a3b8;font-size:11px;text-align:center;line-height:1.6;">This is an automated follow-up from ClinAssist Smart EMR.<br/>If you have any concerns, please contact your healthcare provider directly.<br/><br/>© 2026 ClinAssist Health Team</p>
 </div>
 
 </div>

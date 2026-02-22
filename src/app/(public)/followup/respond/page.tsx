@@ -70,7 +70,7 @@ export default function FollowUpRespondPage() {
           </h1>
           <p className="text-slate-500">
             This follow-up link has expired or has already been used. Please log
-            in to your CAVISTA account for further assistance.
+            in to your ClinAssist account for further assistance.
           </p>
           <button
             onClick={() => router.push("/login")}
@@ -95,7 +95,7 @@ export default function FollowUpRespondPage() {
           </h1>
           <p className="text-slate-500">
             Your response has been recorded. Your doctor has been notified. If
-            you need anything in the future, you can log in to your CAVISTA
+            you need anything in the future, you can log in to your ClinAssist
             account.
           </p>
           <div className="bg-emerald-50 rounded-xl p-4 text-sm text-emerald-800 font-medium">
@@ -105,7 +105,7 @@ export default function FollowUpRespondPage() {
             onClick={() => router.push("/login")}
             className="mt-4 px-6 py-3 bg-emerald-600 text-white rounded-xl font-bold hover:bg-emerald-700 transition-colors"
           >
-            Go to CAVISTA
+            Go to ClinAssist
           </button>
         </div>
       </div>
@@ -139,7 +139,7 @@ export default function FollowUpRespondPage() {
           onClick={() => router.push("/login")}
           className="w-full px-6 py-3 bg-white border border-slate-200 text-slate-700 rounded-xl font-bold hover:bg-slate-50 transition-colors"
         >
-          Go to CAVISTA
+          Go to ClinAssist
         </button>
       </div>
     </div>

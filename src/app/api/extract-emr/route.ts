@@ -11,7 +11,7 @@ const MODEL_CANDIDATES = [
   "gemini-1.5-flash",
 ];
 
-const SYSTEM_PROMPT = `You are CAVISTA Clinical AI — a medical documentation assistant that analyzes clinician-patient consultation transcripts.
+const SYSTEM_PROMPT = `You are ClinAssist Clinical AI — a medical documentation assistant that analyzes clinician-patient consultation transcripts.
 
 When given a transcript, you MUST generate TWO reports in a SINGLE JSON response:
 
@@ -126,7 +126,7 @@ function buildFallbackResponse(
         "Ensure medication adherence",
       ],
       hipaaComplianceNotes:
-        "All patient data processed locally within CAVISTA EMR system. Voice transcription performed on-device via Web Speech API — no audio transmitted to external servers. Report auto-generated for clinical documentation purposes only.",
+        "All patient data processed locally within ClinAssist EMR system. Voice transcription performed on-device via Web Speech API — no audio transmitted to external servers. Report auto-generated for clinical documentation purposes only.",
     },
     patientReport: {
       greeting: `Hi ${patientName}! Thank you for coming in today. Here's a simple summary of your visit.`,
@@ -179,7 +179,7 @@ export async function POST(request: NextRequest) {
     if (apiKey) {
       for (const modelName of MODEL_CANDIDATES) {
         try {
-          console.log(`[CAVISTA AI] Trying model: ${modelName}`);
+          console.log(`[ClinAssist AI] Trying model: ${modelName}`);
           const model = genAI.getGenerativeModel({ model: modelName });
 
           const userPrompt = `PATIENT CONTEXT:
@@ -217,7 +217,7 @@ Generate both the doctorReport and patientReport based on this transcript. Retur
             }
           }
 
-          console.log(`[CAVISTA AI] Success with model: ${modelName}`);
+          console.log(`[ClinAssist AI] Success with model: ${modelName}`);
 
           /* ── Validate & enrich ICD codes with treatment suggestions ── */
           const diagnoses = parsed.doctorReport?.diagnoses || [];
@@ -259,7 +259,7 @@ Generate both the doctorReport and patientReport based on this transcript. Retur
           });
         } catch (err: unknown) {
           const msg = err instanceof Error ? err.message : String(err);
-          console.warn(`[CAVISTA AI] ${modelName} failed: ${msg}`);
+          console.warn(`[ClinAssist AI] ${modelName} failed: ${msg}`);
           // If it's a quota / rate-limit error, try next model
           if (msg.includes("429") || msg.includes("quota") || msg.includes("rate")) {
             continue;
@@ -271,7 +271,7 @@ Generate both the doctorReport and patientReport based on this transcript. Retur
     }
 
     /* ── All models exhausted or no API key — use smart fallback ── */
-    console.log("[CAVISTA AI] Using fallback demo response");
+    console.log("[ClinAssist AI] Using fallback demo response");
     const fallback = buildFallbackResponse(
       patientName || "Patient",
       patientAge || 0,
@@ -312,7 +312,7 @@ Generate both the doctorReport and patientReport based on this transcript. Retur
       },
     });
   } catch (error: unknown) {
-    console.error("[CAVISTA AI] Gemini extraction error:", error);
+    console.error("[ClinAssist AI] Gemini extraction error:", error);
     const message =
       error instanceof Error ? error.message : "AI processing failed";
     return NextResponse.json({ error: message }, { status: 500 });
