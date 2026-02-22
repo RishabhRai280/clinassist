@@ -14,9 +14,10 @@ import {
   Star,
   CheckCircle2,
   Video,
+  PhoneCall,
+  Loader2
 } from "lucide-react";
 import Link from "next/link";
-import { motion } from "framer-motion";
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts';
 
 const healthData = [
@@ -33,6 +34,40 @@ export default function PatientDashboard() {
   const { patient, loading, error } = usePatientData();
   const [activeView, setActiveView] = useState<"today" | "history">("today");
   const [toastMsg, setToastMsg] = useState<string | null>(null);
+  const [isCalling, setIsCalling] = useState(false);
+
+  const handleRequestCall = async () => {
+    if (!patient) return;
+
+    setIsCalling(true);
+    setToastMsg("Connecting to your assistant...");
+
+    try {
+      const response = await fetch("/api/call", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          // In a real app we'd use patient.phone, but for the hackathon we need a valid real number.
+          // The backend SDK will use this to dial out.
+          phoneNumber: patient.phone || "+1234567890",
+          patientName: patient.name,
+          patientId: patient.id
+        })
+      });
+
+      const data = await response.json();
+      if (data.success) {
+        setToastMsg("Call requested successfully! Your phone will ring shortly.");
+      } else {
+        setToastMsg(`Failed to request call: ${data.error}`);
+      }
+    } catch (err) {
+      setToastMsg("Network error when trying to request call.");
+    } finally {
+      setIsCalling(false);
+      setTimeout(() => setToastMsg(null), 5000);
+    }
+  };
 
   if (loading) {
     return (
@@ -225,16 +260,10 @@ export default function PatientDashboard() {
                 </Link>
               </div>
               <div className="hidden md:flex relative z-10 w-48 h-48 items-center justify-center shrink-0">
-                <motion.img
+                <img
                   src="/hospital-dashboard-illustration.svg"
                   alt="Health tracking"
-                  className="w-full h-full object-contain drop-shadow-xl"
-                  animate={{ y: [-10, 10, -10] }}
-                  transition={{
-                    duration: 5,
-                    repeat: Infinity,
-                    ease: "easeInOut",
-                  }}
+                  className="w-full h-full object-contain drop-shadow-xl animate-[bounce_5s_ease-in-out_infinite]"
                 />
               </div>
             </div>
@@ -322,17 +351,28 @@ export default function PatientDashboard() {
                   Have questions about your care plan or medications? Reach out
                   to your health coordinator.
                 </p>
-                <button
-                  onClick={() => {
-                    setToastMsg(
-                      "Secure chat feature coming soon. Your messages will be end-to-end encrypted.",
-                    );
-                    setTimeout(() => setToastMsg(null), 4000);
-                  }}
-                  className="w-full py-3 bg-white text-slate-900 rounded-xl text-sm font-bold hover:bg-slate-50 transition-colors shadow-sm"
-                >
-                  Start Secure Chat
-                </button>
+                <div className="flex flex-col gap-3">
+                  <button
+                    onClick={handleRequestCall}
+                    disabled={isCalling}
+                    className="w-full py-3 bg-emerald-500 text-white rounded-xl text-sm font-bold hover:bg-emerald-600 transition-colors shadow-sm flex items-center justify-center gap-2 disabled:opacity-50"
+                  >
+                    {isCalling ? <Loader2 size={18} className="animate-spin" /> : <PhoneCall size={18} />}
+                    {isCalling ? "Connecting..." : "Request Voice Assistant"}
+                  </button>
+
+                  <button
+                    onClick={() => {
+                      setToastMsg(
+                        "Secure chat feature coming soon. Your messages will be end-to-end encrypted.",
+                      );
+                      setTimeout(() => setToastMsg(null), 4000);
+                    }}
+                    className="w-full py-3 bg-white/10 text-white border border-white/20 rounded-xl text-sm font-bold hover:bg-white/20 transition-colors shadow-sm"
+                  >
+                    Start Secure Chat
+                  </button>
+                </div>
               </div>
             </div>
           </div>
