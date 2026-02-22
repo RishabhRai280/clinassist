@@ -39,6 +39,8 @@ import {
   serverTimestamp,
   onSnapshot,
 } from "firebase/firestore";
+import { useAuth } from "@/context/AuthContext";
+import { logConsultationSaved, logEmrSync } from "@/lib/audit";
 
 /* ──────────────────────────────────────────────────────────────
    Web Speech API type shim (browser-only, no npm package needed)
@@ -82,6 +84,7 @@ export default function ConsultationRoom({
 }) {
   const { id } = React.use(params);
   const patient = getPatient(id);
+  const { user, userProfile } = useAuth();
 
   // ── Speech state ──
   const [isListening, setIsListening] = useState(false);
@@ -341,12 +344,25 @@ export default function ConsultationRoom({
     try {
       const today = new Date().toISOString().split("T")[0];
 
+      // Build primary ICD info from diagnoses for history page
+      const primaryDiagnosis = doctorReport.diagnoses?.[0];
+      const primaryIcdCode = primaryDiagnosis?.icdCode?.code || "";
+      const primaryIcdDescription =
+        primaryDiagnosis?.icdCode?.description || "";
+      const reasonText =
+        primaryDiagnosis?.condition ||
+        doctorReport.historyOfPresentIllness ||
+        transcript.slice(0, 80) ||
+        "Consultation";
+
       // 1. Save the full consultation record to the consultations collection
       const consultationData = {
         patientId: id,
         patientName: patient.name,
         patientAge: patient.age,
         patientCondition: patient.condition,
+        doctorId: user?.uid || "",
+        doctorName: userProfile?.name || "Doctor",
         doctorReport: JSON.parse(JSON.stringify(doctorReport)),
         patientReport: JSON.parse(JSON.stringify(patientReport)),
         transcript,
@@ -354,8 +370,14 @@ export default function ConsultationRoom({
         manualSymptoms: symptoms,
         clinicalNotes,
         createdAt: serverTimestamp(),
+        date: today,
         dateOfVisit: today,
+        reason: reasonText,
+        icdCode: primaryIcdCode,
+        icdDescription: primaryIcdDescription,
+        type: "in-person",
         status: "completed",
+        fhirSynced: false,
       };
 
       const consultRef = await addDoc(
@@ -436,8 +458,62 @@ export default function ConsultationRoom({
         }
       }
 
+      // 3. Audit log for consultation save
+      logConsultationSaved(
+        user?.uid || "",
+        userProfile?.name || "Doctor",
+        consultRef.id,
+        patient.name,
+      );
+
+      // 4. Auto-sync to FHIR server
+      try {
+        const syncRes = await fetch("/api/fhir-sync", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            action: "sync",
+            patient: { name: patient.name },
+            doctor: userProfile?.name || "Doctor",
+            reason: reasonText,
+            date: today,
+            type: "in-person",
+            icdCode: primaryIcdCode,
+            icdDescription: primaryIcdDescription,
+          }),
+        });
+        const syncData = await syncRes.json();
+        if (syncData.success) {
+          await updateDoc(doc(db, "consultations", consultRef.id), {
+            fhirSynced: true,
+            fhirResponseId: syncData.responseId || null,
+            fhirSyncedAt: new Date().toISOString(),
+          });
+          logEmrSync(
+            user?.uid || "",
+            userProfile?.name || "Doctor",
+            "success",
+            `Auto-synced consultation ${consultRef.id} to FHIR (${syncData.resourcesCreated || 0} resources)`,
+          );
+          console.log("[ClinAssist] Auto-synced to FHIR server");
+        } else {
+          console.warn(
+            "[ClinAssist] FHIR auto-sync returned error:",
+            syncData.error,
+          );
+          logEmrSync(
+            user?.uid || "",
+            userProfile?.name || "Doctor",
+            "failure",
+            `Auto-sync failed for ${consultRef.id}: ${syncData.error}`,
+          );
+        }
+      } catch (syncErr) {
+        console.warn("[ClinAssist] FHIR auto-sync failed:", syncErr);
+        // Not fatal — consultation was still saved locally
+      }
+
       setSoapSaved(true);
-      setTimeout(() => setSoapSaved(false), 5000);
     } catch (err) {
       console.error("[ClinAssist] Firestore save error:", err);
       setSaveError("Failed to save — check console for details.");

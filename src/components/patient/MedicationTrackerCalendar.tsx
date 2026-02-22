@@ -6,7 +6,7 @@ import { ChevronLeft, ChevronRight, Check, X } from "lucide-react";
 // Types for calendar dose data
 interface DoseEntry {
   medicationName: string;
-  status: "taken" | "missed" | "upcoming";
+  status: "taken" | "missed" | "upcoming" | "pending";
 }
 
 interface CalendarProps {
@@ -17,26 +17,32 @@ interface CalendarProps {
     endDate: string; // "Oct 30, 2024" or "Ongoing"
     status: string;
     dosage: string;
-    doseLog?: Record<string, "taken" | "missed">; // date key -> status
+    doseLog?: Record<string, "taken" | "missed" | "pending">; // date key -> status
   }[];
 }
 
-// Mock dose data: generates taken/missed markers for each medication
+// Fallback dose data: generates taken/missed/pending markers for each medication
 function generateDoseLog(
   startDate: Date,
   endDate: Date | null,
   today: Date,
-): Record<string, "taken" | "missed"> {
-  const log: Record<string, "taken" | "missed"> = {};
+): Record<string, "taken" | "missed" | "pending"> {
+  const log: Record<string, "taken" | "missed" | "pending"> = {};
   const current = new Date(startDate);
   const end = endDate || today;
+  const todayKey = today.toISOString().split("T")[0];
 
   while (current <= end && current <= today) {
     const key = current.toISOString().split("T")[0];
-    // Simulate some taken/missed pattern
-    const dayNum = current.getDate();
-    const rand = ((dayNum * 7 + current.getMonth() * 13) % 10) / 10;
-    log[key] = rand > 0.3 ? "taken" : "missed";
+    if (key === todayKey) {
+      // Today: pending (blank) by default
+      log[key] = "pending";
+    } else {
+      // Past dates: simulate some taken/missed pattern
+      const dayNum = current.getDate();
+      const rand = ((dayNum * 7 + current.getMonth() * 13) % 10) / 10;
+      log[key] = rand > 0.3 ? "taken" : "missed";
+    }
     current.setDate(current.getDate() + 1);
   }
   return log;
@@ -143,7 +149,7 @@ export default function MedicationTrackerCalendar({
         if (isFuture) {
           doses.push({ medicationName: med.name, status: "upcoming" });
         } else {
-          const status = med.doseLog[dateKey] || "missed";
+          const status = med.doseLog[dateKey] || "pending";
           doses.push({ medicationName: med.name, status });
         }
       }
@@ -244,6 +250,13 @@ export default function MedicationTrackerCalendar({
             hasDoses && !isFuture && doses.every((d) => d.status === "taken");
           const anyMissed =
             hasDoses && !isFuture && doses.some((d) => d.status === "missed");
+          const allPending =
+            hasDoses &&
+            !isFuture &&
+            doses.every(
+              (d) => d.status === "pending" || d.status === "upcoming",
+            );
+          // Show nothing (blank) if all doses are pending
 
           return (
             <div
@@ -278,25 +291,30 @@ export default function MedicationTrackerCalendar({
               )}
 
               {/* Dose status indicator */}
-              {hasDoses && !isFuture && !isToday && isCurrentMonth && (
-                <div className="mt-0.5">
-                  {allTaken ? (
-                    <Check
-                      size={14}
-                      className="text-emerald-500"
-                      strokeWidth={3}
-                    />
-                  ) : anyMissed ? (
-                    <X size={14} className="text-red-500" strokeWidth={3} />
-                  ) : null}
-                </div>
-              )}
+              {hasDoses &&
+                !isFuture &&
+                !isToday &&
+                isCurrentMonth &&
+                !allPending && (
+                  <div className="mt-0.5">
+                    {allTaken ? (
+                      <Check
+                        size={14}
+                        className="text-emerald-500"
+                        strokeWidth={3}
+                      />
+                    ) : anyMissed ? (
+                      <X size={14} className="text-red-500" strokeWidth={3} />
+                    ) : null}
+                  </div>
+                )}
 
               {/* Today cell status indicators */}
               {isToday &&
                 hasDoses &&
                 !isFuture &&
-                startingMeds.length === 0 && (
+                startingMeds.length === 0 &&
+                !allPending && (
                   <div className="mt-0.5">
                     {allTaken ? (
                       <Check
