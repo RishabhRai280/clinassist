@@ -4,7 +4,6 @@ import {
   collection,
   query,
   where,
-  orderBy,
   onSnapshot,
   doc,
   updateDoc,
@@ -23,6 +22,7 @@ interface ConsultationRecord {
   type?: string;
   fhirSynced?: boolean;
   fhirResponseId?: string;
+  _createdAt?: number;
 }
 
 export default function DoctorHistory() {
@@ -36,10 +36,10 @@ export default function DoctorHistory() {
   useEffect(() => {
     if (!user) return;
 
+    // Query by doctorId only — sort client-side to avoid needing a composite Firestore index
     const q = query(
       collection(db, "consultations"),
       where("doctorId", "==", user.uid),
-      orderBy("createdAt", "desc"),
     );
 
     const unsub = onSnapshot(
@@ -61,8 +61,11 @@ export default function DoctorHistory() {
             type: data.type || "in-person",
             fhirSynced: data.fhirSynced || false,
             fhirResponseId: data.fhirResponseId,
+            _createdAt: data.createdAt?.toDate?.()?.getTime?.() || 0,
           };
         });
+        // Sort newest first client-side
+        records.sort((a, b) => (b._createdAt || 0) - (a._createdAt || 0));
         setHistory(records);
         setLoading(false);
       },

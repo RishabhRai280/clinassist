@@ -1,55 +1,155 @@
 import { NextRequest, NextResponse } from "next/server";
-import { GoogleGenerativeAI } from "@google/generative-ai";
 import { validateAndEnrich } from "@/lib/icd10-database";
 
-const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY || "");
+/* ── AI provider configs (OpenAI primary, OpenRouter fallback) ── */
+interface AIProvider {
+  name: string;
+  url: string;
+  apiKey: string;
+  model: string;
+}
 
-/* Models to try in order — if one is rate-limited we fall through */
-const MODEL_CANDIDATES = [
-  "gemini-2.0-flash-lite",
-  "gemini-2.0-flash",
-  "gemini-1.5-flash",
-];
+function getProviders(): AIProvider[] {
+  const providers: AIProvider[] = [];
 
-const SYSTEM_PROMPT = `You are ClinAssist Clinical AI — a medical documentation assistant that analyzes clinician-patient consultation transcripts.
+  if (process.env.OPEN_AI_KEY) {
+    providers.push({
+      name: "OpenAI",
+      url: "https://api.openai.com/v1/chat/completions",
+      apiKey: process.env.OPEN_AI_KEY,
+      model: "gpt-4o-mini",
+    });
+  }
 
-When given a transcript, you MUST generate TWO reports in a SINGLE JSON response:
+  if (process.env.OPENROUTER_API_KEY) {
+    providers.push({
+      name: "OpenRouter",
+      url: "https://openrouter.ai/api/v1/chat/completions",
+      apiKey: process.env.OPENROUTER_API_KEY,
+      model: "openai/gpt-4o-mini",
+    });
+  }
 
-1. **doctorReport** — A comprehensive clinical report for the physician. Include:
-   - chiefComplaint: The primary reason for the visit
-   - historyOfPresentIllness: Detailed HPI narrative
-   - soap: { subjective, objective, assessment, plan } — SOAP note
-   - vitalsExtracted: Array of { name, value, unit, status("normal"|"caution"|"critical") }
-   - symptomsIdentified: Array of symptom strings
-   - diagnoses: Array of { condition, confidence("High"|"Medium"|"Low"), icdCode: { code, description, category } }
-   - medications: Array of { name, dosage, frequency, duration, route }
-   - labOrdersSuggested: Array of suggested lab tests
-   - followUpRecommendation: When to follow up
-   - riskFlags: Array of clinical red flags or warnings
-   - hipaaComplianceNotes: Documentation and privacy notes
+  return providers;
+}
 
-2. **patientReport** — A layman-friendly summary for the patient. Include:
-   - greeting: A warm, reassuring opening
-   - whatWeFound: Simple explanation of the findings
-   - diagnosisSimple: Clear, jargon-free diagnosis explanation
-   - medicationsPrescribed: Array of { name, whatItDoes, howToTake }
-   - lifestyleTips: Array of practical health tips
-   - whenToWorry: Array of warning signs to watch for
-   - nextSteps: What the patient should do next
-   - followUpDate: When to return
+const SYSTEM_PROMPT = `You are an advanced medical AI assistant that analyzes doctor-patient consultation transcripts.
 
-IMPORTANT RULES:
-- Use REAL ICD-10-CM codes (e.g., I10 for hypertension, J45.20 for asthma)
-- Be medically accurate but keep patient report in simple English
-- If transcript is unclear, use your medical knowledge to fill reasonable defaults
-- Always generate both reports, even for short transcripts
-- Return ONLY valid JSON, no markdown, no code fences
+YOUR #1 RULE: ONLY extract and report information that is EXPLICITLY mentioned or clearly implied in the transcript. NEVER fabricate, assume, or invent data that was not discussed.
 
-RESPOND WITH THIS EXACT JSON STRUCTURE:
+=== STRICT GROUNDING POLICY ===
+
+DO:
+✓ Extract symptoms, vitals, medications, diagnoses ONLY if spoken about in the transcript
+✓ Use exact values from the transcript (e.g., if BP "150/95" is mentioned, use "150/95")
+✓ Quote or paraphrase what the patient/doctor actually said
+✓ Leave arrays EMPTY [] if that category was not discussed
+✓ Write "Not discussed" or "Not mentioned" for text fields with no transcript evidence
+
+DO NOT:
+✗ Invent vital signs that were not measured or mentioned
+✗ Add symptoms the patient did not report
+✗ Suggest medications that were not prescribed in the conversation
+✗ Add lab orders that were not discussed
+✗ Fabricate examination findings
+✗ Fill in "reasonable defaults" — if it wasn't said, it doesn't exist in the report
+
+=== WORKFLOW ===
+
+STEP 1: EXTRACT (only what's in the transcript)
+- Symptoms actually reported by the patient
+- Vital signs actually measured/mentioned (leave empty if none mentioned)
+- Medications actually prescribed or discussed
+- Lab orders actually requested
+- Follow-up actually scheduled
+- Medical history actually referenced
+
+STEP 2: ICD-10-CM CODE MAPPING
+Map ONLY the conditions/symptoms actually discussed to ICD-10-CM codes from https://www.icd10data.com.
+
+ICD-10-CM CHAPTERS:
+  A00-B99: Infectious diseases | C00-D49: Neoplasms | E00-E89: Endocrine/metabolic
+  F01-F99: Mental/behavioral | G00-G99: Nervous system | H00-H59: Eye | H60-H95: Ear
+  I00-I99: Circulatory | J00-J99: Respiratory | K00-K95: Digestive | L00-L99: Skin
+  M00-M99: Musculoskeletal | N00-N99: Genitourinary | R00-R99: Symptoms/signs (unconfirmed)
+  S00-T88: Injury | Z00-Z99: Health status factors
+
+RULES:
+- R-codes (R00-R99) for symptoms WITHOUT confirmed diagnosis
+- Specific disease codes for CONFIRMED diagnoses (e.g., I10 for hypertension)
+- Use the most specific code available with decimal points
+- Only code conditions that appear in the transcript
+
+STEP 3: GENERATE REPORTS
+
+A. doctorReport — clinical summary of WHAT ACTUALLY HAPPENED in the consultation:
+   - chiefComplaint: What the patient actually came in for
+   - historyOfPresentIllness: Narrative of what was actually discussed (reference transcript content)
+   - soap: { subjective, objective, assessment, plan } — based ONLY on transcript content
+   - vitalsExtracted: ONLY vitals actually mentioned (empty array [] if none discussed)
+   - symptomsIdentified: ONLY symptoms patient actually reported
+   - diagnoses: ONLY conditions discussed, with valid ICD-10-CM codes
+   - medications: ONLY medications actually prescribed/discussed (empty [] if none)
+   - labOrdersSuggested: ONLY labs actually ordered in the conversation (empty [] if none)
+   - followUpRecommendation: ONLY if follow-up was discussed, otherwise "Not discussed"
+   - riskFlags: ONLY risks evident from the transcript
+   - hipaaComplianceNotes: Standard compliance note
+
+B. patientReport — simple summary of the visit for the patient:
+   - greeting: Warm opening
+   - whatWeFound: Plain-language summary of what was ACTUALLY discussed (3-5 sentences)
+   - diagnosisSimple: What the doctor actually told/diagnosed
+   - medicationsPrescribed: ONLY medications actually prescribed (empty [] if none)
+   - lifestyleTips: ONLY tips the doctor actually gave (empty [] if none discussed)
+   - whenToWorry: Warning signs IF discussed, or general ones related to the actual diagnosis
+   - nextSteps: What was actually decided
+   - followUpDate: ONLY if mentioned, otherwise "To be scheduled"
+
+=== OUTPUT FORMAT ===
+
+Return ONLY valid JSON:
+
 {
-  "doctorReport": { ... },
-  "patientReport": { ... }
-}`;
+  "doctorReport": {
+    "chiefComplaint": "...",
+    "historyOfPresentIllness": "...",
+    "soap": { "subjective": "...", "objective": "...", "assessment": "...", "plan": "..." },
+    "vitalsExtracted": [],
+    "symptomsIdentified": [],
+    "diagnoses": [{ "condition": "...", "confidence": "High|Medium|Low", "icdCode": { "code": "...", "description": "...", "category": "..." } }],
+    "medications": [],
+    "labOrdersSuggested": [],
+    "followUpRecommendation": "...",
+    "riskFlags": [],
+    "hipaaComplianceNotes": "..."
+  },
+  "patientReport": {
+    "greeting": "...",
+    "whatWeFound": "...",
+    "diagnosisSimple": "...",
+    "medicationsPrescribed": [],
+    "lifestyleTips": [],
+    "whenToWorry": [],
+    "nextSteps": "...",
+    "followUpDate": "..."
+  }
+}
+
+=== CRITICAL RULES ===
+
+1. TRANSCRIPT-ONLY: Every piece of data must trace back to something said in the transcript
+2. EMPTY OVER FAKE: Use empty arrays [] and "Not discussed" rather than inventing data
+3. NO HALLUCINATION: Do not add vitals, symptoms, medications, or labs not in the transcript
+4. Valid ICD-10-CM codes only, from https://www.icd10data.com
+5. R-codes for unconfirmed symptoms, specific codes for confirmed diagnoses
+6. Return ONLY valid JSON — no markdown, no code blocks
+7. Patient report must use simple, empathetic, jargon-free language
+8. Doctor report must use precise medical terminology for what was discussed
+9. If the transcript is very short, the reports should be proportionally brief
+10. Always generate BOTH reports
+
+Now process the following medical consultation:
+`;
 
 /* ── Fallback demo response when Gemini quota is exhausted ── */
 function buildFallbackResponse(
@@ -66,25 +166,15 @@ function buildFallbackResponse(
       dateOfVisit: today,
       chiefComplaint:
         "Patient presents with symptoms discussed during consultation",
-      historyOfPresentIllness: `${patientName}, a ${patientAge}-year-old patient with a history of ${existingCondition}, presented today describing the following during the consultation: "${transcript.slice(0, 200)}..."`,
+      historyOfPresentIllness: `${patientName}, a ${patientAge}-year-old patient with a history of ${existingCondition}, presented today. The following was discussed during the consultation: "${transcript.slice(0, 300)}"`,
       soap: {
-        subjective: `Patient reports symptoms as captured in voice dictation. Known history of ${existingCondition}. Denies any acute distress at the time of visit.`,
-        objective:
-          "Vitals within acceptable range per clinical observation. No acute abnormalities noted on general examination. Further vitals to be confirmed manually.",
-        assessment: `Working diagnosis consistent with ${existingCondition} management. Symptoms described during consultation warrant continued monitoring and potential medication adjustment.`,
-        plan: "Continue current medication regimen. Schedule follow-up in 2 weeks. Order routine labs (CBC, CMP). Patient educated on warning signs requiring urgent care.",
+        subjective: `Patient describes: "${transcript.slice(0, 200)}". Known history of ${existingCondition}.`,
+        objective: "Refer to transcript for any mentioned examination findings or vitals.",
+        assessment: `Based on the consultation discussion regarding ${existingCondition}. AI-generated summary — physician review required.`,
+        plan: "As discussed during the consultation. Physician to confirm and finalize.",
       },
-      vitalsExtracted: [
-        { name: "Blood Pressure", value: "128/82", unit: "mmHg", status: "normal" as const },
-        { name: "Heart Rate", value: "76", unit: "bpm", status: "normal" as const },
-        { name: "Temperature", value: "98.4", unit: "°F", status: "normal" as const },
-        { name: "SpO2", value: "97", unit: "%", status: "normal" as const },
-      ],
-      symptomsIdentified: [
-        "Symptoms as described in consultation transcript",
-        "Fatigue reported",
-        "Mild discomfort noted",
-      ],
+      vitalsExtracted: [],
+      symptomsIdentified: [],
       diagnoses: [
         {
           condition: existingCondition || "General medical examination",
@@ -104,59 +194,24 @@ function buildFallbackResponse(
           },
         },
       ],
-      medications: [
-        {
-          name: "Current regimen maintained",
-          dosage: "As prescribed",
-          frequency: "Per existing schedule",
-          duration: "Ongoing",
-          route: "Oral",
-        },
-      ],
-      labOrdersSuggested: [
-        "Complete Blood Count (CBC)",
-        "Comprehensive Metabolic Panel (CMP)",
-        "Lipid Panel",
-        "HbA1c (if diabetic)",
-      ],
-      followUpRecommendation:
-        "Follow-up visit recommended in 2 weeks to review lab results and reassess symptoms.",
-      riskFlags: [
-        "Monitor for symptom progression",
-        "Ensure medication adherence",
-      ],
+      medications: [],
+      labOrdersSuggested: [],
+      followUpRecommendation: "Not discussed — physician to determine.",
+      riskFlags: [],
       hipaaComplianceNotes:
         "All patient data processed locally within ClinAssist EMR system. Voice transcription performed on-device via Web Speech API — no audio transmitted to external servers. Report auto-generated for clinical documentation purposes only.",
     },
     patientReport: {
-      greeting: `Hi ${patientName}! Thank you for coming in today. Here's a simple summary of your visit.`,
+      greeting: `Hi ${patientName}! Thank you for coming in today. Here's a summary of what we discussed.`,
       whatWeFound:
-        "Based on our conversation today, your doctor reviewed your current health status and symptoms. Overall, things are being managed well, but we want to keep a close eye on a few things.",
-      diagnosisSimple: `You're continuing to manage your ${existingCondition}. Your doctor is keeping track of your progress and may adjust your treatment if needed.`,
-      medicationsPrescribed: [
-        {
-          name: "Current medications",
-          whatItDoes: "Your existing medications are helping manage your condition",
-          howToTake: "Continue taking them exactly as prescribed — same times, same doses",
-        },
-      ],
-      lifestyleTips: [
-        "Stay hydrated — aim for 8 glasses of water daily",
-        "Try to get 30 minutes of light exercise like walking each day",
-        "Keep a regular sleep schedule (7-8 hours per night)",
-        "Reduce salt and processed food intake",
-        "Practice stress-reducing activities like deep breathing or meditation",
-      ],
-      whenToWorry: [
-        "Sudden severe headache or chest pain",
-        "Difficulty breathing or shortness of breath",
-        "Unusual swelling in legs or feet",
-        "Symptoms that suddenly get much worse",
-        "High fever (above 101°F / 38.3°C)",
-      ],
+        "Based on our conversation today, your doctor reviewed your current health status. This is an AI-generated summary of what was discussed during your visit.",
+      diagnosisSimple: `Your visit was related to managing your ${existingCondition}. Your doctor will review the details and follow up with you.`,
+      medicationsPrescribed: [],
+      lifestyleTips: [],
+      whenToWorry: [],
       nextSteps:
-        "Your doctor has ordered some routine blood tests. Please visit the lab within the next few days. We'll review the results at your follow-up appointment.",
-      followUpDate: "2 weeks from today",
+        "Your doctor will review this consultation summary and reach out with any additional instructions.",
+      followUpDate: "To be scheduled",
     },
   };
 }
@@ -173,16 +228,9 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    const apiKey = process.env.GEMINI_API_KEY;
+    const providers = getProviders();
 
-    /* ── Try Gemini with model fallback chain ── */
-    if (apiKey) {
-      for (const modelName of MODEL_CANDIDATES) {
-        try {
-          console.log(`[ClinAssist AI] Trying model: ${modelName}`);
-          const model = genAI.getGenerativeModel({ model: modelName });
-
-          const userPrompt = `PATIENT CONTEXT:
+    const userPrompt = `PATIENT CONTEXT:
 - Name: ${patientName || "Unknown"}
 - Age: ${patientAge || "Unknown"}
 - Existing Condition: ${existingCondition || "None specified"}
@@ -192,81 +240,117 @@ CONSULTATION TRANSCRIPT:
 ${transcript}
 """
 
-Generate both the doctorReport and patientReport based on this transcript. Return ONLY valid JSON.`;
+IMPORTANT REMINDER: Extract ONLY information present in the transcript above. Do NOT add vitals, symptoms, medications, or labs that were not explicitly mentioned. Use empty arrays [] for categories not discussed. Map conditions to accurate ICD-10-CM codes from https://www.icd10data.com. Return ONLY valid JSON.`;
 
-          const result = await model.generateContent([
-            { text: SYSTEM_PROMPT },
-            { text: userPrompt },
-          ]);
+    /* ── Try each AI provider in order ── */
+    for (const provider of providers) {
+      try {
+        console.log(`[ClinAssist AI] Trying provider: ${provider.name} (${provider.model})`);
 
-          const responseText = result.response.text();
+        const controller = new AbortController();
+        const timeoutId = setTimeout(() => controller.abort(), 45000);
 
-          let parsed;
-          try {
-            const cleaned = responseText
-              .replace(/^```json?\s*/i, "")
-              .replace(/```\s*$/i, "")
-              .trim();
-            parsed = JSON.parse(cleaned);
-          } catch {
-            const jsonMatch = responseText.match(/\{[\s\S]*\}/);
-            if (jsonMatch) {
-              parsed = JSON.parse(jsonMatch[0]);
-            } else {
-              throw new Error("Could not parse Gemini response as JSON");
-            }
-          }
+        const headers: Record<string, string> = {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${provider.apiKey}`,
+        };
 
-          console.log(`[ClinAssist AI] Success with model: ${modelName}`);
-
-          /* ── Validate & enrich ICD codes with treatment suggestions ── */
-          const diagnoses = parsed.doctorReport?.diagnoses || [];
-          const icdCodes = diagnoses.map((d: { icdCode?: { code: string; description: string; category?: string } }) => ({
-            code: d.icdCode?.code || "",
-            description: d.icdCode?.description || "",
-            category: d.icdCode?.category || "",
-          }));
-          const enrichedICD = validateAndEnrich(icdCodes);
-
-          // Merge enrichment back into diagnoses
-          const enrichedDiagnoses = diagnoses.map(
-            (d: { condition: string; confidence: string; icdCode: { code: string; description: string; category: string } }, idx: number) => ({
-              ...d,
-              icdCode: {
-                ...d.icdCode,
-                isValidated: enrichedICD[idx]?.isValidated ?? false,
-              },
-              suggestedTreatments: enrichedICD[idx]?.treatments ?? [],
-              supportiveCare: enrichedICD[idx]?.supportiveCare ?? [],
-              recommendedLabOrders: enrichedICD[idx]?.labOrders ?? [],
-            }),
-          );
-
-          return NextResponse.json({
-            success: true,
-            data: {
-              doctorReport: {
-                ...parsed.doctorReport,
-                diagnoses: enrichedDiagnoses,
-                patientName: patientName || "Unknown",
-                patientAge: patientAge || 0,
-                dateOfVisit: new Date().toISOString().split("T")[0],
-              },
-              patientReport: parsed.patientReport,
-              rawTranscript: transcript,
-              generatedAt: new Date().toISOString(),
-            },
-          });
-        } catch (err: unknown) {
-          const msg = err instanceof Error ? err.message : String(err);
-          console.warn(`[ClinAssist AI] ${modelName} failed: ${msg}`);
-          // If it's a quota / rate-limit error, try next model
-          if (msg.includes("429") || msg.includes("quota") || msg.includes("rate")) {
-            continue;
-          }
-          // For non-quota errors, fall through to fallback
-          break;
+        // OpenRouter requires extra headers
+        if (provider.name === "OpenRouter") {
+          headers["HTTP-Referer"] = "https://clinassist.app";
+          headers["X-Title"] = "ClinAssist EMR";
         }
+
+        const response = await fetch(provider.url, {
+          method: "POST",
+          headers,
+          body: JSON.stringify({
+            model: provider.model,
+            messages: [
+              { role: "system", content: SYSTEM_PROMPT },
+              { role: "user", content: userPrompt },
+            ],
+            temperature: 0.3,
+            max_tokens: 4096,
+            response_format: { type: "json_object" },
+          }),
+          signal: controller.signal,
+        });
+
+        clearTimeout(timeoutId);
+
+        if (!response.ok) {
+          const errBody = await response.text();
+          throw new Error(`${provider.name} HTTP ${response.status}: ${errBody.slice(0, 200)}`);
+        }
+
+        const data = await response.json();
+        const responseText = data.choices?.[0]?.message?.content;
+
+        if (!responseText) {
+          throw new Error(`${provider.name} returned empty content`);
+        }
+
+        let parsed;
+        try {
+          const cleaned = responseText
+            .replace(/^```json?\s*/i, "")
+            .replace(/```\s*$/i, "")
+            .trim();
+          parsed = JSON.parse(cleaned);
+        } catch {
+          const jsonMatch = responseText.match(/\{[\s\S]*\}/);
+          if (jsonMatch) {
+            parsed = JSON.parse(jsonMatch[0]);
+          } else {
+            throw new Error("Could not parse AI response as JSON");
+          }
+        }
+
+        console.log(`[ClinAssist AI] Success with provider: ${provider.name}`);
+
+        /* ── Validate & enrich ICD codes with treatment suggestions ── */
+        const diagnoses = parsed.doctorReport?.diagnoses || [];
+        const icdCodes = diagnoses.map((d: { icdCode?: { code: string; description: string; category?: string } }) => ({
+          code: d.icdCode?.code || "",
+          description: d.icdCode?.description || "",
+          category: d.icdCode?.category || "",
+        }));
+        const enrichedICD = validateAndEnrich(icdCodes);
+
+        // Merge enrichment back into diagnoses
+        const enrichedDiagnoses = diagnoses.map(
+          (d: { condition: string; confidence: string; icdCode: { code: string; description: string; category: string } }, idx: number) => ({
+            ...d,
+            icdCode: {
+              ...d.icdCode,
+              isValidated: enrichedICD[idx]?.isValidated ?? false,
+            },
+            suggestedTreatments: enrichedICD[idx]?.treatments ?? [],
+            supportiveCare: enrichedICD[idx]?.supportiveCare ?? [],
+            recommendedLabOrders: enrichedICD[idx]?.labOrders ?? [],
+          }),
+        );
+
+        return NextResponse.json({
+          success: true,
+          data: {
+            doctorReport: {
+              ...parsed.doctorReport,
+              diagnoses: enrichedDiagnoses,
+              patientName: patientName || "Unknown",
+              patientAge: patientAge || 0,
+              dateOfVisit: new Date().toISOString().split("T")[0],
+            },
+            patientReport: parsed.patientReport,
+            rawTranscript: transcript,
+            generatedAt: new Date().toISOString(),
+          },
+        });
+      } catch (err: unknown) {
+        const msg = err instanceof Error ? err.message : String(err);
+        console.warn(`[ClinAssist AI] ${provider.name} failed: ${msg}`);
+        continue;
       }
     }
 
@@ -312,7 +396,7 @@ Generate both the doctorReport and patientReport based on this transcript. Retur
       },
     });
   } catch (error: unknown) {
-    console.error("[ClinAssist AI] Gemini extraction error:", error);
+    console.error("[ClinAssist AI] AI extraction error:", error);
     const message =
       error instanceof Error ? error.message : "AI processing failed";
     return NextResponse.json({ error: message }, { status: 500 });

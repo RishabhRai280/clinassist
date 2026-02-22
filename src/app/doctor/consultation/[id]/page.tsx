@@ -88,6 +88,7 @@ export default function ConsultationRoom({
 
   // ── Speech state ──
   const [isListening, setIsListening] = useState(false);
+  const isListeningRef = useRef(false);
   const [transcript, setTranscript] = useState("");
   const [interimText, setInterimText] = useState("");
   const [speechError, setSpeechError] = useState<string | null>(null);
@@ -141,8 +142,10 @@ export default function ConsultationRoom({
 
   /* ── Web Speech API: toggle listening ── */
   const toggleListening = useCallback(() => {
-    if (isListening) {
+    if (isListeningRef.current) {
       recognitionRef.current?.stop();
+      recognitionRef.current = null;
+      isListeningRef.current = false;
       setIsListening(false);
       return;
     }
@@ -178,23 +181,28 @@ export default function ConsultationRoom({
     };
 
     recognition.onerror = (event) => {
+      // "aborted" fires naturally when we call .stop() — ignore it
+      if (event.error === "aborted") return;
       console.error("[Speech Error]", event.error);
       if (event.error === "not-allowed") {
         setSpeechError(
           "Microphone access denied. Please allow mic permissions.",
         );
-      } else if (event.error !== "aborted") {
+      } else {
         setSpeechError(`Speech error: ${event.error}`);
       }
+      isListeningRef.current = false;
       setIsListening(false);
     };
 
     recognition.onend = () => {
       // Auto-restart if we're still in listening mode (browser may stop after silence)
-      if (recognitionRef.current === recognition && isListening) {
+      // Use the ref (not state) to avoid stale closure
+      if (recognitionRef.current === recognition && isListeningRef.current) {
         try {
           recognition.start();
         } catch {
+          isListeningRef.current = false;
           setIsListening(false);
         }
       }
@@ -205,11 +213,12 @@ export default function ConsultationRoom({
 
     try {
       recognition.start();
+      isListeningRef.current = true;
       setIsListening(true);
     } catch {
       setSpeechError("Could not start speech recognition.");
     }
-  }, [isListening]);
+  }, []);
 
   /* ── Web Speech API: Text-to-Speech (TTS) ── */
   // Real-time listener for AI Intake
@@ -278,6 +287,7 @@ export default function ConsultationRoom({
   // Cleanup on unmount
   useEffect(() => {
     return () => {
+      isListeningRef.current = false;
       recognitionRef.current?.abort();
     };
   }, []);
